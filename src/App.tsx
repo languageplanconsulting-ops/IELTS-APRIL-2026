@@ -6291,8 +6291,27 @@ const isReadingAnswerCorrect = (
 ) => {
   const normalizedUserAnswer = normalizeReadingScoredAnswer(userAnswer, answerType)
   if (!normalizedUserAnswer) return false
-  const answerPool = acceptedAnswers?.length ? acceptedAnswers : [correctAnswer]
+  const answerPool = (acceptedAnswers?.length ? acceptedAnswers : [correctAnswer]).flatMap(
+    expandOptionalReadingAnswerWords
+  )
   return answerPool.some((answer) => normalizeReadingScoredAnswer(answer, answerType) === normalizedUserAnswer)
+}
+
+/**
+ * Answer keys mark optional words with brackets, Cambridge-style: "(regular) breaks",
+ * "wrapped (carefully)", "(temporary) (work) platforms". A student types "breaks" or
+ * "regular breaks" — never the brackets — so expand every with/without combination.
+ */
+const expandOptionalReadingAnswerWords = (answer: string): string[] => {
+  const raw = String(answer || '')
+  if (!/\([^()]+\)/.test(raw)) return [raw]
+  let variants = ['']
+  for (const part of raw.split(/(\([^()]+\))/)) {
+    const optional = /^\(([^()]+)\)$/.exec(part)
+    variants = optional ? variants.flatMap((value) => [value + optional[1], value]) : variants.map((value) => value + part)
+    if (variants.length > 16) break
+  }
+  return [...new Set(variants.map((value) => value.replace(/\s+/g, ' ').trim()).filter(Boolean))]
 }
 
 const buildReadingEvidenceOptions = (

@@ -180,8 +180,8 @@ export const INTENSIVE_PAIRS_STAGE_1_5: Record<number, Record<1 | 2, Record<numb
         { q: "Macfarlane's findings", p: "his research", th: "งานวิจัยของแมคฟาร์เลน" },
       ],
       11: [
-        { q: "After 1740", p: "Between about 1650 and 1740, the population in Britain was static", th: "หลังปี 1740 (เทียบกับช่วงคงที่ก่อนปี 1740)", note: "บทความระบุว่าก่อนปี 1740 ประชากรคงที่ แล้วจึงเพิ่มหลังจากนั้น แต่ข้อความบอกว่า 'after 1740' ซึ่งคลาดเคลื่อนจากไทม์ไลน์ จึงตอบ FALSE" },
-        { q: "burst in population growth", p: "burst in population growth", th: "การพุ่งขึ้นของประชากร" },
+        { q: "After 1740", p: "But then", th: "หลังปี 1740 = หลังจากช่วงที่ประชากรคงที่" },
+        { q: "a reduction in the number of people", p: "a burst in population growth", th: "จำนวนคนลดลง (แต่จริงคือประชากรเพิ่มขึ้นอย่างรวดเร็ว)", note: "บทความบอกว่าหลังปี 1740 ประชากรพุ่งขึ้น ไม่ใช่ลดลง จึงตอบ FALSE" },
       ],
       12: [
         { q: "make beer", p: "preserve the beer", th: "เกี่ยวกับการทำ/เก็บเบียร์", note: "บทความพูดถึงการดื่มเบียร์และฮ็อปส์ แต่ไม่ระบุว่าคนทำเบียร์เองที่บ้าน จึงตอบ NOT GIVEN" },

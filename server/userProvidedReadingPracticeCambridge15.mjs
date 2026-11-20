@@ -236,7 +236,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             "There are a number of hurdles to overcome in delivering automated vehicles to our roads. These include the technical difficulties in ensuring that the vehicle works reliably in the infinite range of traffic, weather and road situations it might encounter; the regulatory challenges in understanding how liability and enforcement might change when drivers are no longer essential for vehicle operation; and the societal changes that may be required for communities to trust and accept automated vehicles as being a valuable part of the mobility landscape.",
             "It's clear that there are many challenges that need to be addressed but, through robust and targeted research, these can most probably be conquered within the next 10 years. Mobility will change in such potentially significant ways and in association with so many other technological developments, such as telepresence and virtual reality, that it is hard to make concrete predictions about the future. However, one thing is certain: change is coming, and the need to be flexible in response to this will be vital for those involved in manufacturing the vehicles that will deliver future mobility."
           ],
-          "questionSectionText": "Questions 14-18\nReading Passage 2 has seven sections, A-G.\nWhich section contains the following information?\nWrite the correct letter, A-G, in boxes 14-18 on your answer sheet.\n14 reference to the amount of time when a car is not in use\n15 mention of several advantages of driverless vehicles for individual road-users\n16 reference to the opportunity of choosing the most appropriate vehicle for each trip\n17 anestimate of how long it will take to overcome a number of problems\n18 a suggestion that the use of driverless cars may have no effect on the number of\n\nvehicles manufactured\nQuestions 19-22\nComplete the summary below.\nChoose NO MORE THAN TWO WORDS from the passage for each answer.\nWrite your answers in boxes 19-22 on your answer sheet.\n\nThe impact of driverless cars\n\nFigures from the Transport Research Laboratory indicate that most motor accidents\n… , so the introduction of driverless vehicles will result in greater safety 19 … In addition to the direct benefits of automation, it may bring other advantages 19 … For example, schemes for\nwill result in greater safety. In addition to the direct benefits of automation, it may bring\nother advantages. For example, schemes fr 20 uu... Will be more\nworkable, especially in towns and cities, resulting in fewer cars on the road.\nAccording to the University of Michigan Transportation Research Institute, there could\nbe a 43 percent drop in 24 oe ecnncnnnnnnennnanmnnen OF Cars. However, this would mean\nthat the yearly 22 Qn munnnnununnunune OF @ach car would, on average, be twice as\nhigh as it currently is. This would lead to a higher turnover of vehicles, and therefore no\nreduction in automotive manufacturing.\n\nQuestions 23 and 24\nChoose TWO letters, A-E.\nWrite the correct letters in boxes 23 and 24 on your answer sheet.\nWhich TWO benefits of automated vehicles does the writer mention?\nA Car travellers could enjoy considerable cost savings.\nB__ It would be easier to find parking spaces in urban areas.\nC Travellers could spend journeys doing something other than driving.\nD People who find driving physically difficult could travel independently.\nE  Areduction in the number of cars would mean a reduction in pollution.\n\nQuestions 25 and 26\nChoose TWO letters, A-E.\nWrite the correct letters in boxes 25 and 26 on your answer sheet.\nWhich TWO challenges to automated vehicle development does the writer mention?\nA making sure the general public has confidence in automated vehicles\nB_ managing the pace of transition from conventional to automated vehicles\nC deciding how to compensate professional drivers who become redundant\nD _ setting up the infrastructure to make roads suitable for automated vehicles\nE getting automated vehicles to adapt to various different driving conditions\n\n>| p.120| 23\n! !",
+          "questionSectionText": "Questions 14-18\nReading Passage 2 has seven sections, A-G.\nWhich section contains the following information?\nWrite the correct letter, A-G, in boxes 14-18 on your answer sheet.\n14 reference to the amount of time when a car is not in use\n15 mention of several advantages of driverless vehicles for individual road-users\n16 reference to the opportunity of choosing the most appropriate vehicle for each trip\n17 anestimate of how long it will take to overcome a number of problems\n18 a suggestion that the use of driverless cars may have no effect on the number of\n\nvehicles manufactured\nQuestions 19-22\nComplete the summary below.\nChoose NO MORE THAN TWO WORDS from the passage for each answer.\nWrite your answers in boxes 19-22 on your answer sheet.\nThe impact of driverless cars\nFigures from the Transport Research Laboratory indicate that most motor accidents are partly due to 19 …,\nso the introduction of driverless vehicles will result in greater safety. In addition to the direct benefits of automation, it may bring other advantages. For example, schemes for 20 … will be more workable, especially in towns and cities, resulting in fewer cars on the road.\nAccording to the University of Michigan Transportation Research Institute, there could be a 43 percent drop in 21 …\nof cars. However, this would mean that the yearly 22 … of each car would, on average, be twice as high as it currently is. This would lead to a higher turnover of vehicles, and therefore no reduction in automotive manufacturing.",
           "questionRanges": [
             {
               "start": 14,
@@ -323,7 +323,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 19,
-              "prompt": "more than 90 percent of road collisions involve … … as a contributory factor.",
+              "prompt": "Figures from the Transport Research Laboratory indicate that most motor accidents are partly due to …, so the introduction of driverless vehicles will result in greater safety.",
               "correctAnswer": "human error",
               "acceptedAnswers": [
                 "human error"
@@ -336,7 +336,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 20,
-              "prompt": "Initiatives for … … become much more viable, particularly in urban areas with significant travel demand.",
+              "prompt": "For example, schemes for … will be more workable, especially in towns and cities, resulting in fewer cars on the road.",
               "correctAnswer": "car sharing",
               "acceptedAnswers": [
                 "car sharing",
@@ -350,7 +350,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 21,
-              "prompt": "automated vehicles might reduce vehicle … … by 43 percent.",
+              "prompt": "According to the University of Michigan Transportation Research Institute, there could be a 43 percent drop in … of cars.",
               "correctAnswer": "ownership",
               "acceptedAnswers": [
                 "ownership"
@@ -363,7 +363,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 22,
-              "prompt": "vehicles' average annual … … double as a result.",
+              "prompt": "However, this would mean that the yearly … of each car would, on average, be twice as high as it currently is.",
               "correctAnswer": "mileage",
               "acceptedAnswers": [
                 "mileage"
@@ -691,7 +691,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             "F. If their designers had had the tools to think with their bodies – like dancers – and imagine how these barriers would feel, there might have been a better solution. In order to bring about fundamental changes to the ways we use our cities, engineering will need to develop a richer understanding of why people move in certain ways, and how this movement affects them. Choreography may not seem an obvious choice for tackling this problem. Yet it shares with engineering the aim of designing patterns of movement within limitations of space. It is an art form developed almost entirely by trying out ideas with the body, and gaining instant feedback on how the results feel. Choreographers have deep understanding of the psychological, aesthetic, and physical implications of different ways of moving.",
             "G. Observing the choreographer Wayne McGregor, cognitive scientist David Kirsh described how he 'thinks with the body', Kirsh argues that by using the body to simulate outcomes, McGregor is able to imagine solutions that would not be possible using purely abstract thought. This kind of physical knowledge is valued in many areas of expertise, but currently has no place in formal engineering design processes. A suggested method for transport engineers is to improvise design solutions and instant feedback about how they would work from their own experience of them, or model designs at full scale in the way choreographers experiment with groups of dancers. Above all, perhaps, they might learn to design for emotional as well as functional effects."
           ],
-          "questionSectionText": "Questions 1-6\nReading Passage 1 has seven paragraphs, A-G.\nWhich paragraph contains the following information?\nWrite the correct letter, A-G, in boxes 1-6 on your answer sheet.\n1 reference to an appealing way of using dance that the writer is not proposing\n2 an example of a contrast between past and present approaches to building\n3 mention of an objective of both dance and engineering\n\n4 reference to an unforeseen problem arising from ignoring the climate\n\n5 why some measures intended to help people are being reversed\n6 reference to how transport has an impact on human lives\nQuestions 7-13\n\nComplete the summary below.\n\nChoose ONE WORD ONLY from the passage for each answer.\nWrite your answers in boxes 7-13 on your answer sheet.\n\nGuard rails\nGuard rails were introduced on British roads to iMprove the 7 …scnnscsssnseensenentinmnnsenee\n\nof pedestrians, while ensuring that the MOVEMENt Of 8 …uummumsmunnnnnennennnnannnee 1S\nnot disrupted. Pedestrians are led to access points, and encouraged to cross one :\nD vorinnsisitiinnennnnnnennnen at a time.\nAn … … effect is to create … … … … in crossing the road, }\nreference to an appealing way of using dance that the writer is not proposing 1 … … 1 … … 1 … … …\n\nPeople cross the road iN a 14 o.mnmnnennnnninnnnnene Way. The guard rails separate\n\nV2 eccccmmnnnnnnnnnnnnnnnneny and make it more difficult to introduce forms of transport\n\nthat AFe 13 oon cseemnnininnnnenne\n\n3>/@ p.122] 39",
+          "questionSectionText": "Questions 1-6\nReading Passage 1 has seven paragraphs, A-G.\nWhich paragraph contains the following information?\nWrite the correct letter, A-G, in boxes 1-6 on your answer sheet.\n1 reference to an appealing way of using dance that the writer is not proposing\n2 an example of a contrast between past and present approaches to building\n3 mention of an objective of both dance and engineering\n\n4 reference to an unforeseen problem arising from ignoring the climate\n\n5 why some measures intended to help people are being reversed\n6 reference to how transport has an impact on human lives\nQuestions 7-13\nComplete the summary below.\nChoose ONE WORD ONLY from the passage for each answer.\nWrite your answers in boxes 7-13 on your answer sheet.\nGuard rails\nGuard rails were introduced on British roads to improve the 7 …\nof pedestrians, while ensuring that the movement of 8 …\nis not disrupted. Pedestrians are led to access points, and encouraged to cross one 9 … at a time.\nAn unintended effect is to create psychological difficulties in crossing the road, particularly for less 10 …\npeople. Another result is that some people cross the road in a 11 …\nway. The guard rails separate 12 …,\nand make it more difficult to introduce forms of transport that are 13 ….",
           "questionRanges": [
             {
               "start": 1,
@@ -783,7 +783,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 7,
-              "prompt": "Guard rails were introduced on British roads to iMprove the … … of pedestrians, while ensuring that the movement of.",
+              "prompt": "Guard rails were introduced on British roads to improve the … of pedestrians, while ensuring that the movement of … is not disrupted.",
               "correctAnswer": "safety",
               "acceptedAnswers": [
                 "safety"
@@ -796,7 +796,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 8,
-              "prompt": "of pedestrians, while ensuring that the MOVEMENt Of … … is not disrupted. Pedestrians are led to access points, and encouraged to cross one.",
+              "prompt": "Guard rails were introduced on British roads to improve the … of pedestrians, while ensuring that the movement of … is not disrupted.",
               "correctAnswer": "traffic",
               "acceptedAnswers": [
                 "traffic"
@@ -809,7 +809,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 9,
-              "prompt": "Complete the summary/diagram for \"Could urban engineers learn from dance?\" — ONE WORD ONLY from the passage (",
+              "prompt": "Pedestrians are led to access points, and encouraged to cross one … at a time.",
               "correctAnswer": "carriageway",
               "acceptedAnswers": [
                 "carriageway"
@@ -822,7 +822,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 10,
-              "prompt": "feel longer, introducing psychological barriers greatly impacting those that are the least … ….",
+              "prompt": "An unintended effect is to create psychological difficulties in crossing the road, particularly for less … people.",
               "correctAnswer": "mobile",
               "acceptedAnswers": [
                 "mobile"
@@ -835,7 +835,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 11,
-              "prompt": "and encouraging others to make … … crossings to get around the guard rails.",
+              "prompt": "Another result is that some people cross the road in a … way.",
               "correctAnswer": "dangerous",
               "acceptedAnswers": [
                 "dangerous"
@@ -848,7 +848,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 12,
-              "prompt": "These barriers don't just make it harder to cross the road: they divide … ….",
+              "prompt": "The guard rails separate …, and make it more difficult to introduce forms of transport that are ….",
               "correctAnswer": "communities",
               "acceptedAnswers": [
                 "communities"
@@ -861,7 +861,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 13,
-              "prompt": "and decrease opportunities for … … transport.",
+              "prompt": "The guard rails separate …, and make it more difficult to introduce forms of transport that are ….",
               "correctAnswer": "healthy",
               "acceptedAnswers": [
                 "healthy"
@@ -901,7 +901,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             "E. Another popular candidate for this technology is the woolly mammoth. George Church, professor at Harvard Medical School and leader of the Woolly Mammoth Revival Project, has been focusing on cold resistance, the main way in which the extinct woolly mammoth and its nearest living relative, the Asian elephant, differ. By pinpointing which genetic traits made it possible for mammoths to survive the icy climate of the tundra, the project's goal is to return mammoths, or a mammoth-like species, to the area. 'My highest priority would be preserving the endangered Asian elephant,' says Church, 'expanding their range to the huge ecosystem of the tundra. Necessary adaptations would include smaller ears, thicker hair, and extra insulating fat, all for the purpose of reducing heat loss in the tundra, and all traits found in the now extinct woolly mammoth.' This repopulation of the tundra and boreal forests of Eurasia and North America with large mammals could also be a useful factor in reducing carbon emissions – elephants punch holes through snow and knock down trees, which encourages grass growth. This grass growth would reduce temperature, and mitigate emissions from melting permafrost.",
             "F. While the prospect of bringing extinct animals back to life might capture imaginations, it is, of course, far easier to try to save an existing species which is merely threatened with extinction. 'Many of the technologies that people have in mind when they think about de-extinction can be used as a form of \"genetic rescue\",' explains Shapiro. She prefers to focus the debate on how this emerging technology could be used to fully understand why various species went extinct in the first place, and therefore how we could use it to make genetic modifications which could prevent mass extinctions in the future. 'I would also say there's an incredible moral hazard to not do anything at all,' she continues. 'We know that what we are doing today is not enough, and we have to be willing to take some calculated and measured risks.'"
           ],
-          "questionSectionText": "Questions 14-17\nReading Passage 2 has six paragraphs, A-F.\nWhich paragraph contains the following information?\nWrite the correct letter, A-F, in boxes 14-17 on your answer sheet.\nNB You may use any letter more than once.\n14 areference to how further disappearance of multiple species could be avoided\n15 explanation of a way of reproducing an extinct animal using the DNA of only that\nspecies\n16 reference to a habitat which has suffered following the extinction of a species\n17 mention of the exact point at which a particular species became extinct\nQuestions 18-22\nComplete the summary below.\nChoose NO MORE THAN TWO WORDS from the passage for each answer.\nWrite your answers in boxes 18-22 on your answer sheet.\nThe woolly mammoth revival project\nProfessor George Church and his team are trying to identify the\n1B voccccsssnststnmntutnnenn Which enabled mammoths to live in the tundra. The findings\ncould help preserve the mammoth’s close relative, the endangered Asian elephant.\nAccording to Church, introducing Asian elephants to the tundra would involve certain\nphysical adaptations to MINIMISE 19 …mmmnsnnmnnnnnnen « TO Survive in the tundra,\nthe species would need to have the mammoth-like features of thicker hair,\n20 … … OF A FEDUCED SIZE AN MOTE 21 … … +\nRepopulating the tundra with mammoths or Asian elephant/mammoth hybrids would\nalso have an impact on the environment, which could help to reduce temperatures and\nDOCFEASE 22 oa ecsecssensseneieeaneenetnenannnines +\n\n(B\\ \n\nQuestions 23-26\nLook at the following statements (Questions 23-26) and the list of people below.\nMatch each statement with the correct person, A, B or C.\nWrite the correct letter, A, B or C, in boxes 23-26 on your answer sheet.\nNB You may use any letter more than once.\n23 Reintroducing an extinct species to its original habitat could improve the health of a\nparticular species living there.\n24 It is important to concentrate on the causes of an animal's extinction.\n25 Aspecies brought back from extinction could have an important beneficial impact\non the vegetation of its habitat.\nOur current efforts at preserving biodiversity are insufficient 26 … … 26 … … Questions 27-31 Choose the correct letter,\nList of People\nA Ben Novak\nB_ Michael Archer\nC Beth Shapiro\n(OB p.122] 43",
+          "questionSectionText": "Questions 14-17\nReading Passage 2 has six paragraphs, A-F.\nWhich paragraph contains the following information?\nWrite the correct letter, A-F, in boxes 14-17 on your answer sheet.\nNB You may use any letter more than once.\n14 areference to how further disappearance of multiple species could be avoided\n15 explanation of a way of reproducing an extinct animal using the DNA of only that\nspecies\n16 reference to a habitat which has suffered following the extinction of a species\n17 mention of the exact point at which a particular species became extinct\nQuestions 18-22\nComplete the summary below.\nChoose NO MORE THAN TWO WORDS from the passage for each answer.\nWrite your answers in boxes 18-22 on your answer sheet.\nThe woolly mammoth revival project\nProfessor George Church and his team are trying to identify the 18 … which enabled mammoths to live in the tundra. The findings could help preserve the mammoth's close relative, the endangered Asian elephant.\nAccording to Church, introducing Asian elephants to the tundra would involve certain physical adaptations to minimise 19 ….\nTo survive in the tundra, the species would need to have the mammoth-like features of thicker hair, 20 …\nof a reduced size and more 21 ….\nRepopulating the tundra with mammoths or Asian elephant/mammoth hybrids would also have an impact on the environment, which could help to reduce temperatures and decrease 22 ….\n\nQuestions 23-26\nLook at the following statements (Questions 23-26) and the list of people below.\nMatch each statement with the correct person, A, B or C.\nWrite the correct letter, A, B or C, in boxes 23-26 on your answer sheet.\nNB You may use any letter more than once.\n23 Reintroducing an extinct species to its original habitat could improve the health of a particular species living there.\n24 It is important to concentrate on the causes of an animal's extinction.\n25 A species brought back from extinction could have an important beneficial impact on the vegetation of its habitat.\n26 Our current efforts at preserving biodiversity are insufficient.\n\nList of People\nA Ben Novak\nB Michael Archer\nC Beth Shapiro",
           "questionRanges": [
             {
               "start": 14,
@@ -971,7 +971,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 18,
-              "prompt": "By pinpointing which … … made it possible for mammoths to survive the icy climate of the tundra, the project's goal is.",
+              "prompt": "Professor George Church and his team are trying to identify the … which enabled mammoths to live in the tundra.",
               "correctAnswer": "genetic traits",
               "acceptedAnswers": [
                 "genetic traits"
@@ -984,7 +984,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 19,
-              "prompt": "physical adaptations to MINIMISE … …. To survive in the tundra, the species would need to have the mammoth-like features of thicker hair,.",
+              "prompt": "According to Church, introducing Asian elephants to the tundra would involve certain physical adaptations to minimise ….",
               "correctAnswer": "heat loss",
               "acceptedAnswers": [
                 "heat loss"
@@ -997,7 +997,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 20,
-              "prompt": "Complete the summary/diagram for \"Should we try to bring extinct species back to life?\" — ONE WORD ONLY from the passage (Question 20) …",
+              "prompt": "To survive in the tundra, the species would need to have the mammoth-like features of thicker hair, … of a reduced size and more ….",
               "correctAnswer": "ears",
               "acceptedAnswers": [
                 "ears"
@@ -1010,7 +1010,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 21,
-              "prompt": "To survive in the tundra the species would need mammoth-like features such as thicker hair and extra … ….",
+              "prompt": "To survive in the tundra, the species would need to have the mammoth-like features of thicker hair, … of a reduced size and more ….",
               "correctAnswer": "insulating fat",
               "acceptedAnswers": [
                 "fat",
@@ -1024,7 +1024,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 22,
-              "prompt": "a useful factor in reducing … ….",
+              "prompt": "Repopulating the tundra with mammoths or Asian elephant/mammoth hybrids would also have an impact on the environment, which could help to reduce temperatures and decrease ….",
               "correctAnswer": "carbon emissions",
               "acceptedAnswers": [
                 "emissions",
@@ -1038,7 +1038,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 23,
-              "prompt": "Reintroducing an extinct species to its original habitat could improve the health of",
+              "prompt": "Reintroducing an extinct species to its original habitat could improve the health of a particular species living there.",
               "correctAnswer": "B",
               "acceptedAnswers": [
                 "B"
@@ -1230,7 +1230,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 34,
-              "prompt": "oo eenrnnnnnnnnnee taSk produced similar results. According to researchers David j Cheng and Lu Wang, these findings suggest that humour not only reduces |",
+              "prompt": "oo eenrnnnnnnnnnee taSk produced similar results. According to researchers David j Cheng and Lu Wang, these findings suggest that humour not only reduces",
               "correctAnswer": "C",
               "acceptedAnswers": [
                 "C"
@@ -1243,7 +1243,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 35,
-              "prompt": "ooccsssistnnnann AND helps build social connections but it may also have a |",
+              "prompt": "ooccsssistnnnann AND helps build social connections but it may also have a",
               "correctAnswer": "D",
               "acceptedAnswers": [
                 "D"
@@ -1353,7 +1353,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             "Critics who had begun to think that Moore had become less revolutionary were proven wrong by the appearance, in 1950, of the first of Moore's series of standing figures in bronze, with their harsh and angular pierced forms and distinct impression of menace. Moore also varied his subject matter in the 1950s with such works as Warrior with Shield and Falling Warrior. These were rare examples of Moore's use of the male figure and owe something to his visit to Greece in 1951, when he had the opportunity to study ancient works of art.",
             "In his final years, Moore created the Henry Moore Foundation to promote art appreciation and to display his work. Moore was the first modern English sculptor to achieve international critical acclaim and he is still regarded as one of the most important sculptors of the 20th century."
           ],
-          "questionSectionText": "Questions 1-7\nDo the following statements agree with the information given in Reading Passage 1?\nIn boxes 1-7 on your answer sheet, write\nTRUE if the statement agrees with the information\nFALSE if the statement contradicts the information\nNOT GIVEN if there is no information on this\n4 On leaving school, Moore did what his father wanted him to do.\n2 Moore began studying sculpture in his first term at the Leeds School of Art.\n3. When Moore started at the Royal College of Art, its reputation for teaching\nsculpture was excellent.\n4 Moore became aware of ancient sculpture as a result of visiting London museums.\n5 The Trocadero Museum's Mayan sculpture attracted a lot of public interest.\n6 Moore thought the Mayan sculpture was similar in certain respects to other stone\nsculptures.\n7 The artists who belonged to Unit One wanted to make modern art and architecture\nmore popular.\n\nQuestions 8-13\nComplete the notes below. I\nChoose ONE WORD ONLY from the passage for each answer.\n|\nWrite your answers in boxes 8-13 on your answer sheet.\n\nMoore’s career as an artist\n1930s\ne  Moore’s exhibition at the Leicester Galleries is criticised by the press\n\ne = Moore is urged to Offer HIS Bo eenncnsennnmnnmnnnn and leave the Royal College\n1940s\n\ne Moore turns to drawing DeCaUSE 9 …unnnnnnnniane FOF SCulpting are not\nreadily available I\ne While visiting his hometown, Moore does some drawings of\n\n© Moore is employed to produce a SCUIpture Of A119 ..ssmimsssunenennenenuties\nAD veceessntnnensnenneinsnnenunnnun Start to buy Moore’s work !\n© - Moore’s increased 13 u....cmscncnnnnnmnennunnnan Makes it possible for him to do\nmore ambitious sculptures 4\n1950s\n\ne Moore’s series of bronze figures marks a further change in his style\nl\ni\n!\ni\n3/3 p.124] 61",
+          "questionSectionText": "Questions 1-7\nDo the following statements agree with the information given in Reading Passage 1?\nIn boxes 1-7 on your answer sheet, write\nTRUE if the statement agrees with the information\nFALSE if the statement contradicts the information\nNOT GIVEN if there is no information on this\n4 On leaving school, Moore did what his father wanted him to do.\n2 Moore began studying sculpture in his first term at the Leeds School of Art.\n3. When Moore started at the Royal College of Art, its reputation for teaching\nsculpture was excellent.\n4 Moore became aware of ancient sculpture as a result of visiting London museums.\n5 The Trocadero Museum's Mayan sculpture attracted a lot of public interest.\n6 Moore thought the Mayan sculpture was similar in certain respects to other stone\nsculptures.\n7 The artists who belonged to Unit One wanted to make modern art and architecture\nmore popular.\n\nQuestions 8-13\nComplete the notes below.\nChoose ONE WORD ONLY from the passage for each answer.\nWrite your answers in boxes 8-13 on your answer sheet.\nMoore’s career as an artist\n1930s\n• Moore’s exhibition at the Leicester Galleries is criticised by the press\n• Moore is urged to offer his 8 … and leave the Royal College\n1940s\n• Moore turns to drawing because 9 … for sculpting are not readily available\n• While visiting his hometown, Moore does some drawings of 10 …\n• Moore is employed to produce a sculpture of a 11 …\n• 12 … start to buy Moore’s work\n• Moore’s increased 13 … makes it possible for him to do more ambitious sculptures\n1950s\n• Moore’s series of bronze figures marks a further change in his style",
           "questionRanges": [
             {
               "start": 1,
@@ -1458,7 +1458,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 8,
-              "prompt": "Moore is urged to offer his … … and leave the Royal College.",
+              "prompt": "Moore is urged to offer his … and leave the Royal College.",
               "correctAnswer": "resignation",
               "acceptedAnswers": [
                 "resignation"
@@ -1471,7 +1471,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 9,
-              "prompt": "Moore turns to drawing because … … for sculpting are not readily available.",
+              "prompt": "Moore turns to drawing because … for sculpting are not readily available.",
               "correctAnswer": "materials",
               "acceptedAnswers": [
                 "materials"
@@ -1484,7 +1484,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 10,
-              "prompt": "While visiting his hometown, Moore does some drawings of.",
+              "prompt": "While visiting his hometown, Moore does some drawings of …",
               "correctAnswer": "miners",
               "acceptedAnswers": [
                 "miners"
@@ -1497,7 +1497,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 11,
-              "prompt": "Moore is employed to produce.",
+              "prompt": "Moore is employed to produce a sculpture of a …",
               "correctAnswer": "family",
               "acceptedAnswers": [
                 "family"
@@ -1510,7 +1510,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 12,
-              "prompt": "Moore's work became available to … … all over the world.",
+              "prompt": "… start to buy Moore’s work.",
               "correctAnswer": "collectors",
               "acceptedAnswers": [
                 "collectors"
@@ -1523,7 +1523,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 13,
-              "prompt": "Moore’s increased … … makes it possible for him to do more ambitious sculptures.",
+              "prompt": "Moore’s increased … makes it possible for him to do more ambitious sculptures.",
               "correctAnswer": "income",
               "acceptedAnswers": [
                 "income"
@@ -1546,7 +1546,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
     "id": "cambridge-15-test3-passage2",
     "title": "Cambridge 15 Test 3 Passage 2 - The Desolenator: producing clean water",
     "category": "normal",
-    "rawPassageText": "READING PASSAGE 2\n! (8) SIIB Reading | The Desolenator: producing clean water\n\n! (8) SIIB Reading | The Desolenator: producing clean water\n\nA Travelling around Thailand in the 1990s, William Janssen was impressed with the |\n\nbasic rooftop solar heating systems that were on many homes, where energy from the sun was absorbed by a plate and then used to heat water for domestic use. Two decades later Janssen developed that basic idea he saw in Southeast Asia into a portable device that uses the power from the sun to purify water.\n\nB The Desolenator operates as a mobile desalination unit that can take water from\n\ndifferent places, such as the sea, rivers, boreholes and rain, and purify it for human consumption. It is particularly valuable in regions where natural groundwater | reserves have been polluted, or where seawater is the only water source available. Janssen saw that there was a need for a sustainable way to clean water in both the developing and the developed countries when he moved to the United Arab Emirates and saw large-scale water processing. ‘I was confronted with the enormous carbon footprint that the Gulf nations have because of all of the desalination that they do,’ he says.\n\nC The Desolenator can produce 15 litres of drinking water per day, enough to sustain\n\na family for cooking and drinking. Its main selling point is that unlike standard | desalination techniques, it doesn’t require a generated power supply: just sunlight. It measures 120cm by 90cm, and is easy to transport, thanks to its two wheels.Water | enters through a pipe, and flows as a thin film between a sheet of double glazing and the surface of a solar panel, where it is heated by the sun. The warm water flows into a small boiler (heated by a solar-powered battery) where it is converted to steam. | When the steam cools, it becomes distilled water. The device has a very simple filter to trap particles, and this can easily be shaken to remove them. There are two tubes | for liquid coming out: one for the waste - salt from seawater, fluoride, etc. - and another for the distilled water. The performance of the unit is shown on an LCD | screen and transmitted to the company which provides servicing when necessary. DA recent analysis found that at least two-thirds of the world’s population lives with severe water scarcity for at least a month every year. Janssen says that by 2030 half of the world’s population will be living with water stress - where the demand exceeds the supply over a certain period of time. ‘It is really important that a sustainable solution is brought to the market that is able to help these people, he says. Many countries ‘don’t have the money for desalination plants, which are very expensive to build. They don’t have the money to operate them, they are very maintenance intensive, and they don’t have the money to buy the diesel to run the | desalination plants, so it is a really bad situation.’ | 63 |\n\nE The device is aimed at a wide variety of users - from homeowners in the developing\n\nworld who do not have a constant supply of water to people living off the grid in rural parts of the US. The first commercial versions of the Desolenator are expected to be in operation in India early next year, after field tests are carried out. The market for the self-sufficient devices in developing countries is twofold - those who cannot afford the money for the device outright and pay through microfinance, and middle-income homes that can lease their own equipment. ‘People in India don’t pay for a fridge outright; they pay for it over six months. They would put the Desolenator on their roof and hook it up to their municipal supply and they would get very reliable drinking water on a daily basis,’ Janssen says. In the developed world, it is aimed at niche markets where tap water is unavailable - for camping, on boats, or for the military, for instance.\n\nF Prices will vary according to where it is bought. In the developing world, the price\n\nwill depend on what deal aid organisations can negotiate. In developed countries, it is likely to come in at $1,000 (£685) a unit, said Janssen. “We are a venture with a social mission. We are aware that the product we have envisioned is mainly finding application in the developing world and humanitarian sector and that this is the way we will proceed. We do realise, though, that to be a viable company there is a bottom line to keep in mind,’ he says.\n\nG The company itself is based at Imperial College London, although Janssen, its chief\n\nexecutive, still lives in the UAE. It has raised £340,000 in funding so far. Within two years, he says, the company aims to be selling 1,000 units a month, mainly in the humanitarian field. They are expected to be sold in areas such as Australia, northern Chile, Peru, Texas and California.\n\nQuestions 14-20\nReading Passage 2 has seven sections, A-G.\nChoose the correct heading for each section from the list of headings below.\nWrite the correct number, i-x, in boxes 14-20 on your answer sheet.\nList of Headings\n\ni Getting the finance for production\n\nii An unexpected benefit\n\niii From initial inspiration to new product\n\niv The range of potential customers for the device\n\nv What makes the device different from alternatives\n\nvi Cleaning water from a range of sources\n\nvii Overcoming production difficulties\n\nviii Profit not the primary goal\n\nix Awarm welcome for the device\n\nx The number of people affected by water shortages\n14 SectionA\n15 Section B\n16 Section C\n17 Section D\n18 Section E\n19 Section F\n20 SectionG\n\nQuestions 21-26\nComplete the summary below.\nChoose ONE WORD ONLY from the passage for each answer.\nWrite your answers in boxes 21-26 on your answer sheet.\nHow the Desolenator works\nThe energy required to operate the Desolenator comes from sunlight. The device can\n\nbe used in different locations, aS it NAS 21 oo. « Water is fed into\n\nA PIPE, AN A 22 ocean OF Water flows over a solar panel. The water H\nthen enters a boiler, where it turns into steam. Any particles in the water are caught in\nFQ vovccmrmnniinnunnnnnnn « Te purified water comes out through one tube, and all\ntyPe OF 24 niente COME Out through another. A screen displays the\n25 eros Of the device, and transmits the information to the company\nso that they know when the Desolenator requires 26 …cnnccssscneniseenenueinn «\ni\ni\n}\ni\n\\|\ni\ni\nj\n3/0 p.124] 65",
+    "rawPassageText": "READING PASSAGE 2\n! (8) SIIB Reading | The Desolenator: producing clean water\n\n! (8) SIIB Reading | The Desolenator: producing clean water\n\nA Travelling around Thailand in the 1990s, William Janssen was impressed with the |\n\nbasic rooftop solar heating systems that were on many homes, where energy from the sun was absorbed by a plate and then used to heat water for domestic use. Two decades later Janssen developed that basic idea he saw in Southeast Asia into a portable device that uses the power from the sun to purify water.\n\nB The Desolenator operates as a mobile desalination unit that can take water from\n\ndifferent places, such as the sea, rivers, boreholes and rain, and purify it for human consumption. It is particularly valuable in regions where natural groundwater | reserves have been polluted, or where seawater is the only water source available. Janssen saw that there was a need for a sustainable way to clean water in both the developing and the developed countries when he moved to the United Arab Emirates and saw large-scale water processing. ‘I was confronted with the enormous carbon footprint that the Gulf nations have because of all of the desalination that they do,’ he says.\n\nC The Desolenator can produce 15 litres of drinking water per day, enough to sustain\n\na family for cooking and drinking. Its main selling point is that unlike standard | desalination techniques, it doesn’t require a generated power supply: just sunlight. It measures 120cm by 90cm, and is easy to transport, thanks to its two wheels. Water | enters through a pipe, and flows as a thin film between a sheet of double glazing and the surface of a solar panel, where it is heated by the sun. The warm water flows into a small boiler (heated by a solar-powered battery) where it is converted to steam. | When the steam cools, it becomes distilled water. The device has a very simple filter to trap particles, and this can easily be shaken to remove them. There are two tubes | for liquid coming out: one for the waste - salt from seawater, fluoride, etc. - and another for the distilled water. The performance of the unit is shown on an LCD | screen and transmitted to the company which provides servicing when necessary. DA recent analysis found that at least two-thirds of the world’s population lives with severe water scarcity for at least a month every year. Janssen says that by 2030 half of the world’s population will be living with water stress - where the demand exceeds the supply over a certain period of time. ‘It is really important that a sustainable solution is brought to the market that is able to help these people, he says. Many countries ‘don’t have the money for desalination plants, which are very expensive to build. They don’t have the money to operate them, they are very maintenance intensive, and they don’t have the money to buy the diesel to run the | desalination plants, so it is a really bad situation.’ | 63 |\n\nE The device is aimed at a wide variety of users - from homeowners in the developing\n\nworld who do not have a constant supply of water to people living off the grid in rural parts of the US. The first commercial versions of the Desolenator are expected to be in operation in India early next year, after field tests are carried out. The market for the self-sufficient devices in developing countries is twofold - those who cannot afford the money for the device outright and pay through microfinance, and middle-income homes that can lease their own equipment. ‘People in India don’t pay for a fridge outright; they pay for it over six months. They would put the Desolenator on their roof and hook it up to their municipal supply and they would get very reliable drinking water on a daily basis,’ Janssen says. In the developed world, it is aimed at niche markets where tap water is unavailable - for camping, on boats, or for the military, for instance.\n\nF Prices will vary according to where it is bought. In the developing world, the price\n\nwill depend on what deal aid organisations can negotiate. In developed countries, it is likely to come in at $1,000 (£685) a unit, said Janssen. “We are a venture with a social mission. We are aware that the product we have envisioned is mainly finding application in the developing world and humanitarian sector and that this is the way we will proceed. We do realise, though, that to be a viable company there is a bottom line to keep in mind,’ he says.\n\nG The company itself is based at Imperial College London, although Janssen, its chief\n\nexecutive, still lives in the UAE. It has raised £340,000 in funding so far. Within two years, he says, the company aims to be selling 1,000 units a month, mainly in the humanitarian field. They are expected to be sold in areas such as Australia, northern Chile, Peru, Texas and California.\n\nQuestions 14-20\nReading Passage 2 has seven sections, A-G.\nChoose the correct heading for each section from the list of headings below.\nWrite the correct number, i-x, in boxes 14-20 on your answer sheet.\nList of Headings\n\ni Getting the finance for production\n\nii An unexpected benefit\n\niii From initial inspiration to new product\n\niv The range of potential customers for the device\n\nv What makes the device different from alternatives\n\nvi Cleaning water from a range of sources\n\nvii Overcoming production difficulties\n\nviii Profit not the primary goal\n\nix Awarm welcome for the device\n\nx The number of people affected by water shortages\n14 SectionA\n15 Section B\n16 Section C\n17 Section D\n18 Section E\n19 Section F\n20 SectionG\n\nQuestions 21-26\nComplete the summary below.\nChoose ONE WORD ONLY from the passage for each answer.\nWrite your answers in boxes 21-26 on your answer sheet.\nHow the Desolenator works\nThe energy required to operate the Desolenator comes from sunlight. The device can\n\nbe used in different locations, aS it NAS 21 oo. « Water is fed into\n\nA PIPE, AN A 22 ocean OF Water flows over a solar panel. The water H\nthen enters a boiler, where it turns into steam. Any particles in the water are caught in\nFQ vovccmrmnniinnunnnnnnn « Te purified water comes out through one tube, and all\ntyPe OF 24 niente COME Out through another. A screen displays the\n25 eros Of the device, and transmits the information to the company\nso that they know when the Desolenator requires 26 …cnnccssscneniseenenueinn «\ni\ni\n}\ni\n\\|\ni\ni\nj\n3/0 p.124] 65",
     "rawAnswerKey": "READING PASSAGE 2: The Desolenator: producing clean water\n\nQuestion 14: Drop heading here …\n\nCorrect Answer: iii\n\nAccepted Answers: iii\n\nAnswer Group: Cambridge 15 Test 3 Passage 2\n\nExact Portion: \"Two decades later Janssen developed that basic idea he saw in Southeast Asia into a portable device that uses the power from the sun to purify water\"\n\nShort Thai Explanation: ในข้อให้เติมหัวข้อ: \"Drop heading here …\" บทความมีถ้อยคำที่ตรงกันคือ \"Two decades later Janssen developed that basic idea he saw in Southeast Asia into a portable de…\" จึงคำตอบคือ \"iii\" (paraphrase จากข้อความใน passage)\n\nParaphrased Vocabulary: heading = decades janssen developed southeast = iii\n\nQuestion 15: Drop heading here …\n\nCorrect Answer: vi\n\nAccepted Answers: vi\n\nAnswer Group: Cambridge 15 Test 3 Passage 2\n\nExact Portion: \"The Desolenator operates as a mobile desalination unit that can take water from different places, such as the sea, rivers, boreholes and rain, and purify it for human consumption.\"\n\nShort Thai Explanation: ในข้อให้เติมหัวข้อ: \"Drop heading here …\" บทความมีถ้อยคำที่ตรงกันคือ \"The Desolenator operates as a mobile desalination unit that can take water from different place…\" จึงคำตอบคือ \"vi\" (paraphrase จากข้อความใน passage)\n\nParaphrased Vocabulary: heading = desolenator operates mobile desalination = vi\n\nQuestion 16: Drop heading here …\n\nCorrect Answer: v\n\nAccepted Answers: v\n\nAnswer Group: Cambridge 15 Test 3 Passage 2\n\nExact Portion: \"Its main selling point is that unlike standard desalination techniques, it doesn’t require a generated power supply\"\n\nShort Thai Explanation: ในข้อให้เติมหัวข้อ: \"Drop heading here …\" บทความมีถ้อยคำที่ตรงกันคือ \"Its main selling point is that unlike standard desalination techniques, it doesn’t require a ge…\" จึงคำตอบคือ \"v\" (paraphrase จากข้อความใน passage)\n\nParaphrased Vocabulary: heading = selling unlike standard desalination = v\n\nQuestion 17: Drop heading here …\n\nCorrect Answer: x\n\nAccepted Answers: x\n\nAnswer Group: Cambridge 15 Test 3 Passage 2\n\nExact Portion: \"A recent analysis found that at least two-thirds of the world’s population lives with severe water scarcity for at least a month every year\"\n\nShort Thai Explanation: ในข้อให้เติมหัวข้อ: \"Drop heading here …\" บทความมีถ้อยคำที่ตรงกันคือ \"A recent analysis found that at least two-thirds of the world’s population lives with severe wa…\" จึงคำตอบคือ \"x\" (paraphrase จากข้อความใน passage)\n\nParaphrased Vocabulary: heading = recent analysis two-thirds population = x\n\nQuestion 18: Drop heading here …\n\nCorrect Answer: iv\n\nAccepted Answers: iv\n\nAnswer Group: Cambridge 15 Test 3 Passage 2\n\nExact Portion: \"The device is aimed at a wide variety of users – from homeowners in the developing world who do not have a constant supply of water to people living off the grid in rural parts of the US.\"\n\nShort Thai Explanation: ในข้อให้เติมหัวข้อ: \"Drop heading here …\" บทความมีถ้อยคำที่ตรงกันคือ \"The device is aimed at a wide variety of users – from homeowners in the developing world who do…\" จึงคำตอบคือ \"iv\" (paraphrase จากข้อความใน passage)\n\nParaphrased Vocabulary: heading = device variety homeowners developing = iv\n\nQuestion 19: Drop heading here …\n\nCorrect Answer: viii\n\nAccepted Answers: viii\n\nAnswer Group: Cambridge 15 Test 3 Passage 2\n\nExact Portion: \"We are a venture with a social mission. We are aware that the product we have envisioned is mainly finding application in the developing world and humanitarian sector and that this is the way we will proceed\"\n\nShort Thai Explanation: ในข้อให้เติมหัวข้อ: \"Drop heading here …\" บทความมีถ้อยคำที่ตรงกันคือ \"We are a venture with a social mission. We are aware that the product we have envisioned is mai…\" จึงคำตอบคือ \"viii\" (paraphrase จากข้อความใน passage)\n\nParaphrased Vocabulary: heading = venture social mission product = viii\n\nQuestion 20: Drop heading here …\n\nCorrect Answer: i\n\nAccepted Answers: i\n\nAnswer Group: Cambridge 15 Test 3 Passage 2\n\nExact Portion: \"It has raised £340,000 in funding so far\"\n\nShort Thai Explanation: ในข้อให้เติมหัวข้อ: \"Drop heading here …\" บทความมีถ้อยคำที่ตรงกันคือ \"It has raised £340,000 in funding so far\" จึงคำตอบคือ \"i\" (paraphrase จากข้อความใน passage)\n\nParaphrased Vocabulary: heading = raised funding = i\n\nQuestion 21: … . Water is fed into\n\nCorrect Answer: wheels\n\nAccepted Answers: wheels\n\nAnswer Group: Cambridge 15 Test 3 Passage 2\n\nExact Portion: \"It measures 120 cm by 90 cm, and it easy to transport, thanks to its two wheels\"\n\nShort Thai Explanation: ในข้อให้เติมคำในช่องว่าง: \"… . Water is fed into\" บทความมีถ้อยคำที่ตรงกันคือ \"It measures 120 cm by 90 cm, and it easy to transport, thanks to its two wheels\" จึงคำตอบคือ \"wheels\" (paraphrase จากข้อความใน passage)\n\nParaphrased Vocabulary: water = measures transport thanks = wheels\n\nQuestion 22: … of water flows over\n\nCorrect Answer: film\n\nAccepted Answers: film\n\nAnswer Group: Cambridge 15 Test 3 Passage 2\n\nExact Portion: \"Water enters through a pipe, and flows as a thin film between a sheet of double glazing and the surface of a solar panel\"\n\nShort Thai Explanation: ในข้อให้เติมคำในช่องว่าง: \"… of water flows over\" บทความมีถ้อยคำที่ตรงกันคือ \"Water enters through a pipe, and flows as a thin film between a sheet of double glazing and the…\" จึงคำตอบคือ \"film\" (paraphrase จากข้อความใน passage)\n\nParaphrased Vocabulary: water flows = enters between double glazing = film\n\nQuestion 23: … . The purified water comes out through one tube, and all types of\n\nCorrect Answer: filter\n\nAccepted Answers: filter\n\nAnswer Group: Cambridge 15 Test 3 Passage 2\n\nExact Portion: \"The device has a very simple filter to trap particles\"\n\nShort Thai Explanation: ในข้อให้เติมคำในช่องว่าง: \"… . The purified water comes out through one tube, and all types of\" บทความมีถ้อยคำที่ตรงกันคือ \"The device has a very simple filter to trap particles\" จึงคำตอบคือ \"filter\" (paraphrase จากข้อความใน passage)\n\nParaphrased Vocabulary: purified water comes = device simple particles = filter\n\nQuestion 24: … come out through another.\n\nCorrect Answer: waste\n\nAccepted Answers: waste\n\nAnswer Group: Cambridge 15 Test 3 Passage 2\n\nExact Portion: \"There are two tubes for liquid coming out: one for the waste – salt from seawater, fluoride, etc. – and another for the distilled water\"\n\nShort Thai Explanation: ในข้อให้เติมคำในช่องว่าง: \"… come out through another.\" บทความมีถ้อยคำที่ตรงกันคือ \"There are two tubes for liquid coming out: one for the waste – salt from seawater, fluoride, et…\" จึงคำตอบคือ \"waste\" (paraphrase จากข้อความใน passage)\n\nParaphrased Vocabulary: another = liquid coming seawater fluoride = waste\n\nQuestion 25: … of the device, and transmits the information to the company so that they know when the Desolenator requires\n\nCorrect Answer: performance\n\nAccepted Answers: performance\n\nAnswer Group: Cambridge 15 Test 3 Passage 2\n\nExact Portion: \"The performance of the unit is shown on an LCD screen\"\n\nShort Thai Explanation: ในข้อให้เติมคำในช่องว่าง: \"… of the device, and transmits the information to the company so that they know when the Desolenator requires\" บทความมีถ้อยคำที่ตรงกันคือ \"The performance of the unit is shown on an LCD screen\" จึงคำตอบคือ \"performance\" (paraphrase จากข้อความใน passage)\n\nParaphrased Vocabulary: device transmits company = screen = performance\n\nQuestion 26: … . Questions 27-31 Complete each sentence with the correct ending,\n\nCorrect Answer: servicing\n\nAccepted Answers: servicing\n\nAnswer Group: Cambridge 15 Test 3 Passage 2\n\nExact Portion: \"transmitted to the company which provides servicing when necessary\"\n\nShort Thai Explanation: ในข้อให้เติมคำในช่องว่าง: \"… . Questions 27-31 Complete each sentence with the correct ending,\" บทความมีถ้อยคำที่ตรงกันคือ \"transmitted to the company which provides servicing when necessary\" จึงคำตอบคือ \"servicing\" (paraphrase จากข้อความใน passage)\n\nParaphrased Vocabulary: questions 27-31 complete = transmitted company provides necessary = servicing",
     "parsedPayload": {
       "title": "Cambridge 15 Test 3 Passage 2 - The Desolenator: producing clean water",
@@ -1558,13 +1558,13 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
           "bodyParagraphs": [
             "Travelling around Thailand in the 1990s, William Janssen was impressed with the basic rooftop solar heating systems that were on many homes, where energy from the sun was absorbed by a plate and then used to heat water for domestic use. Two decades later Janssen developed that basic idea he saw in Southeast Asia into a portable device that uses the power from the sun to purify water.",
             "The Desolenator operates as a mobile desalination unit that can take water from different places, such as the sea, rivers, boreholes and rain, and purify it for human consumption. It is particularly valuable in regions where natural groundwater reserves have been polluted, or where seawater is the only water source available. Janssen saw that there was a need for a sustainable way to clean water in both the developing and the developed countries when he moved to the United Arab Emirates and saw large-scale water processing. ‘I was confronted with the enormous carbon footprint that the Gulf nations have because of all of the desalination that they do,’ he says.",
-            "The Desolenator can produce 15 litres of drinking water per day, enough to sustain a family for cooking and drinking. Its main selling point is that unlike standard desalination techniques, it doesn’t require a generated power supply: just sunlight. It measures 120cm by 90cm, and is easy to transport, thanks to its two wheels.Water enters through a pipe, and flows as a thin film between a sheet of double glazing and the surface of a solar panel, where it is heated by the sun. The warm water flows into a small boiler (heated by a solar-powered battery) where it is converted to steam. When the steam cools, it becomes distilled water. The device has a very simple filter to trap particles, and this can easily be shaken to remove them. There are two tubes for liquid coming out: one for the waste - salt from seawater, fluoride, etc. - and another for the distilled water. The performance of the unit is shown on an LCD screen and transmitted to the company which provides servicing when necessary.",
+            "The Desolenator can produce 15 litres of drinking water per day, enough to sustain a family for cooking and drinking. Its main selling point is that unlike standard desalination techniques, it doesn’t require a generated power supply: just sunlight. It measures 120cm by 90cm, and is easy to transport, thanks to its two wheels. Water enters through a pipe, and flows as a thin film between a sheet of double glazing and the surface of a solar panel, where it is heated by the sun. The warm water flows into a small boiler (heated by a solar-powered battery) where it is converted to steam. When the steam cools, it becomes distilled water. The device has a very simple filter to trap particles, and this can easily be shaken to remove them. There are two tubes for liquid coming out: one for the waste - salt from seawater, fluoride, etc. - and another for the distilled water. The performance of the unit is shown on an LCD screen and transmitted to the company which provides servicing when necessary.",
             "A recent analysis found that at least two-thirds of the world’s population lives with severe water scarcity for at least a month every year. Janssen says that by 2030 half of the world’s population will be living with water stress - where the demand exceeds the supply over a certain period of time. ‘It is really important that a sustainable solution is brought to the market that is able to help these people,’ he says. Many countries don’t have the money for desalination plants, which are very expensive to build. They don’t have the money to operate them, they are very maintenance intensive, and they don’t have the money to buy the diesel to run the desalination plants, so it is a really bad situation.’",
             "The device is aimed at a wide variety of users - from homeowners in the developing world who do not have a constant supply of water to people living off the grid in rural parts of the US. The first commercial versions of the Desolenator are expected to be in operation in India early next year, after field tests are carried out. The market for the self-sufficient devices in developing countries is twofold - those who cannot afford the money for the device outright and pay through microfinance, and middle-income homes that can lease their own equipment. ‘People in India don’t pay for a fridge outright; they pay for it over six months. They would put the Desolenator on their roof and hook it up to their municipal supply and they would get very reliable drinking water on a daily basis,’ Janssen says. In the developed world, it is aimed at niche markets where tap water is unavailable - for camping, on boats, or for the military, for instance.",
             "Prices will vary according to where it is bought. In the developing world, the price will depend on what deal aid organisations can negotiate. In developed countries, it is likely to come in at $1,000 (£685) a unit, said Janssen. “We are a venture with a social mission. We are aware that the product we have envisioned is mainly finding application in the developing world and humanitarian sector and that this is the way we will proceed. We do realise, though, that to be a viable company there is a bottom line to keep in mind,’ he says.",
             "The company itself is based at Imperial College London, although Janssen, its chief executive, still lives in the UAE. It has raised £340,000 in funding so far. Within two years, he says, the company aims to be selling 1,000 units a month, mainly in the humanitarian field. They are expected to be sold in areas such as Australia, northern Chile, Peru, Texas and California."
           ],
-          "questionSectionText": "Questions 14-20\nReading Passage 2 has seven sections, A-G.\nChoose the correct heading for each section from the list of headings below.\nWrite the correct number, i-x, in boxes 14-20 on your answer sheet.\nList of Headings\n\ni Getting the finance for production\n\nii An unexpected benefit\n\niii From initial inspiration to new product\n\niv The range of potential customers for the device\n\nv What makes the device different from alternatives\n\nvi Cleaning water from a range of sources\n\nvii Overcoming production difficulties\n\nviii Profit not the primary goal\n\nix Awarm welcome for the device\n\nx The number of people affected by water shortages\n14 SectionA\n15 Section B\n16 Section C\n17 Section D\n18 Section E\n19 Section F\n20 SectionG\n\nQuestions 21-26\nComplete the summary below.\nChoose ONE WORD ONLY from the passage for each answer.\nWrite your answers in boxes 21-26 on your answer sheet.\nHow the Desolenator works\nThe energy required to operate the Desolenator comes from sunlight. The device can\n\nbe used in different locations, aS it NAS 21 oo. « Water is fed into\n\nA PIPE, AN A 22 ocean OF Water flows over a solar panel. The water H\nthen enters a boiler, where it turns into steam. Any particles in the water are caught in\nFQ vovccmrmnniinnunnnnnnn « Te purified water comes out through one tube, and all\ntyPe OF 24 niente COME Out through another. A screen displays the\n25 eros Of the device, and transmits the information to the company\nso that they know when the Desolenator requires 26 …cnnccssscneniseenenueinn «\ni\ni\n}\ni\n\\|\ni\ni\nj\n3/0 p.124] 65",
+          "questionSectionText": "Questions 14-20\nReading Passage 2 has seven sections, A-G.\nChoose the correct heading for each section from the list of headings below.\nWrite the correct number, i-x, in boxes 14-20 on your answer sheet.\nList of Headings\n\ni Getting the finance for production\n\nii An unexpected benefit\n\niii From initial inspiration to new product\n\niv The range of potential customers for the device\n\nv What makes the device different from alternatives\n\nvi Cleaning water from a range of sources\n\nvii Overcoming production difficulties\n\nviii Profit not the primary goal\n\nix Awarm welcome for the device\n\nx The number of people affected by water shortages\n14 SectionA\n15 Section B\n16 Section C\n17 Section D\n18 Section E\n19 Section F\n20 SectionG\n\nQuestions 21-26\nComplete the summary below.\nChoose ONE WORD ONLY from the passage for each answer.\nWrite your answers in boxes 21-26 on your answer sheet.\nHow the Desolenator works\nThe energy required to operate the Desolenator comes from sunlight. The device can be used in different locations, as it has 21 ….\nWater is fed into a pipe, and a 22 …\nof water flows over a solar panel. The water then enters a boiler, where it turns into steam. Any particles in the water are caught in a 23 ….\nThe purified water comes out through one tube, and all types of 24 …\ncome out through another. A screen displays the 25 …\nof the device, and transmits the information to the company so that they know when the Desolenator requires 26 ….",
           "questionRanges": [
             {
               "start": 14,
@@ -1669,7 +1669,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 21,
-              "prompt": "It measures 120cm by 90cm, and is easy to transport, thanks to its two … ….",
+              "prompt": "The device can be used in different locations, as it has ….",
               "correctAnswer": "wheels",
               "acceptedAnswers": [
                 "wheels"
@@ -1682,7 +1682,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 22,
-              "prompt": "Water enters through a pipe, and flows as a thin … … between a sheet of double glazing and the surface of a solar panel, where it is heated by the.",
+              "prompt": "Water is fed into a pipe, and a … of water flows over a solar panel.",
               "correctAnswer": "film",
               "acceptedAnswers": [
                 "film"
@@ -1695,7 +1695,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 23,
-              "prompt": "The device has a very simple … … to trap particles.",
+              "prompt": "Any particles in the water are caught in a ….",
               "correctAnswer": "filter",
               "acceptedAnswers": [
                 "filter"
@@ -1708,7 +1708,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 24,
-              "prompt": "tyPe OF … … COME Out through another. A screen displays the.",
+              "prompt": "The purified water comes out through one tube, and all types of … come out through another.",
               "correctAnswer": "waste",
               "acceptedAnswers": [
                 "waste"
@@ -1721,7 +1721,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 25,
-              "prompt": "eros Of the device, and transmits the information to the company so that they know when the Desolenator requires 26 … … « i i } i \\| i i j 3/0 p.124] 65 |.",
+              "prompt": "A screen displays the … of the device, and transmits the information to the company so that they know when the Desolenator requires ….",
               "correctAnswer": "performance",
               "acceptedAnswers": [
                 "performance"
@@ -1734,7 +1734,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 26,
-              "prompt": "so that they know when the Desolenator requires … … «.",
+              "prompt": "A screen displays the … of the device, and transmits the information to the company so that they know when the Desolenator requires ….",
               "correctAnswer": "servicing",
               "acceptedAnswers": [
                 "servicing"
@@ -2007,7 +2007,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             "If you just have a few trees left, the population can grow up quickly because it's used to exploiting water when it arrives.' He sees his project as a model that has the potential to be rolled out across other arid areas around the world.",
             "'If we can do it here, in the most fragile system on Earth, then that's a real message of hope for lots of places, including Africa, where there is drought and they just can't afford to wait for rain.'"
           ],
-          "questionSectionText": "Questions 1-5\nComplete the notes below.\nChoose ONE WORD ONLY from the passage for each answer.\nWrite your answers in boxes 1-5 on your answer sheet.\nThe importance of the huarango tree\n\n-_ its roots can extend as far as 80 metres into the soil\n\n= CAN ACCESS Fo eeeescnssnnentenmnnne JEP below the surface\n\n- - was a crucial part of local inhabitants’ 2 … @ long time ago\n\n-helped people to survive periods OF 3 a...neccsssscnsssnensnins\n\n= PFEVENES 4 oe nreetenneninmnen OF the Soil\n\n-prevents land from DECOMING 2 5 ccc\nQuestions 6-8\nComplete the table below.\nChoose NO MORE THAN TWO WORDS from the passage for each answer.\nWrite your answers in boxes 6-8 on your answer sheet.\n\nTraditional uses of the huarango tree\n\nQuestions 9-13\nDo the following statements agree with the information given in Reading Passage 1?\n\nIn boxes 9-13 on your answer sheet, write\n\nTRUE if the statement agrees with the information\nFALSE if the statement contradicts the information\nNOT GIVEN if there is no information on this\n9 Local families have told Whaley about some traditional uses of huarango products.\n\n11. Whaley needs the co-operation of farmers to help preserve the area’s wildlife.\n\n13 Whaley has plans to go to Africa to set up a similar project.\n>/@ p.126| 233",
+          "questionSectionText": "Questions 1-5\nComplete the notes below.\nChoose ONE WORD ONLY from the passage for each answer.\nWrite your answers in boxes 1-5 on your answer sheet.\nThe importance of the huarango tree\n• its roots can extend as far as 80 metres into the soil\n• can access 1 … deep below the surface\n• was a crucial part of local inhabitants’ 2 … a long time ago\n• helped people to survive periods of 3 …\n• prevents 4 … of the soil\n• prevents land from becoming a 5 …\n\nQuestions 6-8\nComplete the table below.\nChoose NO MORE THAN TWO WORDS from the passage for each answer.\nWrite your answers in boxes 6-8 on your answer sheet.\nTraditional uses of the huarango tree\nPart of tree | Traditional use\n6 … | fuel\n7 … | medicine\n8 … | construction\n\nQuestions 9-13\nDo the following statements agree with the information given in Reading Passage 1?\n\nIn boxes 9-13 on your answer sheet, write\n\nTRUE if the statement agrees with the information\nFALSE if the statement contradicts the information\nNOT GIVEN if there is no information on this\n9 Local families have told Whaley about some traditional uses of huarango products.\n\n11. Whaley needs the co-operation of farmers to help preserve the area’s wildlife.\n\n13 Whaley has plans to go to Africa to set up a similar project.\n>/@ p.126| 233",
           "questionRanges": [
             {
               "start": 1,
@@ -2025,7 +2025,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
           "questions": [
             {
               "number": 1,
-              "prompt": "can access … … deep below the surface.",
+              "prompt": "can access … deep below the surface",
               "correctAnswer": "water",
               "acceptedAnswers": [
                 "water"
@@ -2038,7 +2038,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 2,
-              "prompt": "Complete the summary/diagram for \"The return of the huarango\" — ONE WORD ONLY from the passage (",
+              "prompt": "was a crucial part of local inhabitants’ … a long time ago",
               "correctAnswer": "diet",
               "acceptedAnswers": [
                 "diet"
@@ -2051,7 +2051,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 3,
-              "prompt": "helped people to survive periods of.",
+              "prompt": "helped people to survive periods of …",
               "correctAnswer": "drought",
               "acceptedAnswers": [
                 "drought"
@@ -2064,7 +2064,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 4,
-              "prompt": "prevents … … of the soil.",
+              "prompt": "prevents … of the soil",
               "correctAnswer": "erosion",
               "acceptedAnswers": [
                 "erosion"
@@ -2077,7 +2077,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 5,
-              "prompt": "-prevents land from DECOMING 2.",
+              "prompt": "prevents land from becoming a …",
               "correctAnswer": "desert",
               "acceptedAnswers": [
                 "desert"
@@ -2090,7 +2090,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 6,
-              "prompt": "while … … were used for charcoal for cooking and heating.",
+              "prompt": "Part of tree: … – traditional use: fuel",
               "correctAnswer": "its branches",
               "acceptedAnswers": [
                 "branches",
@@ -2106,10 +2106,11 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 7,
-              "prompt": "Its … … were used for herbal remedies.",
+              "prompt": "Part of tree: … – traditional use: medicine",
               "correctAnswer": "leaves and bark",
               "acceptedAnswers": [
-                "leaves and bark",
+                "leaves (and) bark",
+                "bark (and) leaves",
                 "bark",
                 "its bark",
                 "the bark"
@@ -2122,7 +2123,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 8,
-              "prompt": "… … was used to build houses.",
+              "prompt": "Part of tree: … – traditional use: construction",
               "correctAnswer": "the trunk",
               "acceptedAnswers": [
                 "trunk",
@@ -2234,7 +2235,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             "This form of communication is an adaptation found among cultures where people are often isolated from each other, according to Julien Meyer, a researcher at the Institute of Human Sciences in Lyon, France. 'They are mostly used in mountains or dense forests,' he says. 'Whistled languages are quite clearly defined and represent an original adaptation of the spoken language for the needs of isolated human groups.' But with modern communication technology now widely available, researchers say whistled languages like Silbo are threatened with extinction. With dwindling numbers of Gomera islanders still fluent in the language, Canaries' authorities are taking steps to try to ensure its survival. Since 1999, Silbo Gomero has been taught in all of the island's elementary schools. In addition, locals are seeking assistance from the United Nations Educational, Scientific and Cultural Organization (UNESCO).",
             "'The local authorities are trying to get an award from the organisation to declare [Silbo Gomero] as something that should be preserved for humanity,' Carreiras adds."
           ],
-          "questionSectionText": "Questions 14-19\nDo the following statements agree with the information given in Reading Passage 2?\nIn boxes 14-19 on your answer sheet, write\nTRUE if the statement agrees with the information\nFALSE if the statement contradicts the information\nNOT GIVEN _ if there is no information on this\n14 La Gomera is the most mountainous of all the Canary Islands.\n15  Silbo is only appropriate for short and simple messages.\n416 In the brain-activity study, silbadores and non-whistlers produced different results.\n17 The Spanish introduced Silbo to the islands in the 15th century.\n18 There is precise data available regarding all of the whistle languages in\nexistence today.\n419 The children of Gomera now learn Silbo.\n\n(i EME\n\nQuestions 20-26\nComplete the notes below.\nChoose ONE WORD ONLY from the passage for each answer.\nWrite your answers in boxes 20-26 on your answer sheet.\nSilbo Gomero\nHow Silbo is produced\ne - high-and low-frequency tones represent different sounds in Spanish\n¢ pitch of whistle is controlled Using SilbAdOr’S 21 ..ecmemennnentenenee\n0D vrectsttsninnnnnnn S Changed with a cupped hand\nHow Silbo is used\ne has long been used by shepherds and people living in secluded locations\n\ne in everyday use for the transmission of brief 23 uss\n\ne can relay essential information quickly, e.g. to inform people about 1\nThe future of Silbo\n\ne - future under threat because Of NEW 25 ou. ccccnnnnennneenee\n\ne Canaries’ authorities hoping to receive a UNESCO 26 …sccnnnunnnnnne tO help j\npreserve it\n\n>(Op.126| 987",
+          "questionSectionText": "Questions 14-19\nDo the following statements agree with the information given in Reading Passage 2?\nIn boxes 14-19 on your answer sheet, write\nTRUE if the statement agrees with the information\nFALSE if the statement contradicts the information\nNOT GIVEN _ if there is no information on this\n14 La Gomera is the most mountainous of all the Canary Islands.\n15  Silbo is only appropriate for short and simple messages.\n416 In the brain-activity study, silbadores and non-whistlers produced different results.\n17 The Spanish introduced Silbo to the islands in the 15th century.\n18 There is precise data available regarding all of the whistle languages in\nexistence today.\n419 The children of Gomera now learn Silbo.\n\n(i EME\n\nQuestions 20-26\nComplete the notes below.\nChoose ONE WORD ONLY from the passage for each answer.\nWrite your answers in boxes 20-26 on your answer sheet.\nSilbo Gomero\nHow Silbo is produced\n• high- and low-frequency tones represent different sounds in Spanish 20 …\n• pitch of whistle is controlled using silbador’s 21 …\n• 22 … is changed with a cupped hand\nHow Silbo is used\n• has long been used by shepherds and people living in secluded locations\n• in everyday use for the transmission of brief 23 …\n• can relay essential information quickly, e.g. to inform people about 24 …\nThe future of Silbo\n• future under threat because of new 25 …\n• Canaries’ authorities hoping to receive a UNESCO 26 … to help preserve it",
           "questionRanges": [
             {
               "start": 14,
@@ -2326,7 +2327,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 20,
-              "prompt": "high-and low-frequency tones represent different sounds in Spanish.",
+              "prompt": "high- and low-frequency tones represent different sounds in Spanish …",
               "correctAnswer": "words",
               "acceptedAnswers": [
                 "words"
@@ -2339,7 +2340,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 21,
-              "prompt": "¢ pitch of whistle is controlled Using SilbAdOr’S … … ecmemennnentenenee.",
+              "prompt": "pitch of whistle is controlled using silbador’s …",
               "correctAnswer": "finger",
               "acceptedAnswers": [
                 "finger"
@@ -2352,7 +2353,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 22,
-              "prompt": "while the other hand can be cupped to adjust the … … of the sound.",
+              "prompt": "… is changed with a cupped hand",
               "correctAnswer": "direction",
               "acceptedAnswers": [
                 "direction"
@@ -2365,7 +2366,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 23,
-              "prompt": "e in everyday use for the transmission of brief.",
+              "prompt": "in everyday use for the transmission of brief …",
               "correctAnswer": "commands",
               "acceptedAnswers": [
                 "commands"
@@ -2378,7 +2379,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 24,
-              "prompt": "can relay essential information quickly, e.g. to inform people about.",
+              "prompt": "can relay essential information quickly, e.g. to inform people about …",
               "correctAnswer": "fires",
               "acceptedAnswers": [
                 "fires"
@@ -2391,7 +2392,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 25,
-              "prompt": "future under threat because of new.",
+              "prompt": "future under threat because of new …",
               "correctAnswer": "technology",
               "acceptedAnswers": [
                 "technology"
@@ -2404,7 +2405,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 26,
-              "prompt": "Canaries’ authorities hoping to receive.",
+              "prompt": "Canaries’ authorities hoping to receive a UNESCO … to help preserve it",
               "correctAnswer": "award",
               "acceptedAnswers": [
                 "award"
@@ -2532,7 +2533,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 32,
-              "prompt": "The main idea of the third paragraph is that environmental damage |",
+              "prompt": "The main idea of the third paragraph is that environmental damage",
               "correctAnswer": "C",
               "acceptedAnswers": [
                 "C"
@@ -2558,7 +2559,7 @@ export const USER_PROVIDED_READING_PRACTICE_CAMBRIDGE_15_EXAMS = [
             },
             {
               "number": 34,
-              "prompt": "What pressure was exerted by big business in the case of the disease BSE? |",
+              "prompt": "What pressure was exerted by big business in the case of the disease BSE?",
               "correctAnswer": "B",
               "acceptedAnswers": [
                 "B"
