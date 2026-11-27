@@ -188,7 +188,8 @@ const html = renderToStaticMarkup(
     onSearchChange: () => {},
     onLearnerUpdated: () => {},
     quickUpdate: async () => {},
-    onView: () => {}
+    onView: () => {},
+    now: NOW
   })
 )
 assert.ok(html.includes('is waiting for approval'), 'Inbox shows the sign-up.')

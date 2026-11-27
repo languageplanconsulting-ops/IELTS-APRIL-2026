@@ -2328,15 +2328,32 @@ const ensureAssessmentReportsBucket = async () => {
 // ── Enrollment packages + history (one JSON file in the reports bucket) ────────────────
 let enrollmentRecordsCache = null
 
+// Supabase serves storage files through a CDN that can hand back the previous copy for up to a
+// minute after an overwrite. For a file that is read, changed and saved back, a stale read makes
+// the next save erase the newest change (approve two students in a row → the first one's history
+// line disappears). The CDN drops unknown query params from its cache key but keeps `download`,
+// so a unique `download` value forces a fresh read (checked 27 Nov 2026: new value = cf MISS).
+const freshStorageRead = () => `?download=fresh-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
+
 const loadEnrollmentRecords = async ({ forceRefresh = false } = {}) => {
   if (enrollmentRecordsCache && !forceRefresh) return enrollmentRecordsCache
   await ensureAssessmentReportsBucket()
+  const objectUrl = `/storage/v1/object/${encodeURIComponent(SUPABASE_REPORTS_BUCKET)}/${encodeStorageObjectPath(ENROLLMENT_RECORDS_PATH)}`
+  const read = (fresh) =>
+    supabaseRequest(`${objectUrl}${fresh ? freshStorageRead() : ''}`, {
+      headers: buildSupabaseHeaders({ serviceRole: true, includeJson: false })
+    })
   let raw = null
   try {
-    const response = await supabaseRequest(
-      `/storage/v1/object/${encodeURIComponent(SUPABASE_REPORTS_BUCKET)}/${encodeStorageObjectPath(ENROLLMENT_RECORDS_PATH)}`,
-      { headers: buildSupabaseHeaders({ serviceRole: true, includeJson: false }) }
-    )
+    let response
+    try {
+      response = await read(true)
+    } catch (error) {
+      // 400 normally means "no file yet". Ask once more without the cache-buster before believing
+      // it, so a rejected query string can never make us save over the history with an empty file.
+      if (error?.status !== 400) throw error
+      response = await read(false)
+    }
     raw = await parseJsonSafe(response)
   } catch (error) {
     if (!error?.storageRestricted && error?.status !== 400 && error?.status !== 404) throw error

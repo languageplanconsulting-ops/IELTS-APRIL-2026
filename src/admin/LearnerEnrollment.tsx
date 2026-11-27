@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { SKILL_MODULES, type SkillModule } from '../moduleAccess'
 import {
   LEARNER_FILTERS,
@@ -132,7 +133,9 @@ function EnrollDialog({
     }
   }
 
-  return (
+  // Portal to <body>: the admin section card carries a CSS transform, which turns
+  // `position: fixed` into "fixed to that card", so the window opened ~8,000px down the page.
+  return createPortal(
     <div className="enrDialogBackdrop" role="dialog" aria-modal="true" aria-label={`Enrollment for ${learner.name}`}>
       <div className="enrDialog">
         <header className="enrDialogHead">
@@ -289,7 +292,8 @@ function EnrollDialog({
           </section>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
 
@@ -458,7 +462,8 @@ export function LearnerDirectory({
   onSearchChange,
   onLearnerUpdated,
   quickUpdate,
-  onView
+  onView,
+  now: fixedNow
 }: {
   accessToken: string
   learners: EnrollmentLearner[]
@@ -469,13 +474,15 @@ export function LearnerDirectory({
   onLearnerUpdated: (learner: EnrollmentLearner) => void
   quickUpdate: (learner: EnrollmentLearner, updates: Partial<EnrollmentLearner>) => Promise<void>
   onView: (learner: EnrollmentLearner) => void
+  /** Only for tests: pin "today" so date-based statuses don't drift as real time passes. */
+  now?: Date
 }) {
   const [filter, setFilter] = useState<LearnerFilter>('all')
   const [dialog, setDialog] = useState<{ learnerId: string; mode: 'start' | 'renew' } | null>(null)
   const [busy, setBusy] = useState('')
   const [notice, setNotice] = useState('')
   // One clock per visit to the page: statuses only depend on dates, not on the second.
-  const [now] = useState(() => new Date())
+  const [now] = useState(() => fixedNow ?? new Date())
 
   const students = useMemo(() => learners.filter((learner) => learner.role !== 'admin'), [learners])
   const inbox = useMemo(() => buildEnrollmentInbox(students, records, now), [students, records, now])
