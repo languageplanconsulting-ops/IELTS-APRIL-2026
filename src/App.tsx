@@ -1,5 +1,6 @@
 import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent, type ReactNode } from 'react'
 import './App.css'
+import './ReadingCdExam.css'
 const IdeaGarden = lazy(() => import('./ideaGarden/IdeaGarden'))
 import './ExpectedScoreModal.css'
 import './SpeakingConsole.css'
@@ -267,10 +268,13 @@ import {
   READING_RELATION_LABELS,
   inferReadingPairRelation,
   lookupReadingJudgementContrast,
+  normalizeReadingNotGivenKey,
   type ReadingJudgementContrast,
   type ReadingParaphraseNote,
   type ReadingParaphraseRelation
 } from './readingParaphrase'
+import { READING_NOT_GIVEN_TRICKS } from './readingNotGivenTricks'
+import { READING_DOY_EXPLANATIONS } from './readingDoyExplanations'
 import { highlightPhrasesInText } from './PastelHighlight'
 import { getReadingPassageVocab, type ReadingPassageVocabItem } from './readingPassageVocab'
 
@@ -7453,7 +7457,31 @@ function App() {
   const [readingAutosaveLabel, setReadingAutosaveLabel] = useState('')
   const [isSubmittingReading, setIsSubmittingReading] = useState(false)
   const [readingSubmitConfirmOpen, setReadingSubmitConfirmOpen] = useState(false)
-  const [readingSplitRatio, setReadingSplitRatio] = useState(0.6)
+  const [readingSplitRatio, setReadingSplitRatio] = useState(0.5)
+  // Real-IELTS (computer-delivered) Reading screen: current question, Review flags, options menu, contrast.
+  const [readingCurrentQuestion, setReadingCurrentQuestion] = useState<number | null>(null)
+  const [readingFlaggedQuestions, setReadingFlaggedQuestions] = useState<Set<number>>(() => new Set())
+  const [readingCdMenuOpen, setReadingCdMenuOpen] = useState(false)
+  const [readingCdContrast, setReadingCdContrast] = useState<'' | 'wob' | 'yob'>(() => {
+    if (typeof window === 'undefined') return ''
+    const saved = window.localStorage.getItem('reading-cd-contrast')
+    return saved === 'wob' || saved === 'yob' ? saved : ''
+  })
+  const setReadingCdContrastPref = (value: '' | 'wob' | 'yob') => {
+    setReadingCdContrast(value)
+    if (typeof window !== 'undefined') window.localStorage.setItem('reading-cd-contrast', value)
+  }
+  // ตรวจตอนนี้: question number → was it right (checked questions are locked until the next attempt).
+  const [readingCheckedQuestions, setReadingCheckedQuestions] = useState<Record<number, boolean>>({})
+  const [readingCheckNudge, setReadingCheckNudge] = useState<number | null>(null)
+  // Headings: a heading picked in the list (tap-to-place on phones), then a box in the passage.
+  const [readingPickedHeading, setReadingPickedHeading] = useState<{ groupId: string; letter: string } | null>(null)
+  // Right-click → Notes on a highlight.
+  const [readingNoteEditor, setReadingNoteEditor] = useState<{ id: string; x: number; y: number } | null>(null)
+  const [readingNoteDraft, setReadingNoteDraft] = useState('')
+  // 10- and 5-minute warnings.
+  const [readingCdToast, setReadingCdToast] = useState('')
+  const readingTimeWarnedRef = useRef<Set<number>>(new Set())
   const readReaderPref = (key: string, fallback: number) => {
     if (typeof window === 'undefined') return fallback
     const value = Number(window.localStorage.getItem(key))
@@ -7464,18 +7492,14 @@ function App() {
   const [readingSepia, setReadingSepia] = useState(
     () => typeof window !== 'undefined' && window.localStorage.getItem('reading-sepia') === '1'
   )
-  const adjustReadingFont = (delta: number) =>
-    setReadingFontScale((current) => {
-      const next = Math.min(1.5, Math.max(0.9, Math.round((current + delta) * 100) / 100))
-      if (typeof window !== 'undefined') window.localStorage.setItem('reading-font-scale', String(next))
-      return next
-    })
-  const cycleReadingLine = () =>
-    setReadingLineScale((current) => {
-      const next = current >= 1.3 ? 1.0 : Math.round((current + 0.15) * 100) / 100
-      if (typeof window !== 'undefined') window.localStorage.setItem('reading-line-scale', String(next))
-      return next
-    })
+  const setReadingFontScaleExact = (value: number) => {
+    setReadingFontScale(value)
+    if (typeof window !== 'undefined') window.localStorage.setItem('reading-font-scale', String(value))
+  }
+  const setReadingLineScaleExact = (value: number) => {
+    setReadingLineScale(value)
+    if (typeof window !== 'undefined') window.localStorage.setItem('reading-line-scale', String(value))
+  }
   const toggleReadingSepia = () =>
     setReadingSepia((current) => {
       if (typeof window !== 'undefined') window.localStorage.setItem('reading-sepia', current ? '0' : '1')
@@ -7499,8 +7523,8 @@ function App() {
     getDefaultReadingJourneyProgress()
   )
   const [readingActivePassageNumber, setReadingActivePassageNumber] = useState(1)
-  const [readingSelectionText, setReadingSelectionText] = useState('')
-  const [readingUserHighlights, setReadingUserHighlights] = useState<Array<{ id: string; passageNumber: number; text: string; color?: string }>>([])
+  const [, setReadingSelectionText] = useState('')
+  const [readingUserHighlights, setReadingUserHighlights] = useState<Array<{ id: string; passageNumber: number; text: string; color?: string; note?: string }>>([])
   const [readingVocabSavedWords, setReadingVocabSavedWords] = useState<Set<string>>(new Set())
   const [readingVocabOpenKey, setReadingVocabOpenKey] = useState<string | null>(null)
   const [readingVocabClosingKey, setReadingVocabClosingKey] = useState<string | null>(null)
@@ -10059,8 +10083,12 @@ function App() {
       activeReadingExam &&
         (activeReadingExam.category === 'normal' || isReadingJourneyExamId(activeReadingExam.id))
     )
-  const isReadingQuestionLocked = (questionNumber: number) =>
+  // Fix-mistakes lock (right answers from the last attempt) — the only lock that shows "✓ Locked".
+  const isReadingQuestionFixLocked = (questionNumber: number) =>
     !adminBypassNormalReadingQuestionLocks && readingLockedQuestions.has(questionNumber)
+  // Inputs are also locked once the student has pressed ตรวจตอนนี้ on that question.
+  const isReadingQuestionLocked = (questionNumber: number) =>
+    isReadingQuestionFixLocked(questionNumber) || readingCheckedQuestions[questionNumber] !== undefined
   const readingPdoyLessons = useMemo<ReadingPdoyLesson[]>(() => {
     const lessons: ReadingPdoyLesson[] = []
     pdoyReadingExams.forEach((exam) => {
@@ -20412,18 +20440,55 @@ function App() {
     setIsSubmittingReading(false)
   }
 
-  const submitReadingExam = () => {
-    if (!activeReadingExam || isSubmittingReading) return
-    const allQuestions = activeReadingPassages.flatMap((passage) => passage.questions || [])
-    const unanswered = allQuestions.filter(
-      (question) => !String(readingAnswers[question.number] || '').trim()
+
+  // Bottom-bar navigation: switch Part if needed, mark the question current, scroll the questions pane to it.
+  const goToReadingQuestion = (questionNumber: number) => {
+    const owner = activeReadingPassages.find((passage) =>
+      (passage.questions || []).some((question) => question.number === questionNumber)
     )
-    if (unanswered.length > 0) {
-      setReadingSubmitConfirmOpen(true)
-      return
-    }
-    finalizeReadingExamSubmission()
+    const switching = Boolean(owner && owner.number !== readingActivePassageNumber)
+    if (owner && switching) setReadingActivePassageNumber(owner.number)
+    setReadingCurrentQuestion(questionNumber)
+    window.setTimeout(() => {
+      const target = document.getElementById(`reading-question-${questionNumber}`)
+      const scroller = target?.closest('.rcdQuestions') as HTMLElement | null
+      if (target && scroller) {
+        const delta = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+        scroller.scrollBy({ top: delta - 24, behavior: 'smooth' })
+      }
+    }, switching ? 140 : 0)
   }
+
+  useEffect(() => {
+    setReadingFlaggedQuestions(new Set())
+    setReadingCurrentQuestion(null)
+    setReadingCdMenuOpen(false)
+    setReadingSubmitConfirmOpen(false)
+    setReadingCheckedQuestions({})
+    setReadingCheckNudge(null)
+    setReadingPickedHeading(null)
+    setReadingNoteEditor(null)
+    setReadingCdToast('')
+    readingTimeWarnedRef.current = new Set()
+  }, [activeReadingExam?.id, readingAttemptStage])
+
+  // Like the real test: a notice when 10 and 5 minutes are left (20 minutes per passage).
+  useEffect(() => {
+    if (readingWorkspaceMode !== 'bank' || readingAttemptStage !== 'exam') return
+    const secondsLeft = Math.max(1, activeReadingPassages.length) * 20 * 60 - readingExamElapsedSeconds
+    for (const minutes of [10, 5]) {
+      if (secondsLeft <= minutes * 60 && secondsLeft > 0 && !readingTimeWarnedRef.current.has(minutes)) {
+        readingTimeWarnedRef.current.add(minutes)
+        setReadingCdToast(`เหลือเวลาอีก ${minutes} นาที · ${minutes} minutes left`)
+      }
+    }
+  }, [readingExamElapsedSeconds, readingWorkspaceMode, readingAttemptStage, activeReadingPassages.length])
+
+  useEffect(() => {
+    if (!readingCdToast) return
+    const timeout = window.setTimeout(() => setReadingCdToast(''), 6000)
+    return () => window.clearTimeout(timeout)
+  }, [readingCdToast])
 
   function resizeReadingPencilCanvas() {
     const canvas = readingPencilCanvasRef.current
@@ -20821,7 +20886,22 @@ function App() {
       }
 
       if (userMark) {
-        content = (
+        const noted = readingUserHighlights.find((item) => item.id === userMark.id)
+        const hasNote = noted?.note !== undefined
+        content = hasNote ? (
+          <mark
+            className="readingUserMark is-note"
+            style={{ backgroundColor: userMark.color }}
+            title={noted?.note ? `โน้ต: ${noted.note}` : 'คลิกเพื่อเขียนโน้ต'}
+            onClick={(event) => {
+              setReadingNoteDraft(noted?.note || '')
+              setReadingNoteEditor({ id: userMark.id, x: event.clientX, y: event.clientY + 12 })
+            }}
+          >
+            {content}
+            <sup className="readingNoteTag" aria-hidden="true">✎</sup>
+          </mark>
+        ) : (
           <mark
             className="readingUserMark"
             style={{ backgroundColor: userMark.color }}
@@ -20838,7 +20918,7 @@ function App() {
   }
 
 
-  const renderReadingHintToggleButton = (
+  const renderReadingHintOnlyButton = (
     questionNumber: number,
     isHinting: boolean,
     options?: { compact?: boolean; label?: 'en' | 'th' }
@@ -20873,6 +20953,359 @@ function App() {
         )}
       </button>
     )
+  }
+
+  const readingCheckEnabled = readingWorkspaceMode === 'bank' && readingAttemptStage === 'exam'
+
+  const findReadingQuestionByNumber = (questionNumber: number) =>
+    activeReadingAllQuestions.find((question) => question.number === questionNumber) || null
+
+  // ตรวจตอนนี้: score one question on the spot with the same scoring as submit (the whole test is scored so
+  // grouped questions such as Choose TWO are judged exactly as in the report), then lock it and show why.
+  const checkReadingQuestionNow = (questionNumber: number) => {
+    const question = findReadingQuestionByNumber(questionNumber)
+    if (!question || readingCheckedQuestions[questionNumber] !== undefined) return
+    if (!String(readingAnswers[questionNumber] || '').trim()) {
+      setReadingCheckNudge(questionNumber)
+      window.setTimeout(
+        () => setReadingCheckNudge((current) => (current === questionNumber ? null : current)),
+        2600
+      )
+      return
+    }
+    const result = scoreReadingQuestions(activeReadingAllQuestions, readingAnswers).find(
+      (item) => item.number === questionNumber
+    )
+    setReadingCheckedQuestions((current) => ({ ...current, [questionNumber]: Boolean(result?.isCorrect) }))
+    setReadingHintQuestionNumber(questionNumber)
+    setReadingCurrentQuestion(questionNumber)
+  }
+
+  const READING_DOY_TYPE_LABELS: Record<number, string> = {
+    1: 'เหมารวม',
+    2: 'ใช้คำเหมือน',
+    3: 'ใช้คำตรงข้าม',
+    4: 'เปลี่ยนโครงสร้าง'
+  }
+
+  // One "mind map" line: question words → coloured arrow (paraphrase type) → passage words, short Thai under it.
+  // Spans only, so it can sit inside a <p> next to the question text.
+  const renderReadingDoyRow = (
+    key: string,
+    questionWords: string,
+    passageWords: string | null,
+    type: number,
+    thai: string,
+    badgeLabel?: string
+  ) => (
+    <span className="rcdDmRow" key={key}>
+      <span className="rcdDmNode rcdDmQ">
+        <small>โจทย์</small>
+        {questionWords}
+      </span>
+      <span className={`rcdDmLink t${type}`}>
+        <span className="rcdDmBadge">
+          {badgeLabel ?? (type >= 1 && type <= 4 ? `${type} ${READING_DOY_TYPE_LABELS[type]}` : 'ไม่มีในบทความ')}
+        </span>
+        <span className="rcdDmArrow" />
+      </span>
+      {passageWords === null ? (
+        <span className="rcdDmNode rcdDmNone">
+          <small>บทความ</small>✕ ไม่มีเลย
+        </span>
+      ) : (
+        <span className="rcdDmNode rcdDmP">
+          <small>บทความ</small>
+          {passageWords}
+        </span>
+      )}
+      {thai ? <span className={`rcdDmTh t${type}`}>{thai}</span> : null}
+    </span>
+  )
+
+  const renderReadingCheckFeedback = (question: ReadingQuestion) => {
+    const questionNumber = question.number
+    const checked = readingCheckedQuestions[questionNumber]
+    if (checked === undefined) {
+      return readingCheckNudge === questionNumber ? (
+        <span className="rcdFb is-warn">ตอบข้อนี้ก่อน แล้วค่อยกดตรวจ</span>
+      ) : null
+    }
+    const correctAnswer = String(question.correctAnswer || '').trim()
+    const alternatives = [...new Set((question.acceptedAnswers || []).map((item) => String(item || '').trim()))]
+      .filter((item) => item && item.toLowerCase() !== correctAnswer.toLowerCase())
+    // Choose TWO: either correct letter is fine, so show them all ("B, D"); fill-in shows other accepted spellings.
+    const correctText =
+      question.answerType === 'multiple-choice' && alternatives.length && /^[A-H]$/i.test(correctAnswer)
+        ? [correctAnswer, ...alternatives].sort().join(', ')
+        : correctAnswer + (question.answerType === 'text' && alternatives.length ? ` (หรือ ${alternatives.join(' / ')})` : '')
+    const yourAnswer = String(readingAnswers[questionNumber] || '').trim()
+    const isNotGiven = /^not given$/i.test(correctAnswer)
+    const trick = isNotGiven ? READING_NOT_GIVEN_TRICKS[normalizeReadingNotGivenKey(question.prompt)] : undefined
+    const doy = activeReadingExam ? READING_DOY_EXPLANATIONS[activeReadingExam.id]?.[questionNumber] : undefined
+    let body: ReactNode = null
+    if (trick) {
+      const step = (number: number, title: string, note: string, rows: ReactNode[], isKey = false) =>
+        rows.length ? (
+          <span className="rcdNgStep" key={`step-${number}`}>
+            <span className="rcdNgHead">
+              <span className={`rcdNgNum ${isKey ? 'is-key' : ''}`.trim()}>{number}</span>
+              <b>{title}</b>
+              <span>{note}</span>
+            </span>
+            <span className="rcdDm">{rows}</span>
+          </span>
+        ) : null
+      const needWords = String(trick.missing.need || '')
+        .split(/\s*\/\s*|\s*,\s*/)
+        .filter(Boolean)
+      body = (
+        <>
+          <span className="rcdDoyHead">
+            <span className="rcdDoyAv">ด</span>
+            <b>คำอธิบายจากพี่ดอย</b>
+            <span className="rcdDoySub">NOT GIVEN หลอกเรายังไง</span>
+          </span>
+          {step(1, 'ใช้คำเหมือนเป๊ะ', 'ให้ดูเหมือนตรงกัน', trick.same.map((item, index) =>
+            renderReadingDoyRow(`same-${index}`, item.q, item.p, 9, '', 'เหมือนเป๊ะ')
+          ))}
+          {step(2, 'paraphrase บางส่วน', 'บางส่วนตรงจริง', trick.para.map((item, index) =>
+            renderReadingDoyRow(`para-${index}`, item.q, item.p, item.t, item.th)
+          ))}
+          {step(3, 'คีย์เวิร์ดที่ไม่มีคู่', 'ตัวตัดสิน', [
+            <span className="rcdDmRow" key="missing">
+              <span className="rcdDmNode rcdDmQ is-key">
+                <small>โจทย์</small>
+                {trick.missing.q}
+              </span>
+              <span className="rcdDmLink t0">
+                <span className="rcdDmBadge">ไม่มีคู่</span>
+                <span className="rcdDmArrow" />
+              </span>
+              <span className="rcdDmNode rcdDmNone">
+                <small>บทความ</small>✕ ไม่มีเลย
+              </span>
+              <span className="rcdDmTh t0">
+                {trick.missing.th}
+                <span className="rcdNgNeeds">
+                  ถ้าจะตอบ {question.answerType === 'yes-no-not-given' ? 'YES/NO' : 'TRUE/FALSE'} บทความต้องมีคำแบบนี้:{' '}
+                  {needWords.map((word) => (
+                    <span key={word} className="rcdNgNeed">{word}</span>
+                  ))}
+                </span>
+              </span>
+            </span>
+          ], true)}
+          <span className="rcdDmDown">↓</span>
+          <span className="rcdDmAns">
+            <span>{trick.say}</span>
+            <b>ตอบ {correctAnswer}</b>
+          </span>
+        </>
+      )
+    } else if (doy) {
+      const used = new Set(doy.links.map((link) => link.t))
+      body = (
+        <>
+          <span className="rcdDoyHead">
+            <span className="rcdDoyAv">ด</span>
+            <b>คำอธิบายจากพี่ดอย</b>
+            <span className="rcdDoySub">answer = paraphrase</span>
+          </span>
+          <span className="rcdDoyLegend">
+            {[1, 2, 3, 4].map((type) => (
+              <span key={type} className={`rcdDl t${type} ${used.has(type as 1 | 2 | 3 | 4) ? 'is-on' : ''}`.trim()}>
+                {type} {READING_DOY_TYPE_LABELS[type]}
+              </span>
+            ))}
+          </span>
+          <span className="rcdDm">
+            {doy.links.map((link, index) =>
+              renderReadingDoyRow(`doy-${index}`, link.q, link.t ? link.p : null, link.t, link.th)
+            )}
+          </span>
+          <span className="rcdDmDown">↓</span>
+          <span className="rcdDmAns">
+            <span>{doy.say}</span>
+            <b>ตอบ {doy.ans}</b>
+          </span>
+        </>
+      )
+    } else {
+      const bridgePairs = sanitizeReadingVocabPairs(lookupReadingVocabBridge(question.answerGroup, questionNumber)?.pairs)
+      const pairs = (bridgePairs.length ? bridgePairs : sanitizeReadingVocabPairs(question.pairs)).slice(0, 4)
+      const explanation = String(question.explanationThai || '').trim()
+      body =
+        pairs.length || explanation ? (
+          <>
+            <span className="rcdDoyHead">
+              <span className="rcdDoyAv">ด</span>
+              <b>คำอธิบาย</b>
+              <span className="rcdDoySub">คำในโจทย์ ↔ คำในบทความ</span>
+            </span>
+            {pairs.length > 0 && (
+              <span className="rcdDm">
+                {pairs.map((pair, index) =>
+                  renderReadingDoyRow(`pair-${index}`, pair.q, pair.p, 8, [pair.th, pair.note].filter(Boolean).join(' · '), '↔')
+                )}
+              </span>
+            )}
+            {explanation && <span className="rcdFbExplain">{explanation}</span>}
+          </>
+        ) : null
+    }
+    return (
+      <span className={`rcdFb ${checked ? 'is-ok' : 'is-bad'}`}>
+        <span className="rcdFbHead">
+          <b>{checked ? '✓ ถูกต้อง' : '✗ ยังไม่ถูก'}</b>
+          {!checked && (
+            <>
+              <span>
+                คำตอบของคุณ: <b>{yourAnswer}</b>
+              </span>
+              <span>
+                เฉลย: <b>{correctText}</b>
+              </span>
+            </>
+          )}
+        </span>
+        {body && <span className="rcdDoy">{body}</span>}
+      </span>
+    )
+  }
+
+  // ดูคำใบ้ + (in the test) ตรวจตอนนี้ and its feedback, right at the end of each question.
+  const renderReadingHintToggleButton = (
+    questionNumber: number,
+    isHinting: boolean,
+    options?: { compact?: boolean; label?: 'en' | 'th' }
+  ) => {
+    const hint = renderReadingHintOnlyButton(questionNumber, isHinting, options)
+    if (!readingCheckEnabled) return hint
+    const question = findReadingQuestionByNumber(questionNumber)
+    const checked = readingCheckedQuestions[questionNumber] !== undefined
+    const fixLocked = isReadingQuestionFixLocked(questionNumber)
+    return (
+      <>
+        {hint}
+        {!fixLocked && (
+          <button
+            type="button"
+            className={`readingCheckBtn ${checked ? 'is-done' : ''}`.trim()}
+            disabled={checked}
+            title="ตรวจข้อนี้เลย แล้วดูคำอธิบาย (ตรวจแล้วแก้ไม่ได้)"
+            onClick={() => checkReadingQuestionNow(questionNumber)}
+          >
+            {checked ? 'ตรวจแล้ว' : 'ตรวจตอนนี้'}
+          </button>
+        )}
+        {question && renderReadingCheckFeedback(question)}
+      </>
+    )
+  }
+
+  // Ticked letters fill the group's question numbers in order (Choose TWO / THREE), like the real test's checkboxes.
+  const renderReadingLetterChecks = (
+    groupId: string,
+    questions: ReadingQuestion[],
+    letterChoices: Array<{ letter: string; text: string }>
+  ) => {
+    const requiredCount = questions.length
+    const answerOf = (questionNumber: number) => String(readingAnswers[questionNumber] || '').trim().toUpperCase()
+    const chosen = questions.map((question) => answerOf(question.number)).filter(Boolean)
+    const toggleLetter = (letter: string) => {
+      const upper = letter.toUpperCase()
+      setReadingAnswers((current) => {
+        const read = (questionNumber: number) => String(current[questionNumber] || '').trim().toUpperCase()
+        const holder = questions.find((question) => read(question.number) === upper)
+        if (holder) {
+          if (isReadingQuestionLocked(holder.number)) return current
+          return { ...current, [holder.number]: '' }
+        }
+        const empty = questions.find((question) => !read(question.number) && !isReadingQuestionLocked(question.number))
+        if (!empty) return current
+        return { ...current, [empty.number]: letter }
+      })
+    }
+    return (
+      <div className="readingChooseTwoAnswers readingChooseTwoChecks">
+        {questions.map((question, index) => (
+          <span
+            key={`reading-choose-two-anchor-${question.number}`}
+            id={`reading-question-${question.number}`}
+            className={`readingChooseTwoAnchor ${index === 0 ? 'is-first' : ''}`.trim()}
+          >
+            <span className="readingChooseTwoAnchorLabel">
+              ข้อ {question.number}
+              {isReadingQuestionFixLocked(question.number) && <span className="readingLockedBadge">✓ Locked</span>}
+            </span>
+            {renderReadingHintToggleButton(question.number, readingHintQuestionNumber === question.number, { label: 'th' })}
+          </span>
+        ))}
+        <div className="readingChooseTwoCheckList" role="group" aria-label={`Choose ${requiredCount} letters`}>
+          {letterChoices.map((option) => {
+            const upper = option.letter.toUpperCase()
+            const checked = chosen.includes(upper)
+            const holder = questions.find((question) => answerOf(question.number) === upper)
+            const lockedHere = Boolean(holder && isReadingQuestionLocked(holder.number))
+            const disabled = lockedHere || (!checked && chosen.length >= requiredCount)
+            return (
+              <label
+                key={`${groupId}-check-${option.letter}`}
+                className={`readingChooseTwoCheck ${checked ? 'is-checked' : ''} ${disabled ? 'is-disabled' : ''}`.trim()}
+              >
+                <input type="checkbox" checked={checked} disabled={disabled} onChange={() => toggleLetter(option.letter)} />
+                <strong>{option.letter}</strong>
+                <span>{option.text}</span>
+              </label>
+            )
+          })}
+        </div>
+      </div>
+    )
+  }
+
+  // Headings: put a heading on a paragraph (drag into the passage, or tap a heading then a box). Each heading once.
+  const placeReadingHeading = (groupQuestions: ReadingQuestion[], questionNumber: number, letter: string) => {
+    if (isReadingQuestionLocked(questionNumber)) return
+    setReadingAnswers((current) => {
+      const next = { ...current }
+      for (const other of groupQuestions) {
+        if (
+          other.number !== questionNumber &&
+          String(next[other.number] || '').trim().toUpperCase() === letter.toUpperCase() &&
+          !isReadingQuestionLocked(other.number)
+        ) {
+          next[other.number] = ''
+        }
+      }
+      next[questionNumber] = letter
+      return next
+    })
+    setReadingPickedHeading(null)
+    setReadingCurrentQuestion(questionNumber)
+  }
+
+  const addReadingNote = (text: string, x: number, y: number) => {
+    const value = String(text || '').trim()
+    if (!activeReadingPassage || !value) return
+    const existing = readingUserHighlights.find(
+      (item) => item.passageNumber === activeReadingPassage.number && item.text === value
+    )
+    const id = existing?.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+    setReadingUserHighlights((current) =>
+      existing
+        ? current.map((item) => (item.id === id ? { ...item, note: item.note ?? '' } : item))
+        : [
+            ...current,
+            { id, passageNumber: activeReadingPassage.number, text: value, color: READING_DEFAULT_HIGHLIGHT_COLOR, note: '' }
+          ]
+    )
+    setReadingNoteDraft(existing?.note || '')
+    setReadingNoteEditor({ id, x, y })
+    setReadingSelectionText('')
+    setReadingHighlightMenu(null)
+    window.getSelection()?.removeAllRanges()
   }
 
   const renderReadingFillBlankSlot = (
@@ -20918,7 +21351,7 @@ function App() {
             />
           </span>
           <span className="readingFillBlankHint-advanced">
-            {renderReadingHintToggleButton(question.number, isHinting, { compact: true })}
+            {renderReadingHintToggleButton(question.number, isHinting, { label: 'th' })}
           </span>
           {segment.after && <span className="readingFillBlankSuffix"> {segment.after}</span>}
         </span>
@@ -20949,7 +21382,7 @@ function App() {
             style={blankInputStyle}
             disabled={isLocked}
           />
-          {renderReadingHintToggleButton(question.number, isHinting, { compact: true })}
+          {renderReadingHintToggleButton(question.number, isHinting, { label: 'th' })}
         </span>
         {segment.after && <span className="readingFillBlankSuffix">{segment.after}</span>}
       </span>
@@ -21059,7 +21492,7 @@ function App() {
                 </option>
               ))}
             </select>
-            {renderReadingHintToggleButton(question.number, isHinting, { compact: true })}
+            {renderReadingHintToggleButton(question.number, isHinting, { label: 'th' })}
           </span>
         </span>
       )
@@ -21615,8 +22048,58 @@ function App() {
     )
   }
 
+  // Display only (matching / multiple choice / TRUE-FALSE groups): the header already says "Questions 1–5",
+  // so drop that line from the stored instruction, plus a longer line already said by an earlier line
+  // (e.g. a second "Write TRUE, FALSE or NOT GIVEN."). Short lines such as paragraph letters are always kept.
+  const cleanReadingInstructionLines = (instruction: string) => {
+    const kept: string[] = []
+    for (const raw of String(instruction || '').split('\n')) {
+      const line = raw.trim()
+      if (!line) continue
+      if (/^questions?\s+\d+(\s*[-–—]\s*\d+|\s+and\s+\d+)?\.?$/i.test(line)) continue
+      const lower = line.toLowerCase()
+      if (line.length >= 20 && kept.some((earlier) => earlier.toLowerCase().includes(lower))) continue
+      kept.push(line)
+    }
+    return kept
+  }
+
   const renderReadingMatchingGroup = (group: ReadingMatchingGroup) => {
     const hintedQuestion = group.questions.find((question) => question.number === readingHintQuestionNumber)
+    // Some banks file "Which TWO …?" under matching (one dropdown per number). Show the real test's checkboxes instead.
+    const sharedStems = group.questions.map((question) =>
+      String(getReadingMatchingQuestionStatement(activeReadingPassage, question, group.kind, group.questions) || '').trim()
+    )
+    const isChooseLetters =
+      group.kind !== 'heading' &&
+      group.questions.length >= 2 &&
+      group.choiceOptions.length > group.questions.length &&
+      sharedStems.every((stem) => stem && stem === sharedStems[0]) &&
+      /\b(which|choose)\s+(two|three)\b/i.test(sharedStems[0])
+    if (isChooseLetters) {
+      return (
+        <article key={`reading-matching-group-${group.id}`} className="readingQuestionCard readingChooseTwoGroup">
+          <div className="readingFillGroupHeader">
+            <div>
+              <p className="readingQuestionNumber">
+                Questions {group.start}-{group.end}
+              </p>
+            </div>
+          </div>
+          {group.instruction && (
+            <div className="readingTaskInstruction">
+              {cleanReadingInstructionLines(group.instruction)
+                .filter((line) => !/^[A-H][\s.)]/.test(line))
+                .map((line, index) => (
+                  <p key={`${group.id}-instruction-${index}`}>{line}</p>
+                ))}
+            </div>
+          )}
+          <p className="readingMcqQuestionStem">{sharedStems[0].replace(/^\d+\s*[.)]?\s*/, '')}</p>
+          {renderReadingLetterChecks(group.id, group.questions, group.choiceOptions)}
+        </article>
+      )
+    }
     const peopleMatching = group.kind === 'statement' && isReadingPeopleMatchingBlock(group.instruction)
     const choiceListTitle =
       group.kind === 'heading'
@@ -21659,7 +22142,7 @@ function App() {
           <div
             className={`readingTaskInstruction ${isAdvancedReadingExam ? 'readingTaskInstruction-advanced' : ''}`.trim()}
           >
-            {group.instruction.split('\n').map((line, index) => (
+            {cleanReadingInstructionLines(group.instruction).map((line, index) => (
               <p key={`${group.id}-instruction-${index}`}>{line}</p>
             ))}
           </div>
@@ -21706,13 +22189,39 @@ function App() {
               {group.choiceOptions.map((option) => (
                 <li
                   key={`${group.id}-choice-${option.letter}`}
-                  className={usedLetters.has(option.letter.toUpperCase()) ? 'is-used' : ''}
+                  className={[
+                    usedLetters.has(option.letter.toUpperCase()) ? 'is-used' : '',
+                    group.kind === 'heading' && readingCheckEnabled ? 'is-draggable' : '',
+                    readingPickedHeading?.groupId === group.id && readingPickedHeading.letter === option.letter ? 'is-picked' : ''
+                  ].filter(Boolean).join(' ')}
+                  draggable={group.kind === 'heading' && readingCheckEnabled}
+                  onDragStart={
+                    group.kind === 'heading' && readingCheckEnabled
+                      ? (event) => {
+                          event.dataTransfer.setData('text/plain', `rcd-heading|${group.id}|${option.letter}`)
+                          event.dataTransfer.effectAllowed = 'move'
+                        }
+                      : undefined
+                  }
+                  onClick={
+                    group.kind === 'heading' && readingCheckEnabled
+                      ? () =>
+                          setReadingPickedHeading((current) =>
+                            current?.groupId === group.id && current.letter === option.letter
+                              ? null
+                              : { groupId: group.id, letter: option.letter }
+                          )
+                      : undefined
+                  }
                 >
                   <strong>{option.letter}</strong>
                   <span>{option.text}</span>
                 </li>
               ))}
             </ul>
+            {group.kind === 'heading' && readingCheckEnabled && (
+              <p className="readingHeadingDragTip">ลากหัวข้อไปวางในช่องในบทความ หรือกดหัวข้อ แล้วกดช่อง</p>
+            )}
           </details>
           )
         })()}
@@ -21742,7 +22251,7 @@ function App() {
               >
                 <p className="readingMatchingInfoStatement">
                   <strong>{question.number}</strong> {statement}
-                  {isLocked && <span className="readingLockedBadge">✓ Locked</span>}
+                  {isReadingQuestionFixLocked(question.number) && <span className="readingLockedBadge">✓ Locked</span>}
                 </p>
                 <div className="readingMatchingInfoControls">
                   <select
@@ -21760,7 +22269,7 @@ function App() {
                       </option>
                     ))}
                   </select>
-                  {renderReadingHintToggleButton(question.number, isHinting)}
+                  {renderReadingHintToggleButton(question.number, isHinting, { label: 'th' })}
                 </div>
                 {isHinting && (
                   <p className="readingMatchingInfoHintNote">
@@ -21800,7 +22309,7 @@ function App() {
           <div
             className={`readingTaskInstruction ${isAdvancedReadingExam ? 'readingTaskInstruction-advanced' : ''}`.trim()}
           >
-            {group.instruction.split('\n').map((line, index) => (
+            {cleanReadingInstructionLines(group.instruction).map((line, index) => (
               <p key={`${group.id}-instruction-${index}`}>{line}</p>
             ))}
           </div>
@@ -21821,7 +22330,7 @@ function App() {
                 <div className="readingMcqQuestionRowTop">
                   <p className="readingMcqQuestionStem">
                     <strong>{question.number}</strong> {stem}
-                    {isLocked && <span className="readingLockedBadge">✓ Locked</span>}
+                    {isReadingQuestionFixLocked(question.number) && <span className="readingLockedBadge">✓ Locked</span>}
                   </p>
                   {renderReadingHintToggleButton(question.number, isHinting, { label: 'th' })}
                 </div>
@@ -21884,7 +22393,7 @@ function App() {
           <div
             className={`readingTaskInstruction ${isAdvancedReadingExam ? 'readingTaskInstruction-advanced' : ''}`.trim()}
           >
-            {group.instruction.split('\n').map((line, index) => (
+            {cleanReadingInstructionLines(group.instruction).map((line, index) => (
               <p key={`${group.id}-instruction-${index}`}>{line}</p>
             ))}
           </div>
@@ -21903,17 +22412,18 @@ function App() {
               >
                 <p className="readingJudgementStatement">
                   <strong>{question.number}</strong> {statement}
-                  {isLocked && <span className="readingLockedBadge">✓ Locked</span>}
+                  {isReadingQuestionFixLocked(question.number) && <span className="readingLockedBadge">✓ Locked</span>}
+                  {renderReadingHintToggleButton(question.number, isHinting, { label: 'th' })}
                 </p>
                 <div className="readingJudgementControls">
-                  <div className="readingJudgementChoiceGrid" role="listbox" aria-label={`Answer options for question ${question.number}`}>
+                  <div className="readingJudgementChoiceGrid" role="radiogroup" aria-label={`Answer options for question ${question.number}`}>
                     {choices.map((choice) => (
                       <button
                         key={`${question.number}-${choice}`}
                         type="button"
                         className={`readingJudgementChoiceBtn ${value === choice ? 'active' : ''}`}
-                        role="option"
-                        aria-selected={value === choice}
+                        role="radio"
+                        aria-checked={value === choice}
                         disabled={isLocked}
                         onClick={() =>
                           setReadingAnswers((current) => ({ ...current, [question.number]: choice }))
@@ -21923,7 +22433,6 @@ function App() {
                       </button>
                     ))}
                   </div>
-                  {renderReadingHintToggleButton(question.number, isHinting, { label: 'th' })}
                 </div>
               </div>
             )
@@ -21970,63 +22479,7 @@ function App() {
             ))}
           </ul>
         )}
-        <div className="readingChooseTwoAnswers">
-          {group.questions.map((question) => {
-            const isHinting = readingHintQuestionNumber === question.number
-            const isLocked = isReadingQuestionLocked(question.number)
-            const currentValue = String(readingAnswers[question.number] || '').trim().toUpperCase()
-            const lettersTakenElsewhere = new Set(
-              group.questions
-                .filter((other) => other.number !== question.number)
-                .map((other) => String(readingAnswers[other.number] || '').trim().toUpperCase())
-                .filter(Boolean)
-            )
-            return (
-              <div
-                key={`reading-choose-two-answer-${question.number}`}
-                id={`reading-question-${question.number}`}
-                className={`readingChooseTwoAnswerRow ${isHinting ? 'is-active' : ''} ${isLocked ? 'is-locked' : ''}`.trim()}
-              >
-                <label className="readingChooseTwoAnswerLabel" htmlFor={`reading-choose-two-select-${question.number}`}>
-                  Question {question.number}
-                  {isLocked && <span className="readingLockedBadge">✓ Locked</span>}
-                </label>
-                <div className="readingChooseTwoAnswerControls">
-                  <select
-                    id={`reading-choose-two-select-${question.number}`}
-                    value={readingAnswers[question.number] || ''}
-                    onChange={(event) =>
-                      setReadingAnswers((current) => ({
-                        ...current,
-                        [question.number]: event.target.value
-                      }))
-                    }
-                    className="readingMatchingInfoSelect"
-                    disabled={isLocked}
-                  >
-                    <option value="">Select letter</option>
-                    {letterChoices.map((option) => {
-                      const upper = option.letter.toUpperCase()
-                      const isTakenElsewhere = lettersTakenElsewhere.has(upper)
-                      const isOwnValue = upper === currentValue
-                      return (
-                        <option
-                          key={`${question.number}-${option.letter}`}
-                          value={option.letter}
-                          disabled={isTakenElsewhere && !isOwnValue}
-                        >
-                          {option.letter}. {option.text}
-                          {isTakenElsewhere && !isOwnValue ? ' (already chosen)' : ''}
-                        </option>
-                      )
-                    })}
-                  </select>
-                  {renderReadingHintToggleButton(question.number, isHinting)}
-                </div>
-              </div>
-            )
-          })}
-        </div>
+        {renderReadingLetterChecks(group.id, group.questions, letterChoices)}
         {group.questions.some((question) => question.number === readingHintQuestionNumber) && (
           <div className="readingHintBox">
             <strong>คำใบ้:</strong> ไฮไลต์หลักฐานไว้ในบทความแล้ว
@@ -25201,62 +25654,204 @@ function App() {
             </>
           )}
 
-          {readingWorkspaceMode === 'bank' && readingAttemptStage === 'exam' && activeReadingExam && activeReadingPassage && (
-            <div className="readingExamWrap">
-              {/* Unified single-bar toolbar */}
-              <div className="readingUnifiedBar" role="toolbar" aria-label="Reading exam navigation">
-                <button
-                  type="button"
-                  className="readingUnifiedBack"
-                  onClick={() => returnToReadingBank(activeReadingExam)}
+          {readingWorkspaceMode === 'bank' && readingAttemptStage === 'exam' && activeReadingExam && activeReadingPassage && (() => {
+            // Real IELTS computer-delivered layout. Study tools (hints, vocab, colours, pencil, sepia) are always on.
+            const readingTimeLimitSeconds = Math.max(1, activeReadingPassages.length) * 20 * 60
+            const readingSecondsLeft = readingTimeLimitSeconds - readingExamElapsedSeconds
+            const readingTimerText =
+              readingSecondsLeft <= 0
+                ? 'Time is up'
+                : readingSecondsLeft < 60
+                  ? `${readingSecondsLeft} seconds left`
+                  : `${Math.ceil(readingSecondsLeft / 60)} ${Math.ceil(readingSecondsLeft / 60) === 1 ? 'minute' : 'minutes'} left`
+            const activePassageNumbers = (activeReadingPassage.questions || []).map((question) => question.number)
+            const activeFirst = activePassageNumbers.length ? Math.min(...activePassageNumbers) : 0
+            const activeLast = activePassageNumbers.length ? Math.max(...activePassageNumbers) : 0
+            const allNumbers = activeReadingAllQuestions.map((question) => question.number)
+            const currentNumber =
+              readingCurrentQuestion !== null && allNumbers.includes(readingCurrentQuestion)
+                ? readingCurrentQuestion
+                : activeFirst || allNumbers[0] || null
+            const currentIndex = currentNumber === null ? -1 : allNumbers.indexOf(currentNumber)
+            const isAnsweredNumber = (questionNumber: number) => Boolean(String(readingAnswers[questionNumber] || '').trim())
+            const hintedQuestionInPassage =
+              activeReadingHint && activeReadingQuestions.some((question) => question.number === activeReadingHint.number)
+                ? activeReadingHint
+                : null
+            // Headings questions get a drop box above their lettered paragraph ("B …" / "B. …"), like the real test.
+            // Passages without paragraph letters keep only the dropdown.
+            const headingZones = new Map<number, { question: ReadingQuestion; group: ReadingMatchingGroup }>()
+            {
+              const paragraphLetters = activeReadingPassage.bodyParagraphs.map(
+                (text) => /^\s*([A-K])(?:[.)]\s|\s)/.exec(text)?.[1] || null
+              )
+              // "I" can also start a sentence ("I believe…"), so a letter only counts after the one before it.
+              const paragraphIndexOf = (letter: string) => {
+                const previous = letter === 'A' ? -1 : paragraphLetters.indexOf(String.fromCharCode(letter.charCodeAt(0) - 1))
+                return paragraphLetters.findIndex((item, index) => item === letter && index > previous)
+              }
+              const seenGroups = new Set<string>()
+              for (const group of activeReadingMatchingGroupByQuestionNumber.values()) {
+                if (group.kind !== 'heading' || seenGroups.has(group.id)) continue
+                seenGroups.add(group.id)
+                for (const question of group.questions) {
+                  const statement = String(
+                    getReadingMatchingQuestionStatement(activeReadingPassage, question, 'heading', group.questions) || ''
+                  )
+                  const letter = /\b(?:paragraph|section)\s+([A-K])\b/i.exec(statement)?.[1]?.toUpperCase()
+                  const index = letter ? paragraphIndexOf(letter) : -1
+                  if (index >= 0 && !headingZones.has(index)) headingZones.set(index, { question, group })
+                }
+              }
+            }
+            return (
+            <div
+              className={`rcd ${readingCdContrast ? `is-${readingCdContrast}` : ''} ${readingSepia && !readingCdContrast ? 'is-sepia' : ''} ${readingLineScale >= 1.3 ? 'is-wide-lines' : ''}`.trim()}
+              style={{ ['--reading-font-scale' as never]: readingFontScale }}
+            >
+              {currentNumber !== null && (
+                <style>{`.rcd #reading-question-${currentNumber}{outline:2px solid var(--rcd-accent);outline-offset:4px;border-radius:3px}`}</style>
+              )}
+              <header className="rcdTop">
+                <div className="rcdBrand">
+                  <button type="button" className="rcdExit" onClick={() => returnToReadingBank(activeReadingExam)} title="ออกจากข้อสอบ">
+                    ← ออก
+                  </button>
+                  <span className="rcdMark">Reading</span>
+                  <span className="rcdExamTitle">{activeReadingExam.title}</span>
+                  {readingAutosaveLabel && <span className="rcdSaved">{readingAutosaveLabel}</span>}
+                </div>
+                <div
+                  className={`rcdTimer ${readingSecondsLeft <= 5 * 60 ? 'is-warn' : ''}`.trim()}
+                  aria-live="polite"
+                  title={`ใช้ไปแล้ว ${formatReadingElapsedTime(readingExamElapsedSeconds)}`}
                 >
-                  ← กลับ
-                </button>
-                <div className="readingUnifiedSep" aria-hidden="true" />
-                <span className="readingUnifiedBadge">{READING_CATEGORY_LABELS[activeReadingExam.category]}</span>
-                <span className="readingUnifiedTitle">{activeReadingExam.title}</span>
-                {activeReadingPassages.length > 1 && (
-                  <div className="readingUnifiedPassagePills">
-                    {activeReadingPassages.map((passage) => (
-                      <button
-                        key={passage.number}
-                        type="button"
-                        className={readingActivePassageNumber === passage.number ? 'active' : ''}
-                        onClick={() => setReadingActivePassageNumber(passage.number)}
-                      >
-                        Passage {passage.number}
-                      </button>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5M9 2h6" /></svg>
+                  <span>{readingTimerText}</span>
+                </div>
+                <div className="rcdTools">
+                  {readingSmartPencilMode && (
+                    <button
+                      type="button"
+                      className="rcdTextBtn"
+                      disabled={(readingPencilStrokes[activeReadingPassage.number] || []).length === 0}
+                      onClick={clearReadingPencilMarksForActivePassage}
+                    >
+                      ล้างปากกา
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="rcdIconBtn"
+                    aria-pressed={readingSmartPencilMode}
+                    title={readingSmartPencilMode ? 'ปิดปากกา' : 'ปากกา: วาดบนบทความ'}
+                    aria-label="Pencil"
+                    onClick={() => {
+                      setReadingSmartPencilMode((current) => !current)
+                      setReadingSelectionText('')
+                      window.getSelection()?.removeAllRanges()
+                    }}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3" /></svg>
+                  </button>
+                  <button
+                    type="button"
+                    className="rcdIconBtn"
+                    aria-expanded={readingCdMenuOpen}
+                    aria-label="Options"
+                    title="ตัวเลือกการแสดงผล"
+                    onClick={() => setReadingCdMenuOpen((current) => !current)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+                  </button>
+                </div>
+              </header>
+
+              {readingCdMenuOpen && (
+                <>
+                  <div className="rcdMenuBackdrop" onClick={() => setReadingCdMenuOpen(false)} />
+                  <div className="rcdMenu" role="menu">
+                    <h4>Contrast</h4>
+                    {([
+                      ['', 'Black on white'],
+                      ['wob', 'White on black'],
+                      ['yob', 'Yellow on black']
+                    ] as const).map(([value, label]) => (
+                      <label key={`contrast-${value || 'default'}`}>
+                        <input
+                          type="radio"
+                          name="rcd-contrast"
+                          checked={readingCdContrast === value && !(value === '' && readingSepia)}
+                          onChange={() => {
+                            setReadingCdContrastPref(value)
+                            if (readingSepia) toggleReadingSepia()
+                          }}
+                        />{' '}
+                        {label}
+                      </label>
+                    ))}
+                    <label>
+                      <input
+                        type="radio"
+                        name="rcd-contrast"
+                        checked={readingSepia && !readingCdContrast}
+                        onChange={() => {
+                          setReadingCdContrastPref('')
+                          if (!readingSepia) toggleReadingSepia()
+                        }}
+                      />{' '}
+                      Sepia (อ่านสบายตา)
+                    </label>
+                    <hr />
+                    <h4>Text size</h4>
+                    {([
+                      [1, 'Standard'],
+                      [1.2, 'Large'],
+                      [1.4, 'Extra large']
+                    ] as const).map(([scale, label]) => (
+                      <label key={`size-${scale}`}>
+                        <input
+                          type="radio"
+                          name="rcd-size"
+                          checked={Math.abs(readingFontScale - scale) < 0.1}
+                          onChange={() => setReadingFontScaleExact(scale)}
+                        />{' '}
+                        {label}
+                      </label>
+                    ))}
+                    <hr />
+                    <h4>Line spacing</h4>
+                    {([
+                      [1.05, 'Standard'],
+                      [1.35, 'Wide']
+                    ] as const).map(([scale, label]) => (
+                      <label key={`line-${scale}`}>
+                        <input
+                          type="radio"
+                          name="rcd-line"
+                          checked={scale === 1.35 ? readingLineScale >= 1.3 : readingLineScale < 1.3}
+                          onChange={() => setReadingLineScaleExact(scale)}
+                        />{' '}
+                        {label}
+                      </label>
                     ))}
                   </div>
-                )}
-                <span className="readingUnifiedFrac" aria-label={`${answeredReadingCount} of ${activeReadingAllQuestions.length} answered`}>
-                  {answeredReadingCount} / {activeReadingAllQuestions.length}
-                  {readingAutosaveLabel && <span className="readingAutosaveStamp">{readingAutosaveLabel}</span>}
-                </span>
-                <span className="readingUnifiedTimer" aria-label="เวลาที่ใช้ไปแล้ว">
-                  ⏱ {formatReadingElapsedTime(readingExamElapsedSeconds)}
-                </span>
-              </div>
-
-              {!adminBypassNormalReadingQuestionLocks && readingLockedQuestions.size > 0 && (
-                <div className="readingFixModeBanner" role="status">
-                  <strong>Fix mistakes mode</strong>
-                  <span>
-                    {readingLockedQuestions.size} correct answers are locked. Fix the {activeReadingAllQuestions.length - readingLockedQuestions.size} remaining to retry.
-                  </span>
-                </div>
+                </>
               )}
-              <div className="readingExamProgressBar" role="progressbar" aria-label="Answered progress" aria-valuemin={0} aria-valuemax={activeReadingAllQuestions.length} aria-valuenow={answeredReadingCount}>
-                <div
-                  className="readingExamProgressBarFill"
-                  style={{
-                    width: `${activeReadingAllQuestions.length ? Math.min(100, Math.round((answeredReadingCount / activeReadingAllQuestions.length) * 100)) : 0}%`
-                  }}
-                />
+
+              <div className="rcdPartBox">
+                <b>Part {activeReadingPassage.number}</b>
+                <span>Read the text and answer questions {activeFirst}–{activeLast}.</span>
+                {!adminBypassNormalReadingQuestionLocks && readingLockedQuestions.size > 0 && (
+                  <span className="rcdFixLine">
+                    แก้ข้อที่ผิด · ล็อกข้อที่ถูกไว้แล้ว {readingLockedQuestions.size} ข้อ (✓) · แก้อีก{' '}
+                    {activeReadingAllQuestions.length - readingLockedQuestions.size} ข้อ แล้วส่งใหม่
+                  </span>
+                )}
               </div>
 
               <div
-                className={`readingExamLayout readingExamLayout-bank ${isAdvancedReadingExam ? 'readingExamLayout-advanced' : ''}`.trim()}
+                className="rcdSplit"
                 style={{
                   ['--reading-split' as never]: `${readingSplitRatio}fr`,
                   ['--reading-split-right' as never]: `${1 - readingSplitRatio}fr`
@@ -25264,111 +25859,28 @@ function App() {
               >
                 <section
                   key={readingActivePassageNumber}
-                  className={`readingPassagePanel readingPassagePanel-exam ${readingSepia ? 'is-sepia' : ''}`.trim()}
-                  style={{
-                    ['--reading-font-scale' as never]: readingFontScale,
-                    ['--reading-line-scale' as never]: readingLineScale
-                  }}
+                  className="rcdPane rcdPassage"
+                  aria-label="Reading passage"
                 >
-                  <div className="readingReaderBar">
-                    <span className="readingReaderLabel">อ่านสบายตา</span>
-                    <button
-                      type="button"
-                      className="readingReaderBtn"
-                      onClick={() => adjustReadingFont(-0.07)}
-                      aria-label="ลดขนาดตัวอักษร"
-                    >
-                      A−
-                    </button>
-                    <button
-                      type="button"
-                      className="readingReaderBtn"
-                      onClick={() => adjustReadingFont(0.07)}
-                      aria-label="เพิ่มขนาดตัวอักษร"
-                    >
-                      A+
-                    </button>
-                    <button
-                      type="button"
-                      className="readingReaderBtn"
-                      onClick={cycleReadingLine}
-                      title="ปรับระยะบรรทัด"
-                      aria-label="ปรับระยะบรรทัด"
-                    >
-                      ↕ บรรทัด
-                    </button>
-                    <button
-                      type="button"
-                      className={`readingReaderBtn ${readingSepia ? 'is-on' : ''}`.trim()}
-                      onClick={toggleReadingSepia}
-                      aria-pressed={readingSepia}
-                    >
-                      ☼ Sepia
-                    </button>
-                  </div>
-                  <div className="readingPassageHeader">
-                    <div>
-                      <p className="sectionLabel">Passage {activeReadingPassage.number}</p>
-                      <h3>{activeReadingPassage.title}</h3>
-                    </div>
-                    {activeReadingHint?.exactPortion && (
-                      <div className="readingHintBox">
-                        <strong>เปิดคำใบ้อยู่:</strong> ไฮไลต์ไว้ในบทความแล้ว
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="readingHighlightToolbar">
-                    <p className="meta">
-                      {readingSmartPencilMode
-                        ? 'Smart Pencil mode: draw highlights directly on the passage. The question panel stays active.'
-                        : readingSelectionText
-                          ? 'คลิกขวาที่ข้อความที่เลือก แล้วเลือกสีไฮไลต์'
-                          : 'ไฮไลต์: ลากเลือกข้อความในบทความ แล้วคลิกขวาเพื่อเลือกสี · คลิกที่ไฮไลต์เพื่อลบ'}
-                    </p>
-                    <div className="controls">
-                      <button
-                        type="button"
-                        className={`secondary ${readingSmartPencilMode ? 'active' : ''}`.trim()}
-                        aria-pressed={readingSmartPencilMode}
-                        onClick={() => {
-                          setReadingSmartPencilMode((current) => !current)
-                          setReadingSelectionText('')
-                          window.getSelection()?.removeAllRanges()
-                        }}
-                      >
-                        Smart Pencil
+                  {hintedQuestionInPassage?.exactPortion && (
+                    <div className="rcdHintBar">
+                      <span>
+                        <b>คำใบ้ข้อ {hintedQuestionInPassage.number}</b> · คำตอบอยู่ในข้อความที่ไฮไลต์
+                      </span>
+                      <button type="button" onClick={() => setReadingHintQuestionNumber(null)}>
+                        ซ่อน
                       </button>
-                      {readingSmartPencilMode && (
-                        <button
-                          type="button"
-                          className="secondary"
-                          disabled={(readingPencilStrokes[activeReadingPassage.number] || []).length === 0}
-                          onClick={clearReadingPencilMarksForActivePassage}
-                        >
-                          Clear pencil
-                        </button>
-                      )}
-                      {readingHintQuestionNumber !== null && (
-                        <button type="button" className="secondary" onClick={() => setReadingHintQuestionNumber(null)}>
-                          Clear hint
-                        </button>
-                      )}
                     </div>
-                  </div>
-
+                  )}
+                  <h2 className="rcdPassageTitle">{activeReadingPassage.title}</h2>
                   <div
-                    className={`readingPassageBody ${readingSmartPencilMode ? 'readingPassageBody-pencilMode' : ''}`.trim()}
+                    className={`readingPassageBody rcdPassageBody ${readingSmartPencilMode ? 'readingPassageBody-pencilMode' : ''}`.trim()}
                     onMouseUp={handleReadingSelection}
                     onContextMenu={handleReadingHighlightContextMenu}
                   >
                     <div className="readingPencilStage" ref={readingPencilStageRef}>
                       {(() => {
-                        const highlightNeedles =
-                          activeReadingHint &&
-                          activeReadingQuestions.some((question) => question.number === activeReadingHint.number)
-                            ? activeReadingHintNeedles
-                            : ''
+                        const highlightNeedles = hintedQuestionInPassage ? activeReadingHintNeedles : ''
                         if (!activeReadingPassage.bodyParagraphs.length) {
                           return (
                             <p className="meta readingPassageEmpty">
@@ -25393,7 +25905,7 @@ function App() {
                             readingVocabOpenKey?.startsWith(`${vocabKeyPrefix}-`) ||
                               readingVocabClosingKey?.startsWith(`${vocabKeyPrefix}-`)
                           )
-                          return (
+                          const paragraphEl = (
                             <p
                               key={`reading-paragraph-${index}`}
                               className={hasOpenVocab ? 'readingPassageParagraph-vocabOpen' : undefined}
@@ -25408,6 +25920,72 @@ function App() {
                               )}
                             </p>
                           )
+                          const zone = headingZones.get(index)
+                          if (!zone) return paragraphEl
+                          const zoneNumber = zone.question.number
+                          const zoneValue = String(readingAnswers[zoneNumber] || '').trim()
+                          const zoneOption = zone.group.choiceOptions.find(
+                            (option) => option.letter.toUpperCase() === zoneValue.toUpperCase()
+                          )
+                          const zoneLocked = isReadingQuestionLocked(zoneNumber)
+                          const zoneChecked = readingCheckedQuestions[zoneNumber]
+                          const zoneReady = !zoneLocked && readingPickedHeading?.groupId === zone.group.id
+                          return [
+                            <div
+                              key={`heading-zone-${zoneNumber}`}
+                              className={[
+                                'rcdZone',
+                                zoneValue ? 'is-filled' : '',
+                                zoneLocked ? 'is-locked' : '',
+                                zoneChecked === false ? 'is-wrong' : '',
+                                zoneReady ? 'is-ready' : '',
+                                currentNumber === zoneNumber ? 'is-current' : ''
+                              ].filter(Boolean).join(' ')}
+                              onDragOver={(event) => {
+                                if (!zoneLocked) event.preventDefault()
+                              }}
+                              onDrop={(event) => {
+                                event.preventDefault()
+                                const [tag, groupId, letter] = event.dataTransfer.getData('text/plain').split('|')
+                                if (tag === 'rcd-heading' && groupId === zone.group.id && letter) {
+                                  placeReadingHeading(zone.group.questions, zoneNumber, letter)
+                                }
+                              }}
+                              onClick={() => {
+                                if (zoneReady && readingPickedHeading) {
+                                  placeReadingHeading(zone.group.questions, zoneNumber, readingPickedHeading.letter)
+                                } else {
+                                  goToReadingQuestion(zoneNumber)
+                                }
+                              }}
+                            >
+                              <b className="rcdZoneNum">{zoneNumber}</b>
+                              {zoneValue ? (
+                                <span className="rcdZoneText">
+                                  <b>{zoneOption?.letter || zoneValue}</b> {zoneOption?.text || ''}
+                                </span>
+                              ) : (
+                                <span className="rcdZonePh">ลากหัวข้อมาวางตรงนี้ · Drag a heading here</span>
+                              )}
+                              {zoneChecked !== undefined && (
+                                <span className="rcdZoneMark">{zoneChecked ? '✓' : '✗'}</span>
+                              )}
+                              {zoneValue && !zoneLocked && (
+                                <button
+                                  type="button"
+                                  className="rcdZoneClear"
+                                  aria-label="เอาหัวข้อออก"
+                                  onClick={(event) => {
+                                    event.stopPropagation()
+                                    setReadingAnswers((current) => ({ ...current, [zoneNumber]: '' }))
+                                  }}
+                                >
+                                  ×
+                                </button>
+                              )}
+                            </div>,
+                            paragraphEl
+                          ]
                         })
                       })()}
                       <canvas
@@ -25442,12 +26020,21 @@ function App() {
                         onClick={() => addReadingHighlight(readingHighlightMenu.text, option.color)}
                       />
                     ))}
+                    <button
+                      type="button"
+                      className="readingHighlightNoteBtn"
+                      onClick={() =>
+                        addReadingNote(readingHighlightMenu.text, readingHighlightMenu.x, readingHighlightMenu.y + 8)
+                      }
+                    >
+                      ✎ โน้ต
+                    </button>
                   </div>
                 )}
 
                 <button
                   type="button"
-                  className={`readingExamSplitHandle ${readingSplitDragging ? 'is-dragging' : ''}`.trim()}
+                  className={`rcdDivider ${readingSplitDragging ? 'is-dragging' : ''}`.trim()}
                   aria-label="Drag to resize passage / questions"
                   onPointerDown={(event) => {
                     const layoutEl = event.currentTarget.parentElement as HTMLElement | null
@@ -25466,7 +26053,7 @@ function App() {
                     const rect = drag.layout.getBoundingClientRect()
                     if (rect.width <= 0) return
                     const deltaRatio = (event.clientX - drag.startX) / rect.width
-                    const next = Math.min(0.8, Math.max(0.2, drag.startRatio + deltaRatio))
+                    const next = Math.min(0.78, Math.max(0.22, drag.startRatio + deltaRatio))
                     setReadingSplitRatio(next)
                   }}
                   onPointerUp={(event) => {
@@ -25478,58 +26065,26 @@ function App() {
                       // ignore
                     }
                   }}
-                  onDoubleClick={() => setReadingSplitRatio(0.6)}
-                />
+                  onDoubleClick={() => setReadingSplitRatio(0.5)}
+                >
+                  <span className="rcdKnob" aria-hidden="true">⇔</span>
+                </button>
 
                 <section
                   key={`questions-${readingActivePassageNumber}`}
-                  className="readingQuestionsPanel readingQuestionsPanel-exam"
+                  className="rcdPane rcdQuestions readingQuestionsScroll"
+                  aria-label="Questions"
+                  onFocusCapture={(event) => {
+                    const owner = (event.target as HTMLElement).closest('[id^="reading-question-"]')
+                    const number = owner ? Number(owner.id.replace('reading-question-', '')) : NaN
+                    if (Number.isFinite(number)) setReadingCurrentQuestion(number)
+                  }}
+                  onClickCapture={(event) => {
+                    const owner = (event.target as HTMLElement).closest('[id^="reading-question-"]')
+                    const number = owner ? Number(owner.id.replace('reading-question-', '')) : NaN
+                    if (Number.isFinite(number)) setReadingCurrentQuestion(number)
+                  }}
                 >
-                  <div className="readingQuestionsHeader">
-                    <div>
-                      <p className="sectionLabel">Questions</p>
-                      <h3>Answer below — scroll this panel for more questions</h3>
-                    </div>
-                    <span className="bandPill">{activeReadingQuestions.length} questions</span>
-                  </div>
-
-                  <div className="readingQuestionsScroll">
-                  <div className="readingQuestionNavigator">
-                    {activeReadingQuestions.map((question) => {
-                      const hasAnswer = Boolean(String(readingAnswers[question.number] || '').trim())
-                      const isHinting = readingHintQuestionNumber === question.number
-                      return (
-                        <button
-                          key={`reading-nav-${question.number}`}
-                          type="button"
-                          className={`${hasAnswer ? 'is-answered' : ''} ${isHinting ? 'is-active' : ''}`.trim()}
-                          onClick={() => {
-                            // Scroll the questions pane vertically only. scrollIntoView would
-                            // also shift the pane horizontally when a wide row (e.g. a table)
-                            // makes it programmatically scrollable, clipping text at the edges.
-                            const target = document.getElementById(`reading-question-${question.number}`)
-                            const scroller = target?.closest('.readingQuestionsScroll') as HTMLElement | null
-                            if (target && scroller) {
-                              const delta =
-                                target.getBoundingClientRect().top - scroller.getBoundingClientRect().top
-                              scroller.scrollBy({ top: delta - 8, behavior: 'smooth' })
-                            }
-                          }}
-                        >
-                          {question.number}
-                        </button>
-                      )
-                    })}
-                  </div>
-
-                  {activeReadingPassage.questionSectionText &&
-                    activeReadingFillQuestionGroups.length === 0 && (
-                    <details className="readingQuestionReference">
-                      <summary>Show original question block</summary>
-                      <pre>{activeReadingPassage.questionSectionText}</pre>
-                    </details>
-                  )}
-
                   <div className="readingQuestionList">
                     {activeReadingQuestions.map((question) => {
                       const mcqGroup = activeReadingMcqGroupByQuestionNumber.get(question.number)
@@ -25614,13 +26169,13 @@ function App() {
                             <div>
                               <p className="readingQuestionNumber">
                                 Question {question.number}
-                                {isLocked && <span className="readingLockedBadge">✓ Locked</span>}
+                                {isReadingQuestionFixLocked(question.number) && <span className="readingLockedBadge">✓ Locked</span>}
                               </p>
                               <p className="readingQuestionPrompt">
                                 {getReadingQuestionDisplayPrompt(activeReadingPassage, question)}
+                                {renderReadingHintToggleButton(question.number, isHinting, { label: 'th' })}
                               </p>
                             </div>
-                            {renderReadingHintToggleButton(question.number, isHinting, { label: 'th' })}
                           </div>
                           {isHinting && !isJudgementQuestion && (
                             <div className="readingHintBox">
@@ -25634,68 +26189,218 @@ function App() {
                       )
                     })}
                   </div>
-                  </div>
 
-                  <div className="readingExamSubmitBar">
-                    <div className="readingExamSubmitBarStatus">
-                      <span className="readingExamSubmitBarCount">
-                        {answeredReadingCount}/{activeReadingAllQuestions.length} answered
-                      </span>
-                      {answeredReadingCount < activeReadingAllQuestions.length && (
-                        <span className="readingExamSubmitBarRemaining">
-                          {activeReadingAllQuestions.length - answeredReadingCount} left
-                        </span>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      className="readingSubmitExamBtn readingSubmitExamBtn-end"
-                      onClick={submitReadingExam}
-                      disabled={isSubmittingReading}
-                    >
-                      {isSubmittingReading ? (
-                        <>
-                          <span className="readingSubmitSpinner" aria-hidden="true" />
-                          กำลังตรวจ…
-                        </>
-                      ) : (
-                        'ส่งคำตอบ Reading'
-                      )}
-                    </button>
-                  </div>
+                  {activeReadingPassage.questionSectionText &&
+                    activeReadingFillQuestionGroups.length === 0 && (
+                    <details className="readingQuestionReference rcdOriginalBlock">
+                      <summary>Show original question block</summary>
+                      <pre>{activeReadingPassage.questionSectionText}</pre>
+                    </details>
+                  )}
                 </section>
               </div>
 
+              <div className="rcdNavBtns">
+                <button
+                  type="button"
+                  className="rcdReview"
+                  aria-pressed={currentNumber !== null && readingFlaggedQuestions.has(currentNumber)}
+                  title="ทำเครื่องหมายข้อนี้ไว้กลับมาดูอีกที"
+                  disabled={currentNumber === null}
+                  onClick={() => {
+                    if (currentNumber === null) return
+                    setReadingFlaggedQuestions((current) => {
+                      const next = new Set(current)
+                      if (next.has(currentNumber)) next.delete(currentNumber)
+                      else next.add(currentNumber)
+                      return next
+                    })
+                  }}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5" /></svg>
+                  Review
+                </button>
+                <button
+                  type="button"
+                  aria-label="Previous question"
+                  disabled={currentIndex <= 0}
+                  onClick={() => currentIndex > 0 && goToReadingQuestion(allNumbers[currentIndex - 1])}
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next question"
+                  disabled={currentIndex < 0 || currentIndex >= allNumbers.length - 1}
+                  onClick={() => currentIndex >= 0 && currentIndex < allNumbers.length - 1 && goToReadingQuestion(allNumbers[currentIndex + 1])}
+                >
+                  →
+                </button>
+              </div>
+
+              <nav className="rcdFooter" aria-label="Question navigation">
+                {activeReadingPassages.map((passage) => {
+                  const numbers = (passage.questions || []).map((question) => question.number)
+                  const done = numbers.filter(isAnsweredNumber).length
+                  if (passage.number === readingActivePassageNumber) {
+                    return (
+                      <div key={`rcd-part-${passage.number}`} className="rcdPartTab is-active">
+                        <span className="rcdPartLabel">Part {passage.number}</span>
+                        <div className="rcdNums">
+                          {numbers.map((questionNumber) => (
+                            <button
+                              key={`rcd-num-${questionNumber}`}
+                              type="button"
+                              className={[
+                                'rcdNum',
+                                isAnsweredNumber(questionNumber) ? 'is-answered' : '',
+                                isReadingQuestionFixLocked(questionNumber) ? 'is-locked' : '',
+                                readingCheckedQuestions[questionNumber] === true ? 'is-chk-ok' : readingCheckedQuestions[questionNumber] === false ? 'is-chk-bad' : '',
+                                questionNumber === currentNumber ? 'is-current' : '',
+                                readingFlaggedQuestions.has(questionNumber) ? 'is-flagged' : ''
+                              ].filter(Boolean).join(' ')}
+                              aria-label={`Question ${questionNumber}${isAnsweredNumber(questionNumber) ? ', answered' : ''}${readingFlaggedQuestions.has(questionNumber) ? ', flagged' : ''}`}
+                              onClick={() => goToReadingQuestion(questionNumber)}
+                            >
+                              {questionNumber}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )
+                  }
+                  return (
+                    <button
+                      key={`rcd-part-${passage.number}`}
+                      type="button"
+                      className="rcdPartTab"
+                      onClick={() => numbers.length && goToReadingQuestion(Math.min(...numbers))}
+                    >
+                      <span className="rcdPartLabel">Part {passage.number}</span>
+                      <span className="rcdPartCount">{done} of {numbers.length}</span>
+                    </button>
+                  )
+                })}
+                <button
+                  type="button"
+                  className="rcdSubmit"
+                  aria-label="Review and submit"
+                  title="ตรวจทานแล้วส่งคำตอบ"
+                  disabled={isSubmittingReading}
+                  onClick={() => setReadingSubmitConfirmOpen(true)}
+                >
+                  {isSubmittingReading ? (
+                    <span className="readingSubmitSpinner" aria-hidden="true" />
+                  ) : (
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                  )}
+                </button>
+              </nav>
+
+              {readingCdToast && (
+                <div className="rcdToast" role="status">
+                  ⏱ {readingCdToast}
+                </div>
+              )}
+
+              {readingNoteEditor &&
+                (() => {
+                  const noted = readingUserHighlights.find((item) => item.id === readingNoteEditor.id)
+                  if (!noted) return null
+                  const left = Math.max(8, Math.min(readingNoteEditor.x, window.innerWidth - 300))
+                  const top = Math.max(8, Math.min(readingNoteEditor.y, window.innerHeight - 220))
+                  return (
+                    <div className="rcdNote" style={{ left, top }} role="dialog" aria-label="โน้ต">
+                      <span className="rcdNoteQuote">
+                        “{noted.text.slice(0, 80)}
+                        {noted.text.length > 80 ? '…' : ''}”
+                      </span>
+                      <textarea
+                        value={readingNoteDraft}
+                        onChange={(event) => setReadingNoteDraft(event.target.value)}
+                        placeholder="พิมพ์โน้ตของคุณ…"
+                        autoFocus
+                      />
+                      <div className="rcdNoteActions">
+                        <button
+                          type="button"
+                          className="rcdGhostBtn"
+                          onClick={() => {
+                            removeReadingHighlight(noted.id)
+                            setReadingNoteEditor(null)
+                          }}
+                        >
+                          ลบโน้ต
+                        </button>
+                        <button
+                          type="button"
+                          className="rcdPrimaryBtn"
+                          onClick={() => {
+                            const value = readingNoteDraft.trim()
+                            setReadingUserHighlights((current) =>
+                              current.map((item) => (item.id === noted.id ? { ...item, note: value } : item))
+                            )
+                            setReadingNoteEditor(null)
+                          }}
+                        >
+                          บันทึก
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })()}
+
               {readingSubmitConfirmOpen && (
                 <div
-                  className="readingSubmitConfirmBackdrop"
+                  className="rcdModalBack"
                   role="dialog"
                   aria-modal="true"
-                  aria-labelledby="reading-submit-confirm-title"
+                  aria-labelledby="rcd-review-title"
                   onClick={() => setReadingSubmitConfirmOpen(false)}
                 >
-                  <div
-                    className="readingSubmitConfirmCard"
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    <p className="sectionLabel">ส่งก่อนครบทุกข้อ?</p>
-                    <h3 id="reading-submit-confirm-title">
-                      ยังว่างอยู่ {activeReadingAllQuestions.length - answeredReadingCount} ข้อ…
-                    </h3>
-                    <p className="meta">
-                      Unanswered:{' '}
-                      {activeReadingAllQuestions
-                        .filter((question) => !String(readingAnswers[question.number] || '').trim())
-                        .map((question) => `Q${question.number}`)
-                        .join(', ')}
-                    </p>
+                  <div className="rcdModal" onClick={(event) => event.stopPropagation()}>
+                    <h3 id="rcd-review-title">Review your answers</h3>
                     <p>
-                      ข้อที่ว่างไว้จะถูกตัดสินว่าผิด กลับไปตอบให้ครบก่อนได้ หรือส่งเลยเพื่อดูคะแนน
+                      ตอบแล้ว <b>{answeredReadingCount}</b> จาก {activeReadingAllQuestions.length} ข้อ
+                      {readingFlaggedQuestions.size > 0 && (
+                        <>
+                          {' '}· ทำเครื่องหมาย Review ไว้ <b>{readingFlaggedQuestions.size}</b> ข้อ
+                        </>
+                      )}
+                      . กดเลขข้อเพื่อกลับไปทำ
                     </p>
-                    <div className="readingSubmitConfirmActions">
+                    {activeReadingPassages.map((passage) => (
+                      <div key={`rcd-review-${passage.number}`}>
+                        <div className="rcdReviewPart">Part {passage.number}</div>
+                        <div className="rcdReviewNums">
+                          {(passage.questions || []).map((question) => (
+                            <button
+                              key={`rcd-review-num-${question.number}`}
+                              type="button"
+                              className={`${isAnsweredNumber(question.number) ? 'is-answered' : ''} ${readingFlaggedQuestions.has(question.number) ? 'is-flagged' : ''}`.trim()}
+                              onClick={() => {
+                                setReadingSubmitConfirmOpen(false)
+                                goToReadingQuestion(question.number)
+                              }}
+                            >
+                              {question.number}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                    <div className="rcdLegend">
+                      <span><i className="is-answered" />ตอบแล้ว</span>
+                      <span><i />ยังไม่ตอบ</span>
+                      <span><i className="is-flagged" />Review</span>
+                    </div>
+                    {answeredReadingCount < activeReadingAllQuestions.length && (
+                      <p className="rcdWarn">ข้อที่ว่างไว้จะถูกตัดสินว่าผิด</p>
+                    )}
+                    <div className="rcdModalActions">
                       <button
                         type="button"
-                        className="secondary"
+                        className="rcdGhostBtn"
                         onClick={() => setReadingSubmitConfirmOpen(false)}
                         disabled={isSubmittingReading}
                       >
@@ -25703,7 +26408,7 @@ function App() {
                       </button>
                       <button
                         type="button"
-                        className="readingSubmitExamBtn"
+                        className="rcdPrimaryBtn"
                         onClick={finalizeReadingExamSubmission}
                         disabled={isSubmittingReading}
                       >
@@ -25713,7 +26418,7 @@ function App() {
                             กำลังตรวจ…
                           </>
                         ) : (
-                          'ส่งเลย'
+                          'ส่งคำตอบ'
                         )}
                       </button>
                     </div>
@@ -25721,7 +26426,8 @@ function App() {
                 </div>
               )}
             </div>
-          )}
+            )
+          })()}
 
           {readingWorkspaceMode === 'bank' && readingAttemptStage === 'briefing' && activeReadingExam && activeReadingPassage && (
             <div className="readingBriefingWrap">

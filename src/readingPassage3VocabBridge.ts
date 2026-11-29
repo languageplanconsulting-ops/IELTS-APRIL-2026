@@ -430,14 +430,15 @@ const READING_VOCAB_BRIDGE_BY_GROUP: Record<string, Record<number, ReadingVocabB
         keyVocab: { word: "no prescribed time", th: "ไม่มีเวลาที่ถูกกำหนดไว้", note: "'unlike other forms' โยงกับ 'fundamental difference'; ภาพวาดไม่มีเวลาชมตายตัว จึงตอบ D" }
     },
     36: {
-        questionPhrase: { en: "art history should find meaning using a specific method", th: "ประวัติศาสตร์ศิลป์ควรหาความหมายด้วยวิธีเฉพาะอย่าง" },
+        questionPhrase: { en: "art history should find meaning using a range of media", th: "ประวัติศาสตร์ศิลป์ควรหาความหมายโดยใช้สื่อหลายแบบ" },
         passagePhrase: { en: "discovering the meaning of art within the cultural context of its time", th: "ค้นหาความหมายของศิลปะภายในบริบททางวัฒนธรรมของยุคนั้น" },
         pairs: [
           { q: "discovering the meaning of art", p: "'discovering the meaning' of art", th: "ค้นหาความหมายของศิลปะ" },
           { q: "Art history", p: "the art historian", th: "ประวัติศาสตร์ศิลป์/นักประวัติศาสตร์ศิลป์" },
+          { q: "using a range of media", p: "within the cultural context of its time", th: "ใช้สื่อหลายแบบ (บทความไม่กล่าวถึง)", note: "บทความพูดแค่ 'บริบทวัฒนธรรมของยุคนั้น' ไม่มีคำไหนแปลว่า 'สื่อหลายแบบ' เลย จึงเป็น NOT GIVEN" },
           { q: "should focus on", p: "the dominant critical approach becomes", th: "ควรมุ่งเน้น (แต่เนื้อเรื่องบอกแค่ว่าเป็นแนวที่ครอบงำ)", note: "เนื้อเรื่องบอกว่านัก ปวศ.ศิลป์ 'ทำ' อะไร ไม่ได้บอกว่า 'ควร' ทำ จึงเป็น NOT GIVEN" },
         ],
-        keyVocab: { word: "should focus on", th: "ควรมุ่งเน้นไปที่", note: "เนื้อเรื่องบอกว่านักประวัติศาสตร์ศิลป์ 'ทำ' อะไร แต่ไม่ได้บอกว่า 'ควร' ทำ จึงเป็น NOT GIVEN" }
+        keyVocab: { word: "a range of media", th: "สื่อหลายแบบ", note: "บทความไม่มีเรื่อง 'สื่อหลายแบบ' และบอกแค่ว่านักประวัติศาสตร์ศิลป์ 'ทำ' อะไร ไม่ได้บอกว่า 'ควร' ทำ จึงเป็น NOT GIVEN" }
     },
     37: {
         questionPhrase: { en: "art historians' approach conflicts with museums", th: "แนวทางของนักประวัติศาสตร์ศิลป์ขัดแย้งกับพิพิธภัณฑ์" },
