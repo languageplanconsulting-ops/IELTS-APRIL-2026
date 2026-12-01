@@ -11,7 +11,9 @@
  * history, so a second device does not reset that limit.
  */
 
-export const TRIAL_SPEAKING_COURSE_URL = 'https://www.language-plan.com/courses/speaking-intensive-for-ielts'
+// The Speaking Intensive course. Its web address still says "0-day-speaking-challenge" (renamed course);
+// /courses/speaking-intensive-for-ielts is a 404.
+export const TRIAL_SPEAKING_COURSE_URL = 'https://www.language-plan.com/courses/0-day-speaking-challenge-for-ielts'
 export const TRIAL_COURSES_URL = 'https://www.language-plan.com/collections/ielts'
 
 export const TRIAL_READING_CHECKS = 3
