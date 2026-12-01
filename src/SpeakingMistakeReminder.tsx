@@ -9,12 +9,18 @@ import './SpeakingMistakeReminder.css'
 export type MistakeReminderExample = {
   originalText: string
   correctedText: string
+  /** The student's own sentence (false = a fixed example). */
   own: boolean
+  /** That sentence is from their most recent test. */
+  fromLastTest: boolean
 }
 
 export type MistakeReminderTopItem = {
-  pattern: string
+  /** One of the 10 mistake types. */
+  type: string
   label: string
+  /** The exact slip inside that type, e.g. "ลืม a / an". */
+  detail: string
   cue: string
   tipTh: string
   tests: number
@@ -127,11 +133,11 @@ export function SpeakingMistakeReminder({ data }: { data: SpeakingMistakeReminde
 
       {top.length ? (
         <>
-          <p className="mrTitle">รอบนี้ระวัง {top.length} จุดนี้ — คุณพลาดซ้ำมาหลายครั้งแล้ว</p>
+          <p className="mrTitle">รอบนี้ระวัง {top.length} เรื่องนี้ — คุณพลาดซ้ำมาหลายครั้งแล้ว</p>
           <p className="mrLead">นับจาก {testsCounted} ครั้งล่าสุดที่คุณสอบ Speaking</p>
           <ol className="mrList">
             {top.map((item) => (
-              <li key={item.pattern} className="mrItem">
+              <li key={item.type} className="mrItem">
                 <div className="mrItemHead">
                   <span className="mrLabel">{item.label}</span>
                   <span className="mrCount">
@@ -139,12 +145,18 @@ export function SpeakingMistakeReminder({ data }: { data: SpeakingMistakeReminde
                   </span>
                   {item.inLastTest ? <span className="mrAgain">ครั้งที่แล้วก็พลาด</span> : null}
                 </div>
+                <p className="mrSource">
+                  {item.example.fromLastTest
+                    ? 'ครั้งที่แล้วคุณพูดว่า'
+                    : item.example.own
+                      ? 'คุณเคยพูดว่า'
+                      : 'ตัวอย่าง'}
+                </p>
+                <Pair wrong={item.example.originalText} right={item.example.correctedText} />
                 <p className="mrTip">
                   <span className="mrTipTag">วิธีเลี่ยง</span>
-                  {item.tipTh}
+                  <strong>{item.detail}</strong> — {item.tipTh}
                 </p>
-                <p className="mrSource">{item.example.own ? 'ประโยคของคุณเอง' : 'ตัวอย่าง'}</p>
-                <Pair wrong={item.example.originalText} right={item.example.correctedText} />
                 {!item.inLastTest ? <p className="mrWin">ครั้งล่าสุดคุณไม่พลาดจุดนี้แล้ว — รักษาไว้นะ</p> : null}
               </li>
             ))}

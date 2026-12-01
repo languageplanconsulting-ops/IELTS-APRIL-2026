@@ -6,7 +6,14 @@ import {
   isLikelyMishearing,
   normalizeMistakeType
 } from '../server/speakingMistakeQuality.mjs'
-import { SPEAKING_MISTAKE_PATTERNS, SPEAKING_MISTAKE_PATTERN_KEYS, tagSpeakingMistakePattern } from '../server/speakingMistakePatterns.mjs'
+import {
+  SPEAKING_MISTAKE_PATTERNS,
+  SPEAKING_MISTAKE_PATTERN_KEYS,
+  SPEAKING_REMINDER_TYPES,
+  SPEAKING_REMINDER_TYPE_KEYS,
+  reminderTypeOf,
+  tagSpeakingMistakePattern
+} from '../server/speakingMistakePatterns.mjs'
 import { buildMistakeReminder, buildProfileEntry, isCurrentProfile, mergeProfileEntries } from '../server/speakingMistakeReminder.mjs'
 import {
   HABIT_MAX_TYPES,
@@ -141,8 +148,13 @@ assert.notEqual(normalizeDrillAnswer('buy a clothes'), normalizeDrillAnswer('buy
 const tag = (originalText: string, correctedText: string, errorType: string) =>
   tagSpeakingMistakePattern({ errorType, originalText, correctedText })
 
-assert.equal(SPEAKING_MISTAKE_PATTERN_KEYS.length, 25, 'The fixed list is exactly 25 patterns.')
+assert.equal(SPEAKING_REMINDER_TYPE_KEYS.length, 10, 'Students and the teacher see exactly 10 mistake types.')
+assert.equal(SPEAKING_MISTAKE_PATTERN_KEYS.length, 25, 'Underneath: exactly 25 exact patterns (for the tip).')
+for (const type of SPEAKING_REMINDER_TYPE_KEYS) {
+  assert.ok(SPEAKING_MISTAKE_PATTERN_KEYS.some((key) => reminderTypeOf(key) === type), `${type}: needs at least one pattern`)
+}
 for (const [key, info] of Object.entries(SPEAKING_MISTAKE_PATTERNS)) {
+  assert.ok(SPEAKING_REMINDER_TYPES[info.type as keyof typeof SPEAKING_REMINDER_TYPES], `${key}: must belong to one of the 10 types`)
   assert.ok(info.label && info.cue && info.tipTh && info.wrong && info.right, `${key}: label, cue, tip and example are required`)
   assert.ok(info.tipTh.length < 140, `${key}: keep the tip to one short line`)
   assert.ok(info.cue.length <= 20, `${key}: the cue is a 2–3 word chip`)
@@ -217,14 +229,29 @@ assert.deepEqual(profile.reports.map((report) => report.id), ['r3', 'r2', 'r1'],
 const reminder = buildMistakeReminder(profile)
 assert.ok(reminder)
 assert.equal(reminder.testsCounted, 3)
-assert.deepEqual(reminder.top.map((item) => item.pattern), ['a-an-missing', 'plural-quantity'], 'Repeats in 2+ tests, most tests first.')
+assert.deepEqual(reminder.top.map((item) => item.type), ['article', 'plural'], 'Types in 2+ tests, most tests first.')
+assert.equal(reminder.top[0].label, 'a / an / the')
+assert.equal(reminder.top[0].detail, 'ลืม a / an', 'The tip names the exact slip inside the type.')
 assert.equal(reminder.top[0].tests, 3)
 assert.equal(reminder.top[0].times, 4)
 assert.equal(reminder.top[0].inLastTest, true)
 assert.equal(reminder.top[1].inLastTest, false, 'Not in the last test: the card can praise it.')
 assert.equal(reminder.top[0].example.own, true, "The student's own sentence beats the fixed example.")
-assert.equal(reminder.top[0].example.originalText, 'rely on smartphone', 'Newest own example first.')
-assert.ok(!reminder.top.some((item) => item.pattern === 'joining-ideas'), 'Sentence problems (often speech-to-text) are never a repeat warning.')
+assert.equal(reminder.top[0].example.fromLastTest, true)
+assert.equal(reminder.top[0].example.originalText, 'rely on smartphone', 'Their own sentence from the last test comes first.')
+assert.equal(reminder.top[1].example.fromLastTest, false)
+assert.ok(!reminder.top.some((item) => item.type === 'sentence'), 'Sentence problems (often speech-to-text) are never a repeat warning.')
+
+// Two different slips of one type add up: "the" too many + "a" missing = one article habit.
+const mixed = buildMistakeReminder(
+  mergeProfileEntries(null, [
+    entry('x1', 2, [mk('learn the English', 'learn English', 'article')]),
+    entry('x2', 3, [mk('when I was child', 'when I was a child', 'article')])
+  ])
+)
+assert.ok(mixed)
+assert.deepEqual(mixed.top.map((item) => [item.type, item.tests]), [['article', 2]])
+assert.equal(mixed.top[0].detail, 'ลืม a / an', 'Tip follows the sentence shown (the last test).')
 assert.equal(reminder.lastTest.mistakeCount, 3)
 assert.ok(
   !reminder.lastTest.items.some((item) => item.originalText === 'rely on smartphone'),

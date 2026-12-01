@@ -7,7 +7,7 @@
 //
 // Pure functions only — tested by scripts/validate-speaking-mistakes.ts.
 
-import { SPEAKING_MISTAKE_PATTERNS, tagSpeakingMistakePattern } from './speakingMistakePatterns.mjs'
+import { SPEAKING_MISTAKE_PATTERNS, SPEAKING_REMINDER_TYPES, tagSpeakingMistakePattern } from './speakingMistakePatterns.mjs'
 import { cleanSpeechTranscript } from './speakingMistakeQuality.mjs'
 
 /** Bump when the pattern tagger changes, so stored profiles are rebuilt from the reports. */
@@ -21,10 +21,10 @@ const MAX_EXAMPLE_LENGTH = 120
 
 /** The reminder looks at this many recent tests. */
 export const REMINDER_WINDOW = 10
-/** A pattern is a "repeat" when it shows up in at least this many of those tests. */
+/** A mistake type is a "repeat" when it shows up in at least this many of those tests. */
 export const REMINDER_MIN_TESTS = 2
 export const REMINDER_MAX_TOP = 3
-export const REMINDER_MAX_LAST_TEST = 2
+export const REMINDER_MAX_LAST_TEST = 3
 
 const clip = (value) => {
   const text = cleanSpeechTranscript(String(value || ''))
@@ -117,66 +117,101 @@ export const isCurrentProfile = (profile) =>
 
 const describePattern = (pattern) => {
   const info = SPEAKING_MISTAKE_PATTERNS[pattern]
-  return { pattern, label: info.label, cue: info.cue, tipTh: info.tipTh }
+  return { pattern, type: info.type, label: info.label, cue: info.cue, tipTh: info.tipTh }
 }
 
 /**
  * What the card shows. null = show nothing (no reports, or no grammar mistakes at all).
- * - top: patterns in ≥2 of the last 10 tests, most tests first (max 3), each with the student's
- *   own newest example when we have one, else the fixed example.
- * - lastTest: the newest test and up to 2 of its mistakes not already shown above, repeats first.
+ * Counting is by the 10 types (a / an / the, plural -s, tense …); the tip comes from the exact
+ * pattern the student makes most inside that type ("you forget a / an").
+ * - top: types in ≥2 of the last 10 tests, most tests first (max 3), each with the student's own
+ *   sentence — from the last test when it happened there — else the fixed example.
+ * - lastTest: the newest test and up to 3 more of the student's own sentences from it.
  */
 export const buildMistakeReminder = (profile) => {
   if (!isCurrentProfile(profile) || !profile.reports.length) return null
   const recent = profile.reports.slice(0, REMINDER_WINDOW)
+  const last = recent[0]
   const tests = {}
   const times = {}
+  const patternTimes = {}
+  let any = false
   for (const entry of recent) {
+    const typesHere = new Set()
     for (const [pattern, count] of Object.entries(entry.patterns || {})) {
       if (!SPEAKING_MISTAKE_PATTERNS[pattern]) continue
-      tests[pattern] = (tests[pattern] || 0) + 1
-      times[pattern] = (times[pattern] || 0) + Number(count || 0)
+      any = true
+      if (!isCoachable(pattern)) continue
+      const type = SPEAKING_MISTAKE_PATTERNS[pattern].type
+      typesHere.add(type)
+      times[type] = (times[type] || 0) + Number(count || 0)
+      patternTimes[pattern] = (patternTimes[pattern] || 0) + Number(count || 0)
     }
+    for (const type of typesHere) tests[type] = (tests[type] || 0) + 1
   }
-  if (!Object.keys(tests).length) return null
+  if (!any) return null
 
-  const order = Object.keys(SPEAKING_MISTAKE_PATTERNS)
-  // The student's own newest short sentence for this pattern; the fixed example when none is short.
-  const newestExample = (pattern) => {
-    const own = recent
-      .flatMap((entry) => (entry.examples || []).filter((example) => example.pattern === pattern))
-      .find((example) => example.originalText.length <= SHORT_EXAMPLE && example.correctedText.length <= SHORT_EXAMPLE)
-    if (own) return { originalText: own.originalText, correctedText: own.correctedText, own: true }
-    const info = SPEAKING_MISTAKE_PATTERNS[pattern]
-    return { originalText: info.wrong, correctedText: info.right, own: false }
+  const typeOrder = Object.keys(SPEAKING_REMINDER_TYPES)
+  const patternsOf = (type) =>
+    Object.keys(patternTimes)
+      .filter((pattern) => SPEAKING_MISTAKE_PATTERNS[pattern].type === type)
+      .sort((a, b) => patternTimes[b] - patternTimes[a])
+  const isShort = (example) => example.originalText.length <= SHORT_EXAMPLE && example.correctedText.length <= SHORT_EXAMPLE
+  const lastTypes = new Set(
+    Object.keys(last.patterns || {})
+      .filter(isCoachable)
+      .map((pattern) => SPEAKING_MISTAKE_PATTERNS[pattern].type)
+  )
+
+  // The student's own newest short sentence for this type (last test first, because `recent`
+  // is newest first); the fixed example of their most common pattern when none is short.
+  const ownExample = (type, mainPattern) => {
+    const ofType = (entry) =>
+      (entry.examples || []).filter(
+        (example) => isCoachable(example.pattern) && SPEAKING_MISTAKE_PATTERNS[example.pattern].type === type && isShort(example)
+      )
+    const own = (hit, fromLastTest) => ({ pattern: hit.pattern, originalText: hit.originalText, correctedText: hit.correctedText, own: true, fromLastTest })
+    // 1. Last test: whatever they said there for this type.
+    const fromLast = ofType(last)
+    if (fromLast.length) return own(fromLast.find((example) => example.pattern === mainPattern) || fromLast[0], true)
+    // 2. Earlier tests: their most common slip first, then any.
+    const earlier = recent.slice(1).flatMap(ofType)
+    const hit = earlier.find((example) => example.pattern === mainPattern) || earlier[0]
+    if (hit) return own(hit, false)
+    const info = SPEAKING_MISTAKE_PATTERNS[mainPattern]
+    return { pattern: mainPattern, originalText: info.wrong, correctedText: info.right, own: false, fromLastTest: false }
   }
-  const last = recent[0]
+
   const top = Object.keys(tests)
-    .filter((pattern) => tests[pattern] >= REMINDER_MIN_TESTS && isCoachable(pattern))
-    .sort((a, b) => tests[b] - tests[a] || times[b] - times[a] || order.indexOf(a) - order.indexOf(b))
+    .filter((type) => tests[type] >= REMINDER_MIN_TESTS)
+    .sort((a, b) => tests[b] - tests[a] || times[b] - times[a] || typeOrder.indexOf(a) - typeOrder.indexOf(b))
     .slice(0, REMINDER_MAX_TOP)
-    .map((pattern) => ({
-      ...describePattern(pattern),
-      tests: tests[pattern],
-      times: times[pattern],
-      inLastTest: Boolean(last.patterns?.[pattern]),
-      example: newestExample(pattern)
-    }))
+    .map((type) => {
+      const mainPattern = patternsOf(type)[0]
+      const example = ownExample(type, mainPattern)
+      // Tip for the exact slip in the sentence shown, so the rule and the example always match.
+      const tipPattern = example.pattern
+      return {
+        type,
+        label: SPEAKING_REMINDER_TYPES[type].label,
+        detail: SPEAKING_MISTAKE_PATTERNS[tipPattern].label,
+        cue: SPEAKING_MISTAKE_PATTERNS[tipPattern].cue,
+        tipTh: SPEAKING_MISTAKE_PATTERNS[tipPattern].tipTh,
+        tests: tests[type],
+        times: times[type],
+        inLastTest: lastTypes.has(type),
+        example: { originalText: example.originalText, correctedText: example.correctedText, own: example.own, fromLastTest: example.fromLastTest }
+      }
+    })
 
-  const topSet = new Set(top.map((item) => item.pattern))
+  const topSet = new Set(top.map((item) => item.type))
   // Sentences already shown in the top list are not repeated under "last time".
   const shown = new Set(top.map((item) => item.example.originalText.toLowerCase()))
   const lastItems = [...(last.examples || [])]
-    .filter(
-      (example) =>
-        isCoachable(example.pattern) &&
-        example.originalText.length <= SHORT_EXAMPLE &&
-        !shown.has(example.originalText.toLowerCase())
-    )
+    .filter((example) => isCoachable(example.pattern) && isShort(example) && !shown.has(example.originalText.toLowerCase()))
     .sort(
       (a, b) =>
-        Number(topSet.has(b.pattern)) - Number(topSet.has(a.pattern)) ||
-        Number(isCoachable(b.pattern)) - Number(isCoachable(a.pattern)) ||
+        Number(topSet.has(SPEAKING_MISTAKE_PATTERNS[b.pattern].type)) - Number(topSet.has(SPEAKING_MISTAKE_PATTERNS[a.pattern].type)) ||
         (last.patterns[b.pattern] || 0) - (last.patterns[a.pattern] || 0) ||
         a.originalText.length - b.originalText.length
     )
@@ -185,7 +220,7 @@ export const buildMistakeReminder = (profile) => {
       ...describePattern(example.pattern),
       originalText: example.originalText,
       correctedText: example.correctedText,
-      isRepeat: topSet.has(example.pattern)
+      isRepeat: topSet.has(SPEAKING_MISTAKE_PATTERNS[example.pattern].type)
     }))
   const lastTotal = Object.values(last.patterns || {}).reduce((sum, count) => sum + Number(count || 0), 0)
 

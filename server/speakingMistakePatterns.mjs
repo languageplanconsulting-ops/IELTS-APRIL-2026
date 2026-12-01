@@ -1,4 +1,4 @@
-// The 25 mistake patterns a student can "repeat" in Speaking.
+// The 10 mistake types (split into 25 exact patterns) a student can "repeat" in Speaking.
 //
 // The grader already gives every grammar mistake one coarse type (article, plural, tense …, see
 // speakingMistakeQuality.mjs). That is too broad to coach from: "article" mixes "forgot a" with
@@ -17,7 +17,7 @@ import { classifySpeakingMistake, cleanSpeechTranscript, diffWords } from './spe
 export const SPEAKING_MISTAKE_PATTERNS = {
   'a-an-missing': {
     cue: 'a / an',
-    group: 'article',
+    type: 'article',
     label: 'ลืม a / an',
     tipTh: 'ของชิ้นเดียวที่นับได้ ต้องมี a / an นำหน้าเสมอ',
     wrong: 'When I was child, I lived in Bangkok.',
@@ -25,7 +25,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'the-missing': {
     cue: 'the',
-    group: 'article',
+    type: 'article',
     label: 'ลืม the',
     tipTh: 'ถ้ารู้กันว่าหมายถึงอันไหน (พูดถึงไปแล้ว หรือมีอันเดียว) ต้องใช้ the',
     wrong: 'As for restaurant itself, it is very cosy.',
@@ -33,7 +33,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'the-extra': {
     cue: 'the เกิน',
-    group: 'article',
+    type: 'article',
     label: 'ใส่ the เกิน',
     tipTh: 'พูดแบบทั่วไป คำนามนับไม่ได้ ชื่อแอป ชื่อภาษา ไม่ต้องมี the',
     wrong: 'I use the YouTube to learn the English.',
@@ -41,7 +41,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'a-an-extra': {
     cue: 'a เกิน',
-    group: 'article',
+    type: 'article',
     label: 'ใส่ a / an เกิน',
     tipTh: 'a / an ใช้กับของชิ้นเดียวเท่านั้น ห้ามใช้กับพหูพจน์หรือคำนามนับไม่ได้',
     wrong: 'I like to buy a clothes and a healthy food.',
@@ -49,7 +49,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'plural-quantity': {
     cue: '-s หลัง many',
-    group: 'plural',
+    type: 'plural',
     label: 'ลืม -s หลัง one of / many / a lot of',
     tipTh: 'หลัง one of my / many / a lot of / some / these / ตัวเลข คำนามนับได้ต้องเติม -s เสมอ',
     wrong: 'It is one of my favourite place and it has a lot of restaurant.',
@@ -57,7 +57,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'plural-general': {
     cue: '-s',
-    group: 'plural',
+    type: 'plural',
     label: 'ลืม -s เวลาพูดถึงหลายอัน',
     tipTh: 'พูดถึงของหลายชิ้น หรือพูดแบบทั่วไป ให้ใช้พหูพจน์ (students, smartphones)',
     wrong: 'Student should use smartphone carefully.',
@@ -65,7 +65,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'uncountable-s': {
     cue: '-s เกิน',
-    group: 'plural',
+    type: 'plural',
     label: 'เติม -s เกิน / คำนามนับไม่ได้',
     tipTh: 'information, advice, music, homework นับไม่ได้ ห้ามเติม -s · หลัง a / each / every ใช้เอกพจน์',
     wrong: 'I searched for more informations about each countries.',
@@ -73,7 +73,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'subject-verb': {
     cue: 'it has / they are',
-    group: 'subject-verb',
+    type: 'subject-verb',
     label: 'กริยาไม่ตรงกับประธาน (it has / they are)',
     tipTh: 'ประธานสิ่งเดียว (he, she, it, English) → กริยาเติม -s, has, is · หลายสิ่ง → ไม่เติม -s, have, are',
     wrong: 'It have a big garden and my parents is very kind.',
@@ -81,7 +81,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'extra-be': {
     cue: 'is เกิน',
-    group: 'verb',
+    type: 'subject-verb',
     label: 'ใส่ is / am / are หน้ากริยา',
     tipTh: 'ถ้ามีกริยาแท้แล้ว (depend, like, help) ไม่ต้องมี is / am / are ข้างหน้า',
     wrong: "It's depends on the weather and I'm agree.",
@@ -89,7 +89,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'past-simple': {
     cue: 'past',
-    group: 'tense',
+    type: 'tense',
     label: 'เล่าเรื่องที่จบแล้ว ไม่ใช้ past',
     tipTh: 'เรื่องที่เกิดไปแล้ว (last year, when I was young, yesterday) กริยาต้องเป็นช่อง 2',
     wrong: 'Last year I go to Japan and I eat a lot of sushi.',
@@ -97,7 +97,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'present-perfect': {
     cue: 'have + V3',
-    group: 'tense',
+    type: 'tense',
     label: 'ลืม have + V3',
     tipTh: 'since / for / until now / ever / never ใช้ have / has + V3 · หลัง have ต้องเป็น V3',
     wrong: 'I live here since 2015 and I have visit many places.',
@@ -105,7 +105,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'tense-now': {
     cue: 'present',
-    group: 'tense',
+    type: 'tense',
     label: 'เรื่องปัจจุบัน ใช้ tense ผิด',
     tipTh: 'เรื่องที่ทำเป็นประจำหรือยังจริงอยู่ตอนนี้ ใช้ present simple (I read, it makes) · if + past ต้องคู่กับ would',
     wrong: 'I still remembered it, and if I had time, I will go again.',
@@ -113,7 +113,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'missing-it': {
     cue: 'it / I',
-    group: 'missing-word',
+    type: 'missing-word',
     label: 'ลืม it / I / they (ประธาน หรือ กรรม)',
     tipTh: 'ภาษาไทยละคำได้ แต่ภาษาอังกฤษต้องมีประธานทุกประโยค และ give / wear / like ต้องมี it / them ตามหลัง',
     wrong: 'Is very useful. My mom gave it to me and I wear every day.',
@@ -121,7 +121,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'missing-be': {
     cue: 'is / am / are',
-    group: 'missing-word',
+    type: 'missing-word',
     label: 'ลืม is / am / are',
     tipTh: 'หน้าคำคุณศัพท์ หรือคำ -ing ต้องมี am / is / are (I am busy, I am taking)',
     wrong: 'When I taking a shower, people very quiet.',
@@ -129,7 +129,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'ing-or-to': {
     cue: '-ing / to',
-    group: 'verb',
+    type: 'verb-form',
     label: 'V-ing หรือ to + V',
     tipTh: 'หลัง like, enjoy, spend time, by, about, before ใช้ V-ing · หลัง want, prefer, decide ใช้ to + V',
     wrong: 'I spend all day to read and I prefer go by train.',
@@ -137,7 +137,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'verb-form': {
     cue: 'V1 หลัง can',
-    group: 'verb',
+    type: 'verb-form',
     label: 'รูปกริยาหลัง can / did / to และ passive',
     tipTh: 'หลัง can, will, did, don’t, to ใช้กริยาช่อง 1 · ถ้าประธานถูกกระทำ ใช้ be + V3 (is called, was born)',
     wrong: "I didn't went there because the temple call Wat Pho.",
@@ -145,7 +145,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'prep-extra': {
     cue: 'prep เกิน',
-    group: 'preposition',
+    type: 'preposition',
     label: 'ใส่ preposition เกิน',
     tipTh: 'nowadays, online, abroad, home, everywhere และ discuss, research, join ไม่ต้องมี preposition',
     wrong: 'People in nowadays like to discuss about money on online.',
@@ -153,7 +153,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'prep-missing': {
     cue: 'to / for',
-    group: 'preposition',
+    type: 'preposition',
     label: 'ลืม preposition',
     tipTh: 'บางกริยาต้องมีคู่เสมอ: listen to, wait for, arrive at, subscribe to, travel to',
     wrong: 'I listen music and I want to travel Italy.',
@@ -161,7 +161,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'prep-in-on-at': {
     cue: 'in / on / at',
-    group: 'preposition',
+    type: 'preposition',
     label: 'in / on / at สลับกัน',
     tipTh: 'in + เดือน ปี ประเทศ · on + วัน weekend internet โทรศัพท์ Facebook · at + เวลา จุดที่อยู่',
     wrong: 'I read news in the internet on my free time.',
@@ -169,7 +169,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'prep-partner': {
     cue: 'คู่ prep',
-    group: 'preposition',
+    type: 'preposition',
     label: 'preposition คู่ผิด',
     tipTh: 'จำเป็นคู่: spend money on, pay attention to, good at, interested in, famous for',
     wrong: 'I spend a lot of money for clothes.',
@@ -177,7 +177,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'word-form': {
     cue: 'ชนิดคำ',
-    group: 'word',
+    type: 'word-form',
     label: 'ชนิดคำผิด (noun / adjective / verb)',
     tipTh: 'จำคำเป็นครอบครัว: benefit → beneficial, culture → cultural · หน้าคำนามใช้ adjective',
     wrong: 'It is really benefit for my healthy.',
@@ -185,7 +185,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   'word-order': {
     cue: 'ลำดับคำ',
-    group: 'word',
+    type: 'words',
     label: 'เรียงคำผิด',
     tipTh: 'เรียง ประธาน + กริยา + กรรม ก่อน แล้วค่อยบอกเวลา / สถานที่ไว้ท้ายประโยค',
     wrong: 'I every day go to work by bus.',
@@ -196,7 +196,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
     // "repeat this" reminder on its own.
     coachable: false,
     cue: 'ประโยคครบ',
-    group: 'structure',
+    type: 'sentence',
     label: 'ประโยคไม่ครบ / เชื่อมประโยคผิด',
     tipTh: 'Because … ต้องมีประโยคหลักด้วย · ของในลิสต์ต้องรูปเดียวกัน · เพิ่มข้อมูลท้ายประโยคใช้ “, which …”',
     wrong: 'Because I like cooking. I start with cleaning my face and brush my teeth.',
@@ -204,7 +204,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   },
   pronoun: {
     cue: 'his / her',
-    group: 'word',
+    type: 'words',
     label: 'สรรพนามผิด (his / her / its)',
     tipTh: 'he / she / it / they และ his / her / its / their ต้องตรงกับคนหรือสิ่งที่พูดถึง · its ไม่มี ’',
     wrong: "My sister loves his job and it's office is big.",
@@ -215,7 +215,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
     // "repeat this" reminder on its own.
     coachable: false,
     cue: 'คำคู่',
-    group: 'word',
+    type: 'words',
     label: 'เลือกคำผิด / คำไม่เข้าคู่',
     tipTh: 'ใช้คำที่มาคู่กัน (make a decision, play a role) อย่าแปลตรงจากภาษาไทย',
     wrong: 'I did a decision to study abroad.',
@@ -224,6 +224,30 @@ export const SPEAKING_MISTAKE_PATTERNS = {
 }
 
 export const SPEAKING_MISTAKE_PATTERN_KEYS = Object.keys(SPEAKING_MISTAKE_PATTERNS)
+
+/**
+ * The 10 mistake types students and the teacher see. Counts add up by type; the 25 patterns
+ * above stay underneath so the tip can say exactly what to fix ("a / an / the" → "you forget a").
+ * Order = most common first in the Dec 2026 review.
+ */
+export const SPEAKING_REMINDER_TYPES = {
+  article: { label: 'a / an / the', labelEn: 'Articles (a / an / the)' },
+  plural: { label: 'พหูพจน์ (-s)', labelEn: 'Plural -s' },
+  preposition: { label: 'preposition (in / on / at / to)', labelEn: 'Prepositions' },
+  tense: { label: 'tense (past / present / have + V3)', labelEn: 'Tense' },
+  'subject-verb': { label: 'กริยากับประธาน (it has / they are)', labelEn: 'Subject–verb agreement' },
+  'verb-form': { label: 'รูปกริยา (-ing / to + V)', labelEn: 'Verb form (-ing / to)' },
+  'missing-word': { label: 'ลืมคำเล็ก ๆ (it / is / am / are)', labelEn: 'Missing small words (it / is)' },
+  'word-form': { label: 'ชนิดคำ (noun / adjective / verb)', labelEn: 'Word form' },
+  words: { label: 'เรียงคำ / เลือกคำ', labelEn: 'Word order and word choice' },
+  // Often the speech-to-text cutting a sentence: counted, never shown as a repeat warning.
+  sentence: { label: 'ประโยคไม่ครบ / เชื่อมประโยค', labelEn: 'Unfinished / badly joined sentences' }
+}
+
+export const SPEAKING_REMINDER_TYPE_KEYS = Object.keys(SPEAKING_REMINDER_TYPES)
+
+/** Which of the 10 types a pattern belongs to. */
+export const reminderTypeOf = (pattern) => SPEAKING_MISTAKE_PATTERNS[pattern]?.type || null
 
 // ── word lists ───────────────────────────────────────────────────────────────────────────
 
