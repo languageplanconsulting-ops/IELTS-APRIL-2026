@@ -123,9 +123,9 @@ export function SpeakingMistakeReminder({ data }: { data: SpeakingMistakeReminde
   }
 
   return (
-    <section className="mistakeReminder" aria-label="จุดที่คุณพลาดซ้ำ ก่อนเริ่มสอบ">
+    <section className="mistakeReminder" aria-label="จุดที่น้องพลาดซ้ำ ก่อนเริ่มสอบ">
       <div className="mrHead">
-        <span className="mrEyebrow">ก่อนเริ่ม · จุดที่คุณพลาดซ้ำ</span>
+        <span className="mrEyebrow">ก่อนเริ่ม · จุดที่น้องพลาดซ้ำ</span>
         <button type="button" className="mrLink" onClick={() => setCollapsed(true)}>
           ซ่อน
         </button>
@@ -133,8 +133,8 @@ export function SpeakingMistakeReminder({ data }: { data: SpeakingMistakeReminde
 
       {top.length ? (
         <>
-          <p className="mrTitle">รอบนี้ระวัง {top.length} เรื่องนี้ — คุณพลาดซ้ำมาหลายครั้งแล้ว</p>
-          <p className="mrLead">นับจาก {testsCounted} ครั้งล่าสุดที่คุณสอบ Speaking</p>
+          <p className="mrTitle">รอบนี้ระวัง {top.length} เรื่องนี้ — น้องพลาดซ้ำมาหลายครั้งแล้ว</p>
+          <p className="mrLead">นับจาก {testsCounted} ครั้งล่าสุดที่น้องสอบ Speaking</p>
           <ol className="mrList">
             {top.map((item) => (
               <li key={item.type} className="mrItem">
@@ -147,9 +147,9 @@ export function SpeakingMistakeReminder({ data }: { data: SpeakingMistakeReminde
                 </div>
                 <p className="mrSource">
                   {item.example.fromLastTest
-                    ? 'ครั้งที่แล้วคุณพูดว่า'
+                    ? 'ครั้งที่แล้วน้องพูดว่า'
                     : item.example.own
-                      ? 'คุณเคยพูดว่า'
+                      ? 'น้องเคยพูดว่า'
                       : 'ตัวอย่าง'}
                 </p>
                 <Pair wrong={item.example.originalText} right={item.example.correctedText} />
@@ -157,7 +157,7 @@ export function SpeakingMistakeReminder({ data }: { data: SpeakingMistakeReminde
                   <span className="mrTipTag">วิธีเลี่ยง</span>
                   <strong>{item.detail}</strong> — {item.tipTh}
                 </p>
-                {!item.inLastTest ? <p className="mrWin">ครั้งล่าสุดคุณไม่พลาดจุดนี้แล้ว — รักษาไว้นะ</p> : null}
+                {!item.inLastTest ? <p className="mrWin">ครั้งล่าสุดน้องไม่พลาดจุดนี้แล้ว — รักษาไว้นะ</p> : null}
               </li>
             ))}
           </ol>
@@ -172,7 +172,7 @@ export function SpeakingMistakeReminder({ data }: { data: SpeakingMistakeReminde
         ) : (
           <>
             <p className="mrLastTitle">
-              {top.length ? `จุดอื่นที่พลาดครั้งที่แล้ว (${lastWhen})` : `ครั้งที่แล้ว (${lastWhen}) คุณพูดผิดตรงนี้`} — รอบนี้อย่าให้ซ้ำ
+              {top.length ? `จุดอื่นที่พลาดครั้งที่แล้ว (${lastWhen})` : `ครั้งที่แล้ว (${lastWhen}) น้องพูดผิดตรงนี้`} — รอบนี้อย่าให้ซ้ำ
             </p>
             <ul className="mrLastList">
               {lastTest.items.map((item) => (
