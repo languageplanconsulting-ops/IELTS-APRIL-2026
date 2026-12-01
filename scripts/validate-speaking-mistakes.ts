@@ -16,6 +16,13 @@ import {
 } from '../server/speakingMistakePatterns.mjs'
 import { buildMistakeReminder, buildProfileEntry, isCurrentProfile, mergeProfileEntries } from '../server/speakingMistakeReminder.mjs'
 import {
+  LOADING_FACTS_PER_SESSION,
+  LOADING_FACT_TICKS,
+  SPEAKING_LOADING_FACTS,
+  mixLoadingMessages,
+  pickLoadingFacts
+} from '../src/speakingLoadingFactData'
+import {
   HABIT_MAX_TYPES,
   SPEAKING_HABIT_RULES,
   buildHabitDrills,
@@ -288,4 +295,35 @@ assert.ok(JSON.stringify(big).length < 30_000, 'Profile file stays small.')
 assert.equal(isCurrentProfile(big), true)
 assert.equal(isCurrentProfile({ version: 0, reports: [] }), false, 'An old profile format gets rebuilt.')
 
-console.log('Speaking mistake + habit + repeat-reminder validation passed.')
+// ── 5. "รู้ไหม?" loading facts ─────────────────────────────────────────────────────────
+assert.equal(SPEAKING_LOADING_FACTS.length, 50, 'Exactly 50 loading facts.')
+assert.equal(new Set(SPEAKING_LOADING_FACTS.map((item) => item.th)).size, 50, 'No fact is written twice.')
+for (const area of ['data', 'fluency', 'vocabulary', 'grammar', 'pronunciation']) {
+  assert.equal(SPEAKING_LOADING_FACTS.filter((item) => item.area === area).length, 10, `${area}: 10 facts`)
+}
+for (const item of SPEAKING_LOADING_FACTS) {
+  assert.ok(item.th.startsWith('รู้ไหม? ') && item.th.length <= 130, `Keep it short: ${item.th}`)
+  assert.ok(item.en.length > 8 && item.en.length <= 80, `Tip must be one short line: ${item.en}`)
+  assert.ok(!/แอป|\bapp\b|%/i.test(item.th + item.en), `No "app" and no percentages: ${item.th}`)
+}
+// A student sees all 50 before any repeats: 8 loading screens in a row share no fact.
+const memory = new Map<string, string>()
+const factStore = { getItem: (key: string) => memory.get(key) ?? null, setItem: (key: string, value: string) => void memory.set(key, value) }
+const seenFacts = new Set<string>()
+const firstFacts: string[] = []
+for (let session = 0; session < 8; session += 1) {
+  const picked = pickLoadingFacts(factStore).slice(0, LOADING_FACTS_PER_SESSION)
+  firstFacts.push(picked[0].th)
+  for (const item of picked) {
+    assert.ok(!seenFacts.has(item.th), 'A fact came back before the queue was used up.')
+    seenFacts.add(item.th)
+  }
+}
+assert.equal(seenFacts.size, 48)
+assert.equal(pickLoadingFacts(factStore).length, 50, 'The queue reshuffles when it runs out.')
+assert.equal(pickLoadingFacts(null).length, 50, 'No storage: still works.')
+const mixedLines = mixLoadingMessages([{ th: 'a', en: 'a' }, { th: 'b', en: 'b' }, { th: 'c', en: 'c' }, { th: 'd', en: 'd' }], SPEAKING_LOADING_FACTS)
+assert.equal(mixedLines.length, 4 + 2 * LOADING_FACT_TICKS, 'A fact after every two status lines.')
+assert.equal(mixedLines[2].th, SPEAKING_LOADING_FACTS[0].th)
+
+console.log('Speaking mistake + habit + repeat-reminder + loading-fact validation passed.')

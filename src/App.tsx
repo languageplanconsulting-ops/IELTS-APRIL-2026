@@ -106,7 +106,7 @@ import { ListeningSectionExamView, type ListeningNotebookSavePayload } from './L
 import { NotebookEntriesView } from './NotebookEntriesView'
 import { SpeakingHabitGate } from './SpeakingHabitDrills'
 import { SpeakingMistakeReminder, type SpeakingMistakeReminderData } from './SpeakingMistakeReminder'
-import { mixLoadingMessages } from './speakingLoadingFactData'
+import { mixLoadingMessages, pickLoadingFacts } from './speakingLoadingFactData'
 import { habitStorageKey, type SpeakingHabit } from './speakingHabitTypes'
 import {
   buildListeningSectionExamGroups,
@@ -1412,8 +1412,8 @@ const ANALYSIS_LOADING_PHRASES = [
   { th: 'รายงานของคุณพร้อมแล้ว', en: 'Your report is ready.' }
 ] as const
 
-// The status lines above with a “รู้ไหม?” fact after every two (speakingLoadingFactData.ts).
-const ANALYSIS_LOADING_MESSAGES = mixLoadingMessages(ANALYSIS_LOADING_PHRASES)
+// Same length whichever facts are mixed in (speakingLoadingFactData.ts).
+const ANALYSIS_LOADING_MESSAGE_COUNT = mixLoadingMessages(ANALYSIS_LOADING_PHRASES).length
 
 const INITIAL_TOPICS: SpeakingTopic[] = [
   {
@@ -11755,7 +11755,14 @@ function App() {
     )
     if (firstPopulated) setSelectedNotebookSection(firstPopulated)
   }, [isNotebookHydrating, notebookEntries, notebookSectionTabs, selectedNotebookSection])
-  const currentLoadingPhrase = ANALYSIS_LOADING_MESSAGES[loadingPhraseCursor % ANALYSIS_LOADING_MESSAGES.length]
+  // The status lines with a “รู้ไหม?” fact after every two. Each new loading screen takes the
+  // next facts from the device's shuffled queue, so a student rarely sees the same one twice.
+  const isAssessingNow = attemptStage === 'assessing'
+  const analysisLoadingMessages = useMemo(
+    () => mixLoadingMessages(ANALYSIS_LOADING_PHRASES, isAssessingNow ? pickLoadingFacts() : undefined),
+    [isAssessingNow]
+  )
+  const currentLoadingPhrase = analysisLoadingMessages[loadingPhraseCursor % analysisLoadingMessages.length]
   const latestRuntimeMessage = assessmentRuntimeMessages[assessmentRuntimeMessages.length - 1] || ''
   const roundedAssessmentProgress = Math.round(assessmentProgress)
   const formattedAssessmentCountdown = `${String(Math.floor(assessmentCountdownSeconds / 60)).padStart(2, '0')}:${String(
@@ -11801,8 +11808,9 @@ function App() {
 
   useEffect(() => {
     if (attemptStage !== 'assessing') return
+    setLoadingPhraseCursor(0)
     const phraseInterval = window.setInterval(() => {
-      setLoadingPhraseCursor((current) => (current + 1) % ANALYSIS_LOADING_MESSAGES.length)
+      setLoadingPhraseCursor((current) => (current + 1) % ANALYSIS_LOADING_MESSAGE_COUNT)
     }, 1500)
     return () => window.clearInterval(phraseInterval)
   }, [attemptStage])
