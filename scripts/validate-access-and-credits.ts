@@ -64,7 +64,9 @@ assert.equal(state(5, 0, 'full')?.kind, 'out', 'A full mock needs a full-mock cr
 assert.equal(state(5, 2, 'full')?.remaining, 2, 'A full mock is limited by the smaller of the two.')
 assert.match(state(5, 2, 'full')!.messageTh, /Full Mock/)
 assert.equal(state(0, 10, 'part1', 'admin'), null, 'Admins are never blocked.')
-assert.equal(state(0, 10, 'full', 'trial'), null, 'The one-time trial keeps its own screen.')
+assert.equal(state(0, 10, 'full', 'trial')?.kind, 'out', 'A used trial (1 Speaking report) cannot start another test.')
+assert.match(state(0, 10, 'full', 'trial')!.upsellUrl || '', /language-plan\.com/, 'It points to the Speaking course instead of the admin.')
+assert.equal(state(1, 1, 'full', 'trial')?.kind, 'ok')
 assert.equal(state(0, 10, 'part1', null), null)
 
 assert.equal(

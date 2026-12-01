@@ -1,3 +1,5 @@
+import { TRIAL_SPEAKING_COURSE_URL } from './trialLimits'
+
 /**
  * Speaking credit warning shown before a student starts a test.
  *
@@ -14,6 +16,8 @@ export type SpeakingCreditState = {
   remaining: number
   usesFullMock: boolean
   messageTh: string
+  /** Free trial: where the "register for the course" button goes, instead of asking an admin. */
+  upsellUrl?: string
 }
 
 export const getSpeakingCreditState = ({
@@ -27,7 +31,26 @@ export const getSpeakingCreditState = ({
   fullMockRemaining: number
   testMode: string
 }): SpeakingCreditState | null => {
-  // Admins have no limit, and the one-time trial has its own screen.
+  // Free trial: 1 graded report in total, then the Speaking course.
+  if (role === 'trial') {
+    const left = Math.max(0, Math.floor(Number(feedbackRemaining) || 0))
+    return left <= 0
+      ? {
+          kind: 'out',
+          remaining: 0,
+          usesFullMock: testMode === 'full',
+          messageTh:
+            'บัญชีทดลองตรวจ Speaking ได้ 1 ครั้ง และคุณใช้ไปแล้วครับ อยากฝึกต่อพร้อม report ทุกครั้ง สมัครคอร์ส Speaking ของ English Plan ได้เลย',
+          upsellUrl: TRIAL_SPEAKING_COURSE_URL
+        }
+      : {
+          kind: 'ok',
+          remaining: left,
+          usesFullMock: testMode === 'full',
+          messageTh: 'บัญชีทดลอง: ตรวจ Speaking พร้อม report ได้ 1 ครั้ง (ข้อสอบนี้คือครั้งนั้น)'
+        }
+  }
+  // Admins have no limit.
   if (role !== 'student') return null
   const usesFullMock = testMode === 'full'
   const feedback = Math.max(0, Math.floor(Number(feedbackRemaining) || 0))

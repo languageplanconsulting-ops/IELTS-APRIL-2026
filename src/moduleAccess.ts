@@ -36,8 +36,11 @@ export const MODULE_LABEL: Record<SkillModule, string> = SKILL_MODULES.reduce(
   {} as Record<SkillModule, string>
 )
 
-/** Free-trial accounts get a fixed sample of the course, whatever they own. */
-export const TRIAL_MODULES: SkillModule[] = ['speaking', 'reading']
+/**
+ * Free-trial accounts get a fixed sample of the course, whatever they own. Each skill is capped
+ * (see trialLimits.ts): Speaking 1 report, Writing 1 Task 1 + 1 Task 2, Reading 3 checks + 1 report.
+ */
+export const TRIAL_MODULES: SkillModule[] = ['speaking', 'writing', 'reading']
 
 export type ModuleAccessSession =
   | {

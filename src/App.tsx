@@ -32,6 +32,21 @@ import { AdminToday } from './admin/AdminToday'
 import { AdminSupportInbox } from './admin/AdminSupportInbox'
 import { SPEAKING_PHRASE_THAI } from './speakingPhraseThai'
 import { SPEAKING_CREDIT_LOW_AT, formatStudentCreditChip, getSpeakingCreditState } from './speakingCredits'
+import { TrialUpsellModal } from './TrialUpsellModal'
+import {
+  TRIAL_COURSES_URL,
+  TRIAL_READING_REPORTS,
+  TRIAL_SPEAKING_COURSE_URL,
+  TRIAL_UPSELL,
+  canOpenTrialWriting,
+  loadTrialUsage,
+  saveTrialUsage,
+  trialReadingChecksLeft,
+  trialReadingReportsUsed,
+  withTrialWriting,
+  type TrialUpsell,
+  type TrialUsage
+} from './trialLimits'
 import {
   alignMistakeCount,
   buildMishearingReport,
@@ -7806,6 +7821,17 @@ function App() {
   }, [isIdeaRouteRequested, authSession])
 
   const isTrialUser = authSession?.role === 'trial'
+  // Free-trial limits for Writing + Reading (Speaking is capped on the server): src/trialLimits.ts
+  const trialAccountKey = authSession?.userId || authSession?.email || ''
+  const [trialUpsell, setTrialUpsell] = useState<TrialUpsell | null>(null)
+  const [trialUsage, setTrialUsage] = useState<TrialUsage>(() => loadTrialUsage(''))
+  useEffect(() => {
+    if (isTrialUser) setTrialUsage(loadTrialUsage(trialAccountKey))
+  }, [isTrialUser, trialAccountKey])
+  const updateTrialUsage = (next: TrialUsage) => {
+    setTrialUsage(next)
+    saveTrialUsage(trialAccountKey, next)
+  }
   const hasModuleAccess = (moduleKey: SkillModule) => resolveModuleAccess(authSession, moduleKey)
   const canAccessSpeaking = hasModuleAccess('speaking')
   const canAccessListening = hasModuleAccess('listening')
@@ -7917,10 +7943,9 @@ function App() {
     setAuthSession(nextSession)
     setCreditProfile(payload.creditProfile)
     if (nextSession.role === 'trial') {
+      // The trial now covers Speaking, Writing and Reading, so it starts on the home page.
       setSelectedTestMode('full')
       setSelectedTopicId(TRIAL_SPEAKING_TOPIC_ID)
-      setActivePage('workspace')
-      return
     }
     setActivePage('home')
   }
@@ -19994,6 +20019,11 @@ function App() {
   const startReadingExam = (examId: string, options?: { mode?: 'fresh' | 'fix-wrong' }) => {
     const exam = practiceReadingExams.find((item) => item.id === examId) || null
     if (!exam) return
+    // Free trial: one Reading test with a full report. Their report stays viewable.
+    if (isTrialUser && trialReadingReportsUsed(readingAttemptHistory) >= TRIAL_READING_REPORTS) {
+      setTrialUpsell(TRIAL_UPSELL.readingReport)
+      return
+    }
     const isMonthlyExam = isMonthlyReadingCollection(exam)
     const isFullTestExam = isReadingFullTestExamId(examId)
     const isJourneyExam = isReadingJourneyExamId(examId)
@@ -20972,6 +21002,13 @@ function App() {
         2600
       )
       return
+    }
+    if (isTrialUser) {
+      if (trialReadingChecksLeft(trialUsage) <= 0) {
+        setTrialUpsell(TRIAL_UPSELL.readingChecks)
+        return
+      }
+      updateTrialUsage({ ...trialUsage, readingChecks: trialUsage.readingChecks + 1 })
     }
     const result = scoreReadingQuestions(activeReadingAllQuestions, readingAnswers).find(
       (item) => item.number === questionNumber
@@ -22831,17 +22868,32 @@ function App() {
         <div className="headerActions">
           <div className="pageSwitch">
             {authSession?.role === 'trial' ? (
-              <button
-                className={activePage === 'workspace' ? 'active' : ''}
-                onClick={() => {
-                  setSelectedTestMode('full')
-                  setSelectedTopicId(TRIAL_SPEAKING_TOPIC_ID)
-                  setActivePage('workspace')
-                }}
-                type="button"
-              >
-                Trial
-              </button>
+              <>
+                <button className="" onClick={() => setActivePage('home')} type="button">
+                  Home
+                </button>
+                <button
+                  className={activePage === 'workspace' ? 'active' : ''}
+                  onClick={() => {
+                    setSelectedTestMode('full')
+                    setSelectedTopicId(TRIAL_SPEAKING_TOPIC_ID)
+                    setActivePage('workspace')
+                  }}
+                  type="button"
+                >
+                  Speaking
+                </button>
+                <button className={activePage === 'writing' ? 'active' : ''} onClick={openWritingLanding} type="button">
+                  Writing
+                </button>
+                <button
+                  className={activePage === 'reading' ? 'active' : ''}
+                  onClick={() => openReadingLanding()}
+                  type="button"
+                >
+                  Reading
+                </button>
+              </>
             ) : (
               <>
                 <button
@@ -23018,6 +23070,8 @@ function App() {
         </div>
       </header>}
 
+      <TrialUpsellModal upsell={trialUpsell} onClose={() => setTrialUpsell(null)} />
+
       {activePage === 'home' ? (
         <section className="homePage">
           <div className="homeCard">
@@ -23033,9 +23087,12 @@ function App() {
             {authSession ? (
               authSession.role === 'trial' ? (
                 <div className="trialHomeCard">
-                  <p className="sectionLabel">One-time Trial</p>
-                  <h3>พร้อมเริ่มลองใช้ IELTS Speaking Trial แล้วครับ</h3>
-                  <p>กดปุ่มด้านล่างเพื่อกลับไปที่ชุดทดลองใช้ฟรีของคุณได้เลย</p>
+                  <p className="sectionLabel">ทดลองใช้ฟรี</p>
+                  <h3>ลองใช้ English Plan ได้ 3 ทักษะครับ</h3>
+                  <p>
+                    Speaking: ตรวจพร้อม report 1 ครั้ง · Writing: Task 1 และ Task 2 อย่างละ 1 แบบฝึก · Reading:
+                    ข้อสอบพร้อม report 1 ชุด (กด &quot;ตรวจตอนนี้&quot; ได้ 3 ครั้ง)
+                  </p>
                   <div className="homeGrid">
                     <button
                       type="button"
@@ -23045,7 +23102,16 @@ function App() {
                         setActivePage('workspace')
                       }}
                     >
-                      ไปที่ Trial ตอนนี้
+                      Speaking
+                    </button>
+                    <button type="button" onClick={openWritingLanding}>
+                      Writing
+                    </button>
+                    <button type="button" onClick={() => openReadingLanding()}>
+                      Reading
+                    </button>
+                    <button type="button" onClick={() => window.open(TRIAL_COURSES_URL, '_blank', 'noopener')}>
+                      ดูคอร์สทั้งหมด
                     </button>
                     <button type="button" onClick={handleLogout}>
                       Log Out
@@ -27268,6 +27334,18 @@ function App() {
               onAnalyticsContextChange={setWritingAnalyticsContext}
               onSaveEssayToNotebook={saveWritingEssayToNotebook}
               onSaveTask2EssayToNotebook={saveWritingTask2EssayToNotebook}
+              trialExerciseGate={
+                isTrialUser
+                  ? (task, exerciseId) => {
+                      if (!canOpenTrialWriting(trialUsage, task, exerciseId)) {
+                        setTrialUpsell(task === 'task1' ? TRIAL_UPSELL.writingTask1 : TRIAL_UPSELL.writingTask2)
+                        return false
+                      }
+                      updateTrialUsage(withTrialWriting(trialUsage, task, exerciseId))
+                      return true
+                    }
+                  : undefined
+              }
               onSaveVocabToNotebook={({ word, thaiMeaning, questionTitle, questionNumber, questionText }) =>
                 savePlanToNotebook({
                   criterion: 'Writing Vocab',
@@ -31055,20 +31133,20 @@ function App() {
                 </div>
                 {Math.min(creditProfile.feedbackRemaining, creditProfile.fullMockRemaining) <= 0 ? (
                   <div className="trialUsedCard">
-                    <h4>คุณใช้สิทธิ์ทดลองใช้ฟรีครั้งนี้ครบแล้วครับ</h4>
+                    <h4>คุณใช้สิทธิ์ทดลอง Speaking ครบ 1 ครั้งแล้วครับ</h4>
                     <p>
-                      report ของรอบนี้ถูกบันทึกไว้ฝั่งแอดมินเรียบร้อยแล้ว หากต้องการฝึกต่อแบบเต็มระบบ
-                      แนะนำให้สมัครคอร์สเพื่อปลดล็อกการซ้อมเพิ่มเติมครับ
+                      อยากฝึกต่อพร้อม report แบบนี้ทุกครั้ง สมัครคอร์ส Speaking ของ English Plan ได้เลยครับ
+                      ระหว่างนี้ยังลอง Writing และ Reading ของบัญชีทดลองได้จากหน้าแรก
                     </p>
                     <div className="controls prepControls">
                       <button
                         type="button"
                         className="primaryReadyBtn"
                         onClick={() => {
-                          window.location.href = 'https://www.language-plan.com/courses/0-day-speaking-challenge-for-ielts'
+                          window.open(TRIAL_SPEAKING_COURSE_URL, '_blank', 'noopener')
                         }}
                       >
-                        ไปดูคอร์สเต็ม
+                        สมัครคอร์ส Speaking ของ English Plan →
                       </button>
                       <button type="button" className="secondary cancelBtn" onClick={handleLogout}>
                         ออกจากระบบ
@@ -33336,15 +33414,19 @@ function App() {
                         className="nextStepCard nextStepCard-primary"
                         onClick={() => {
                           if (isTrialUser) {
-                            window.location.href = 'https://www.language-plan.com/courses/0-day-speaking-challenge-for-ielts'
+                            window.open(TRIAL_SPEAKING_COURSE_URL, '_blank', 'noopener')
                             return
                           }
                           window.history.back()
                         }}
                       >
                         <span className="nextStepIcon">{isTrialUser ? '🚀' : '🔄'}</span>
-                        <span className="nextStepTitle">{isTrialUser ? 'ปลดล็อกคอร์สเต็ม' : 'ลองใหม่อีกรอบ'}</span>
-                        <span className="nextStepDesc">{isTrialUser ? 'ฝึกต่อแบบเต็มระบบพร้อม mock และ feedback เพิ่มเติม' : 'ฝึก topic เดิมจนชำนาญ'}</span>
+                        <span className="nextStepTitle">{isTrialUser ? 'สมัครคอร์ส Speaking' : 'ลองใหม่อีกรอบ'}</span>
+                        <span className="nextStepDesc">
+                          {isTrialUser
+                            ? 'นี่คือ report ทดลองฟรี 1 ครั้ง ฝึกต่อพร้อม report แบบนี้ทุกครั้งในคอร์ส Speaking ของ English Plan'
+                            : 'ฝึก topic เดิมจนชำนาญ'}
+                        </span>
                       </button>
                       <button
                         type="button"
@@ -33711,9 +33793,20 @@ function App() {
               >
                 <p>{speakingCreditState.messageTh}</p>
                 {speakingCreditState.kind !== 'ok' ? (
-                  <button type="button" className="expectedScoreCreditBtn" onClick={requestMoreSpeakingCredits}>
-                    ขอเติมสิทธิ์จากแอดมิน
-                  </button>
+                  speakingCreditState.upsellUrl ? (
+                    <a
+                      className="expectedScoreCreditBtn"
+                      href={speakingCreditState.upsellUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      สมัครคอร์ส Speaking ของ English Plan →
+                    </a>
+                  ) : (
+                    <button type="button" className="expectedScoreCreditBtn" onClick={requestMoreSpeakingCredits}>
+                      ขอเติมสิทธิ์จากแอดมิน
+                    </button>
+                  )
                 ) : null}
               </div>
             ) : null}

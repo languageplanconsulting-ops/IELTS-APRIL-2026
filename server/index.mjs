@@ -3405,12 +3405,14 @@ const SUPPORT_REPORT_NOTIFY_EMAIL = normalizeEmail(
 const APP_BASE_URL = String(process.env.APP_BASE_URL || '').trim().replace(/\/+$/, '')
 const ACCESS_APPROVAL_SECRET = String(process.env.ACCESS_APPROVAL_SECRET || ADMIN_PANEL_CODE || 'language-plan').trim()
 const ACCESS_APPROVAL_TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 7
-// The one-time free trial hands out an ACTIVE account to anyone with an email
-// address, so it stays off unless it is switched on deliberately. While it is
-// off, every new account has to be granted access by an admin.
-const TRIAL_SIGNUP_ENABLED = ['1', 'true', 'yes', 'on'].includes(
-  String(process.env.TRIAL_SIGNUP_ENABLED || '').trim().toLowerCase()
+// The free trial (/trial) hands out an active account to anyone with an email address. It is
+// ON since Dec 2026 because the trial is now capped: Speaking 1 report (1 credit, below),
+// Writing 1 Task 1 + 1 Task 2 exercise, Reading 3 "ตรวจตอนนี้" + 1 report (src/trialLimits.ts),
+// Listening locked. Set TRIAL_SIGNUP_ENABLED=off to close it again.
+const TRIAL_SIGNUP_ENABLED = !['0', 'false', 'no', 'off'].includes(
+  String(process.env.TRIAL_SIGNUP_ENABLED || 'on').trim().toLowerCase()
 )
+const TRIAL_ENABLED_MODULES = ['speaking', 'writing', 'reading']
 const THINKIFIC_WEBHOOK_SECRET = String(process.env.THINKIFIC_WEBHOOK_SECRET || '').trim()
 const THINKIFIC_ALLOWED_COURSE_IDS = String(process.env.THINKIFIC_ALLOWED_COURSE_IDS || '')
   .split(',')
@@ -12208,9 +12210,10 @@ app.post('/api/auth/signup', async (req, res) => {
               status: 'active',
               startsAt: existingProfile?.learner_access?.starts_at || new Date().toISOString(),
               expiresAt: null,
-              feedbackCredits: Math.max(1, Number(existingProfile?.learner_access?.feedback_credits ?? 0)),
-              fullMockCredits: Math.max(1, Number(existingProfile?.learner_access?.full_mock_credits ?? 0)),
-              enabledModules: existingProfile?.learner_access?.enabled_modules
+              // Signing up again must not refill a used trial (it is 1 Speaking report per email).
+              feedbackCredits: Math.max(0, Number(existingProfile?.learner_access?.feedback_credits ?? 1)),
+              fullMockCredits: Math.max(0, Number(existingProfile?.learner_access?.full_mock_credits ?? 1)),
+              enabledModules: existingProfile?.learner_access?.enabled_modules || TRIAL_ENABLED_MODULES
             })
           )
         })
@@ -12380,7 +12383,8 @@ app.post('/api/auth/trial-signup', async (req, res) => {
           startsAt: new Date().toISOString(),
           expiresAt: null,
           feedbackCredits: 1,
-          fullMockCredits: 1
+          fullMockCredits: 1,
+          enabledModules: TRIAL_ENABLED_MODULES
         })
       )
     })

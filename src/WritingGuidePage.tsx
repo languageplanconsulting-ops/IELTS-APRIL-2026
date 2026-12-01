@@ -74,6 +74,11 @@ type WritingGuidePageProps = {
     questionText?: string
   }) => void
   onAnalyticsContextChange?: (context: EngagementContext) => void
+  /**
+   * Free trial: decides whether an exercise may open (1 Task 1 + 1 Task 2 per trial account).
+   * Returns false when it is locked; the caller shows the "register for the course" message.
+   */
+  trialExerciseGate?: (task: 'task1' | 'task2', exerciseId: string) => boolean
 }
 
 type WritingFlow =
@@ -1281,9 +1286,18 @@ export function WritingGuidePage({
   onSaveEssayToNotebook,
   onSaveTask2EssayToNotebook,
   onSaveVocabToNotebook,
-  onAnalyticsContextChange
+  onAnalyticsContextChange,
+  trialExerciseGate
 }: WritingGuidePageProps) {
-  const [flow, setFlow] = useState<WritingFlow>({ step: 'hub' })
+  const [flow, setFlowState] = useState<WritingFlow>({ step: 'hub' })
+  // Every exercise opens through here, so the free-trial limit is checked in one place.
+  const setFlow = (next: WritingFlow) => {
+    if (trialExerciseGate && 'promptId' in next) {
+      const task = next.step.startsWith('task2') || next.step.startsWith('gt-task2') ? 'task2' : 'task1'
+      if (!trialExerciseGate(task, next.promptId)) return
+    }
+    setFlowState(next)
+  }
   const [showHelper, setShowHelper] = useState(false)
 
   const activeCategory = useMemo(() => {
