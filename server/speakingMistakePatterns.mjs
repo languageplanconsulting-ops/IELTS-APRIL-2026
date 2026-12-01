@@ -178,10 +178,10 @@ export const SPEAKING_MISTAKE_PATTERNS = {
   'word-form': {
     cue: 'ชนิดคำ',
     type: 'word-form',
-    label: 'ชนิดคำผิด (noun / adjective / verb)',
-    tipTh: 'จำคำเป็นครอบครัว: benefit → beneficial, culture → cultural · หน้าคำนามใช้ adjective',
-    wrong: 'It is really benefit for my healthy.',
-    right: 'It is really beneficial for my health.'
+    label: 'ใช้ verb / adjective / adverb ผิดชนิด',
+    tipTh: 'benefit = verb · beneficial = adjective → ใช้ Something is beneficial. หรือ adjective + noun: a beneficial habit',
+    wrong: 'Exercise is really benefit for me.',
+    right: 'Exercise is really beneficial for me. / It is a beneficial habit.'
   },
   'word-order': {
     cue: 'ลำดับคำ',
@@ -231,17 +231,17 @@ export const SPEAKING_MISTAKE_PATTERN_KEYS = Object.keys(SPEAKING_MISTAKE_PATTER
  * Order = most common first in the Dec 2026 review.
  */
 export const SPEAKING_REMINDER_TYPES = {
-  article: { label: 'a / an / the', labelEn: 'Articles (a / an / the)' },
-  plural: { label: 'พหูพจน์ (-s)', labelEn: 'Plural -s' },
-  preposition: { label: 'preposition (in / on / at / to)', labelEn: 'Prepositions' },
+  article: { label: 'นามเอกพจน์นับได้ ต้องมี a / an', labelEn: 'Articles (a / an / the)' },
+  plural: { label: 'พูดเรื่องทั่วไป นามนับได้เติม -s ไม่มี the', labelEn: 'Plural -s' },
+  preposition: { label: 'คำบุพบท (in / on / at / to)', labelEn: 'Prepositions' },
   tense: { label: 'tense (past / present / have + V3)', labelEn: 'Tense' },
-  'subject-verb': { label: 'กริยากับประธาน (it has / they are)', labelEn: 'Subject–verb agreement' },
+  'subject-verb': { label: 'present simple: ประธานเอกพจน์ กริยา + s', labelEn: 'Subject–verb agreement' },
   'verb-form': { label: 'รูปกริยา (-ing / to + V)', labelEn: 'Verb form (-ing / to)' },
-  'missing-word': { label: 'ลืมคำเล็ก ๆ (it / is / am / are)', labelEn: 'Missing small words (it / is)' },
-  'word-form': { label: 'ชนิดคำ (noun / adjective / verb)', labelEn: 'Word form' },
-  words: { label: 'เรียงคำ / เลือกคำ', labelEn: 'Word order and word choice' },
+  'missing-word': { label: 'ลืมประธาน หรือ is / am / are', labelEn: 'Missing small words (it / is)' },
+  'word-form': { label: 'ใช้ verb / adjective / adverb ให้ถูก (part of speech)', labelEn: 'Word form' },
+  words: { label: 'เรียงคำ', labelEn: 'Word order and word choice' },
   // Often the speech-to-text cutting a sentence: counted, never shown as a repeat warning.
-  sentence: { label: 'ประโยคไม่ครบ / เชื่อมประโยค', labelEn: 'Unfinished / badly joined sentences' }
+  sentence: { label: 'พูดไม่จบประโยค', labelEn: 'Unfinished / badly joined sentences' }
 }
 
 export const SPEAKING_REMINDER_TYPE_KEYS = Object.keys(SPEAKING_REMINDER_TYPES)
