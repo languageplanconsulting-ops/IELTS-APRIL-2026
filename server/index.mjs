@@ -28,7 +28,8 @@ import {
   normalizePackages,
   normalizeRecords,
   pickActivationExpiry,
-  resolveThinkificPackage
+  resolveThinkificPackage,
+  shouldLogEnrollment
 } from './enrollmentRecords.mjs'
 import {
   formatMonthKey,
@@ -12939,16 +12940,22 @@ app.post('/api/admin/learners/:userId/enroll', requireAdmin, async (req, res) =>
     }
     const changes = describeAccessChange(before, accessSnapshot(profile))
     const note = String(req.body?.note || '').trim()
-    appendEnrollmentEvent(records, userId, {
-      type: mode === 'renew' ? 'renewed' : 'enrolled',
-      text: [`${mode === 'renew' ? 'Renewed' : 'Enrolled'}: ${pkg.name}`, ...changes, note ? `Note: ${note}` : '']
-        .filter(Boolean)
-        .join(' · '),
-      by: adminActorLabel(req),
-      packageId: pkg.id
+    // A repeat click (e.g. the browser lost the first reply) changes nothing: skip the history line.
+    if (shouldLogEnrollment({ changes, note, currentPackageId: records.learners[userId]?.packageId, packageId: pkg.id })) {
+      appendEnrollmentEvent(records, userId, {
+        type: mode === 'renew' ? 'renewed' : 'enrolled',
+        text: [`${mode === 'renew' ? 'Renewed' : 'Enrolled'}: ${pkg.name}`, ...changes, note ? `Note: ${note}` : '']
+          .filter(Boolean)
+          .join(' · '),
+        by: adminActorLabel(req),
+        packageId: pkg.id
+      })
+      await saveEnrollmentRecords(records)
+    }
+    return res.json({
+      learner: mapLearnerRecord(profile),
+      record: records.learners[userId] || { packageId: pkg.id, events: [] }
     })
-    await saveEnrollmentRecords(records)
-    return res.json({ learner: mapLearnerRecord(profile), record: records.learners[userId] })
   } catch (error) {
     return enrollmentErrorResponse(res, error, 'admin_enroll_error')
   }

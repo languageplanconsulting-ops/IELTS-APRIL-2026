@@ -159,6 +159,20 @@ export const previewEnrollment = (
   }
 }
 
+/**
+ * After a save lost its reply: does the student on the server already show what was asked
+ * for (access on, same end day in Bangkok, same credits and skills)? Then the save went through.
+ */
+export const enrollmentLanded = (
+  learner: EnrollmentLearner,
+  expected: { expiresAt: string | null; feedbackCredits: number; fullMockCredits: number; enabledModules: SkillModule[] }
+) =>
+  learner.status === 'active' &&
+  toDateInput(learner.expiresAt) === toDateInput(expected.expiresAt) &&
+  learner.feedbackRemaining === expected.feedbackCredits &&
+  learner.fullMockRemaining === expected.fullMockCredits &&
+  sameSkills(learner.enabledModules || [], expected.enabledModules)
+
 /** Renew if they have (or had) access; start if they never had any. */
 export const defaultEnrollMode = (learner: EnrollmentLearner, now = new Date()): 'start' | 'renew' =>
   enrollmentStatus(learner, now) === 'waiting' ? 'start' : 'renew'
@@ -191,6 +205,11 @@ const isDismissed = (records: EnrollmentRecords, key: string, now: Date) => {
 const firstEventAt = (records: EnrollmentRecords, learner: EnrollmentLearner, type: string) =>
   records.learners[learner.id]?.events.find((event) => event.type === type)?.at || learner.createdAt
 
+const timeOf = (iso: string | null | undefined) => {
+  const time = new Date(String(iso || '')).getTime()
+  return Number.isFinite(time) ? time : 0
+}
+
 const ago = (iso: string, now: Date) => {
   const days = Math.max(0, Math.floor((now.getTime() - new Date(iso).getTime()) / DAY))
   return days === 0 ? 'today' : days === 1 ? '1 day ago' : `${days} days ago`
@@ -204,10 +223,12 @@ export const buildEnrollmentInbox = (learners: EnrollmentLearner[], records: Enr
     if (!isDismissed(records, item.key, now)) items.push(item)
   }
 
-  // 1. New sign-ups waiting for approval (oldest first, so nobody waits for weeks).
+  // 1. New sign-ups waiting for approval, newest first: today's sign-up is the one to approve now,
+  //    not one from months ago. Sorted by the same sign-up date the row shows ("Signed up … ago"),
+  //    compared as times (the stored dates mix formats, so string order was not date order).
   students
     .filter((learner) => enrollmentStatus(learner, now) === 'waiting')
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .sort((a, b) => timeOf(firstEventAt(records, b, 'signup')) - timeOf(firstEventAt(records, a, 'signup')))
     .forEach((learner) =>
       push({
         key: `waiting:${learner.id}`,
@@ -362,5 +383,5 @@ export const sortLearners = (learners: EnrollmentLearner[], now = new Date()) =>
     .sort(
       (a, b) =>
         STATUS_ORDER[enrollmentStatus(a, now)] - STATUS_ORDER[enrollmentStatus(b, now)] ||
-        String(b.createdAt).localeCompare(String(a.createdAt))
+        timeOf(b.createdAt) - timeOf(a.createdAt)
     )

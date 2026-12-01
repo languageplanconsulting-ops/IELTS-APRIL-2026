@@ -538,7 +538,8 @@
 }
 
 .enrWarn,
-.enrError {
+.enrError,
+.enrOk {
   margin: 0;
   padding: 8px 10px;
   border-radius: 8px;
@@ -547,6 +548,7 @@
 
 .enrWarn { background: #fff6d1; color: #8a6200; }
 .enrError { background: #fdecea; color: #b42318; }
+.enrOk { background: #e7f6ee; color: #137a4b; font-weight: 600; }
 
 .enrDialogActions {
   display: flex;

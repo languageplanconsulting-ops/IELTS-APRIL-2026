@@ -7,6 +7,7 @@ import {
   buildEnrollmentInbox,
   daysUntil,
   defaultEnrollMode,
+  enrollmentLanded,
   enrollmentStatus,
   formatThaiDate,
   fromDateInput,
@@ -25,7 +26,9 @@ import {
   type LearnerEnrollmentRecord,
   type LearnerFilter
 } from './enrollment'
-import { enrollmentApi as api, toEnrollmentRecords as toRecords, type ApiRecord } from './enrollmentApi'
+import { enrollmentApi as api, isNetworkError, toEnrollmentRecords as toRecords, type ApiRecord } from './enrollmentApi'
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** Package dropdown for the "Grant Course Access" form: picking one fills skills, credits and end date. */
 export function PackagePicker({
@@ -71,7 +74,7 @@ function EnrollDialog({
   startMode: 'start' | 'renew'
   accessToken: string
   onClose: () => void
-  onSaved: (learner: EnrollmentLearner, record: LearnerEnrollmentRecord) => void
+  onSaved: (learner: EnrollmentLearner, record?: LearnerEnrollmentRecord) => void
 }) {
   const [packageId, setPackageId] = useState(() => suggestPackage(learner, records)?.id || '')
   const [mode, setMode] = useState<'start' | 'renew'>(startMode)
@@ -80,7 +83,9 @@ function EnrollDialog({
   const [note, setNote] = useState('')
   const [newNote, setNewNote] = useState('')
   const [saving, setSaving] = useState(false)
+  const [checking, setChecking] = useState(false)
   const [error, setError] = useState('')
+  const [done, setDone] = useState('')
   const [history, setHistory] = useState<LearnerEnrollmentRecord | undefined>(records.learners[learner.id])
 
   const pkg = records.packages.find((item) => item.id === packageId) || null
@@ -89,12 +94,36 @@ function EnrollDialog({
   const endDate = endDateOverride ?? toDateInput(preview?.expiresAt || null)
   const status = enrollmentStatus(learner)
 
+  // The reply to a save can get lost (Safari: "Load failed") even though the server saved it,
+  // most often when the server is slow. Look at the student again before calling it a failure.
+  const confirmSaved = async (expected: Parameters<typeof enrollmentLanded>[1]) => {
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      if (attempt) await wait(3000)
+      try {
+        const [learnersPayload, recordsPayload] = await Promise.all([
+          api<{ learners?: EnrollmentLearner[] }>('/api/admin/learners', accessToken),
+          api<ApiRecord>('/api/admin/enrollment', accessToken).catch(() => null)
+        ])
+        const fresh = (learnersPayload.learners || []).find((item) => item.id === learner.id)
+        if (fresh && enrollmentLanded(fresh, expected)) {
+          return { learner: fresh, record: recordsPayload ? toRecords(recordsPayload).learners[learner.id] : undefined }
+        }
+      } catch {
+        // Still no connection: try again.
+      }
+    }
+    return null
+  }
+
   const save = async () => {
-    if (!pkg) return
+    if (!pkg || !preview) return
     setSaving(true)
     setError('')
+    const expiresAt = endDate ? fromDateInput(endDate) : null
+    let payload: { learner?: EnrollmentLearner; record?: LearnerEnrollmentRecord } | null = null
+    let lostReply = false
     try {
-      const payload = await api<{ learner: EnrollmentLearner; record: LearnerEnrollmentRecord }>(
+      payload = await api<{ learner?: EnrollmentLearner; record?: LearnerEnrollmentRecord }>(
         `/api/admin/learners/${encodeURIComponent(learner.id)}/enroll`,
         accessToken,
         {
@@ -103,18 +132,47 @@ function EnrollDialog({
             packageId: pkg.id,
             mode,
             startsAt: startsAtIso,
-            expiresAt: endDate ? fromDateInput(endDate) : undefined,
+            expiresAt: expiresAt || undefined,
             note: note.trim() || undefined
           }
         }
       )
+      // A 200 whose body got cut off parses as {}: treat it like a lost reply.
+      if (!payload?.learner) lostReply = true
+    } catch (caught) {
+      if (!isNetworkError(caught)) {
+        setError(caught instanceof Error ? caught.message : 'Could not save.')
+        setSaving(false)
+        return
+      }
+      lostReply = true
+    }
+
+    if (!lostReply && payload?.learner) {
+      setSaving(false)
       onSaved(payload.learner, payload.record)
       onClose()
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not save.')
-    } finally {
-      setSaving(false)
+      return
     }
+
+    setChecking(true)
+    const confirmed = await confirmSaved({
+      expiresAt,
+      feedbackCredits: preview.feedbackCredits,
+      fullMockCredits: preview.fullMockCredits,
+      enabledModules: preview.enabledModules
+    })
+    setChecking(false)
+    setSaving(false)
+    if (confirmed) {
+      onSaved(confirmed.learner, confirmed.record)
+      if (confirmed.record) setHistory(confirmed.record)
+      setDone('✅ Saved. The internet connection dropped for a moment, but the change went through.')
+      return
+    }
+    setError(
+      "The connection dropped before the app could confirm, so it may or may not have saved. Close this window and look at the student's row (status, end date, credits) before trying again."
+    )
   }
 
   const addNote = async () => {
@@ -254,13 +312,30 @@ function EnrollDialog({
           </label>
 
           {error ? <p className="enrError">{error}</p> : null}
+          {done ? <p className="enrOk">{done}</p> : null}
           <div className="enrDialogActions">
-            <button type="button" className="enrBtn enrBtn-ghost" onClick={onClose}>
-              Cancel
-            </button>
-            <button type="button" className="enrBtn" disabled={!pkg || saving} onClick={() => void save()}>
-              {saving ? 'Saving…' : mode === 'renew' ? 'Renew' : status === 'waiting' ? 'Approve' : 'Switch on'}
-            </button>
+            {done ? (
+              <button type="button" className="enrBtn" onClick={onClose}>
+                Close
+              </button>
+            ) : (
+              <>
+                <button type="button" className="enrBtn enrBtn-ghost" onClick={onClose}>
+                  Cancel
+                </button>
+                <button type="button" className="enrBtn" disabled={!pkg || saving} onClick={() => void save()}>
+                  {checking
+                    ? 'Checking it saved…'
+                    : saving
+                      ? 'Saving…'
+                      : mode === 'renew'
+                        ? 'Renew'
+                        : status === 'waiting'
+                          ? 'Approve'
+                          : 'Switch on'}
+                </button>
+              </>
+            )}
           </div>
 
           <section className="enrHistory">
@@ -731,7 +806,7 @@ export function LearnerDirectory({
           onClose={() => setDialog(null)}
           onSaved={(learner, record) => {
             onLearnerUpdated(learner)
-            setRecords((current) => ({ ...current, learners: { ...current.learners, [learner.id]: record } }))
+            if (record) setRecords((current) => ({ ...current, learners: { ...current.learners, [learner.id]: record } }))
           }}
         />
       ) : null}

@@ -211,6 +211,14 @@ export const describeAccessChange = (before = {}, after = {}) => {
   return changes
 }
 
+/**
+ * Whether an enrol/renew is worth a history line. A retry of a save that already went
+ * through (e.g. the browser lost the reply and the admin clicked again) changes nothing:
+ * no access change, no note, same package — so it must not add another "Enrolled" line.
+ */
+export const shouldLogEnrollment = ({ changes = [], note = '', currentPackageId = '', packageId = '' } = {}) =>
+  changes.length > 0 || Boolean(String(note || '').trim()) || String(currentPackageId || '') !== String(packageId || '')
+
 /** Add one history line for a student (returns the same records object, newest last). */
 export const appendEnrollmentEvent = (records, userId, { type = 'note', text, by = '', at = new Date().toISOString(), packageId } = {}) => {
   if (!userId || !String(text || '').trim()) return records

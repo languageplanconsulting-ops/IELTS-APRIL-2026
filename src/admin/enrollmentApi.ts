@@ -14,7 +14,18 @@ export const enrollmentApi = async <T,>(url: string, token: string, init: { meth
   return payload as T
 }
 
-export const toEnrollmentRecords = (payload: ApiRecord | null | undefined): EnrollmentRecords => ({
+/**
+ * The request never got a reply: offline, the connection dropped, or a slow server reply was
+ * cut off. Safari words it "Load failed", Chrome "Failed to fetch", Firefox "NetworkError…".
+ * The server may still have saved the change.
+ */
+export const isNetworkError = (error: unknown) =>
+  error instanceof TypeError ||
+  /load failed|failed to fetch|networkerror|network connection was lost|network request failed/i.test(
+    error instanceof Error ? error.message : String(error || '')
+  )
+
+export const toEnrollmentRecords =(payload: ApiRecord | null | undefined): EnrollmentRecords => ({
   packages: Array.isArray(payload?.packages) ? (payload?.packages as EnrollmentPackage[]) : [],
   learners: (payload?.learners as Record<string, LearnerEnrollmentRecord>) || {},
   dismissed: (payload?.dismissed as Record<string, string>) || {}

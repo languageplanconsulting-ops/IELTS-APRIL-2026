@@ -11,10 +11,12 @@ import {
   normalizeRecords,
   pickActivationExpiry,
   resolveThinkificPackage,
+  shouldLogEnrollment,
   MAX_EVENTS_PER_LEARNER
 } from '../server/enrollmentRecords.mjs'
 import {
   buildEnrollmentInbox,
+  enrollmentLanded,
   enrollmentStatus,
   hasLiveAccess,
   matchesFilter,
@@ -24,6 +26,7 @@ import {
   type EnrollmentRecords
 } from '../src/admin/enrollment'
 import { LearnerDirectory } from '../src/admin/LearnerEnrollment'
+import { isNetworkError } from '../src/admin/enrollmentApi'
 
 ;(globalThis as { React?: unknown }).React = React
 
@@ -87,6 +90,13 @@ assert.ok(changes.includes('Feedback credits 0 → 20'))
 assert.ok(changes.includes('Skills added: Writing'))
 assert.ok(!changes.some((line) => line.startsWith('Full mock')), 'Unchanged values are not listed.')
 assert.deepEqual(describeAccessChange(running, running), [])
+
+// A repeat click that changes nothing must not add another "Enrolled" line.
+assert.equal(shouldLogEnrollment({ changes: [], note: '', currentPackageId: 'core-3m', packageId: 'core-3m' }), false)
+assert.equal(shouldLogEnrollment({ changes: ['Access switched ON'], currentPackageId: 'core-3m', packageId: 'core-3m' }), true)
+assert.equal(shouldLogEnrollment({ changes: [], note: 'paid by transfer', currentPackageId: 'core-3m', packageId: 'core-3m' }), true)
+assert.equal(shouldLogEnrollment({ changes: [], currentPackageId: 'core-3m', packageId: 'all-3m' }), true, 'Switching package is logged.')
+assert.equal(shouldLogEnrollment({ changes: [], currentPackageId: undefined, packageId: 'core-3m' }), true, 'First enrolment is logged.')
 
 const records = normalizeRecords({})
 for (let i = 0; i < MAX_EVENTS_PER_LEARNER + 5; i += 1) appendEnrollmentEvent(records, 'u1', { text: `event ${i}` })
@@ -152,6 +162,20 @@ assert.ok(!dismissedInbox.some((item) => item.key === 'waiting:wait'), '"Not now
 const backAgain = buildEnrollmentInbox(people, { ...emptyRecords, dismissed: { 'waiting:wait': day(-1) } }, NOW)
 assert.ok(backAgain.some((item) => item.key === 'waiting:wait'), 'It comes back when the snooze runs out.')
 
+// Waiting sign-ups: newest first, by real time even when the stored dates mix formats.
+const waitingOrder = buildEnrollmentInbox(
+  [
+    learner('old', { status: 'inactive', expiresAt: null, createdAt: '2026-05-01T03:00:00Z' }),
+    learner('today', { status: 'inactive', expiresAt: null, createdAt: '2026-11-18T04:28:16.06608+00:00' }),
+    learner('mid', { status: 'inactive', expiresAt: null, createdAt: '2026-09-10T10:00:00.000Z' })
+  ],
+  emptyRecords,
+  NOW
+)
+  .filter((item) => item.key.startsWith('waiting:'))
+  .map((item) => item.key)
+assert.deepEqual(waitingOrder, ['waiting:today', 'waiting:mid', 'waiting:old'], 'Newest sign-up is at the top.')
+
 // Package guess: on record first, then matching skills, then the default.
 const all4 = learner('all4', { enabledModules: ['speaking', 'listening', 'reading', 'writing'] })
 assert.equal(suggestPackage(all4, emptyRecords)?.id, 'all-3m')
@@ -197,5 +221,34 @@ assert.ok(html.includes('Mark 2 as ended'), 'Inbox offers the one-tap clean-up.'
 assert.ok(html.includes('Waiting approval') && html.includes('Ending soon') && html.includes('Expired'), 'Cards show the real status.')
 assert.ok(!html.includes('>ACTIVE<'), 'No more all-caps ACTIVE on expired students.')
 assert.equal((html.match(/class="enrCard /g) || []).length, 12, 'One card per student (admins hidden).')
+
+// ── a save whose reply was lost (Safari "Load failed") ─────────────────────────────────
+assert.ok(isNetworkError(new TypeError('Load failed')), 'Safari wording.')
+assert.ok(isNetworkError(new TypeError('Failed to fetch')), 'Chrome wording.')
+assert.ok(isNetworkError(new Error('NetworkError when attempting to fetch resource.')), 'Firefox wording.')
+assert.ok(!isNetworkError(new Error('Choose a package.')), 'A real server answer is not a network error.')
+const approved: EnrollmentLearner = {
+  id: 'p1',
+  name: 'P',
+  email: 'p@example.com',
+  role: 'student',
+  status: 'active',
+  startsAt: '2026-11-30T17:00:00+00:00',
+  expiresAt: '2027-03-03T16:59:00+00:00',
+  feedbackRemaining: 20,
+  fullMockRemaining: 10,
+  enabledModules: ['speaking', 'listening', 'reading'],
+  createdAt: day(0)
+}
+const asked = {
+  expiresAt: '2027-03-03T16:59:00.000Z',
+  feedbackCredits: 20,
+  fullMockCredits: 10,
+  enabledModules: ['reading', 'speaking', 'listening'] as EnrollmentLearner['enabledModules']
+}
+assert.ok(enrollmentLanded(approved, asked), 'Same end day, credits and skills = the save went through.')
+assert.ok(!enrollmentLanded({ ...approved, status: 'inactive', expiresAt: null }, asked), 'Still waiting = not saved.')
+assert.ok(!enrollmentLanded(approved, { ...asked, expiresAt: '2027-06-03T16:59:00.000Z' }), 'A renew that did not land keeps the old end date.')
+assert.ok(!enrollmentLanded(approved, { ...asked, feedbackCredits: 40 }), 'Credits must match too.')
 
 console.log(`Enrollment validation passed (${inbox.length} to-do items in the sample).`)
