@@ -106,6 +106,7 @@ import { ListeningSectionExamView, type ListeningNotebookSavePayload } from './L
 import { NotebookEntriesView } from './NotebookEntriesView'
 import { SpeakingHabitGate } from './SpeakingHabitDrills'
 import { SpeakingMistakeReminder, type SpeakingMistakeReminderData } from './SpeakingMistakeReminder'
+import { mixLoadingMessages } from './speakingLoadingFactData'
 import { habitStorageKey, type SpeakingHabit } from './speakingHabitTypes'
 import {
   buildListeningSectionExamGroups,
@@ -1410,6 +1411,9 @@ const ANALYSIS_LOADING_PHRASES = [
   { th: 'กำลังแปลงผลวิเคราะห์ให้เป็นคำแนะนำที่เข้าใจง่ายและนำไปใช้ได้จริง', en: 'Turning the analysis into clear and practical feedback.' },
   { th: 'รายงานของคุณพร้อมแล้ว', en: 'Your report is ready.' }
 ] as const
+
+// The status lines above with a “รู้ไหม?” fact after every two (speakingLoadingFactData.ts).
+const ANALYSIS_LOADING_MESSAGES = mixLoadingMessages(ANALYSIS_LOADING_PHRASES)
 
 const INITIAL_TOPICS: SpeakingTopic[] = [
   {
@@ -11751,7 +11755,7 @@ function App() {
     )
     if (firstPopulated) setSelectedNotebookSection(firstPopulated)
   }, [isNotebookHydrating, notebookEntries, notebookSectionTabs, selectedNotebookSection])
-  const currentLoadingPhrase = ANALYSIS_LOADING_PHRASES[loadingPhraseCursor % ANALYSIS_LOADING_PHRASES.length]
+  const currentLoadingPhrase = ANALYSIS_LOADING_MESSAGES[loadingPhraseCursor % ANALYSIS_LOADING_MESSAGES.length]
   const latestRuntimeMessage = assessmentRuntimeMessages[assessmentRuntimeMessages.length - 1] || ''
   const roundedAssessmentProgress = Math.round(assessmentProgress)
   const formattedAssessmentCountdown = `${String(Math.floor(assessmentCountdownSeconds / 60)).padStart(2, '0')}:${String(
@@ -11798,7 +11802,7 @@ function App() {
   useEffect(() => {
     if (attemptStage !== 'assessing') return
     const phraseInterval = window.setInterval(() => {
-      setLoadingPhraseCursor((current) => (current + 1) % ANALYSIS_LOADING_PHRASES.length)
+      setLoadingPhraseCursor((current) => (current + 1) % ANALYSIS_LOADING_MESSAGES.length)
     }, 1500)
     return () => window.clearInterval(phraseInterval)
   }, [attemptStage])
@@ -33600,7 +33604,7 @@ function App() {
                 {roundedAssessmentProgress >= 90 ? '✓' : '4'} Report
               </span>
             </div>
-            <div key={loadingPhraseCursor} className="loadingPhraseBox fade-text">
+            <div key={currentLoadingPhrase?.th} className="loadingPhraseBox fade-text">
               <p className="loadingPhraseTh">{currentLoadingPhrase?.th}</p>
               <p className="loadingPhraseEn">{currentLoadingPhrase?.en}</p>
             </div>
