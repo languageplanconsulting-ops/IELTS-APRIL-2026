@@ -45,7 +45,7 @@ export const CAMBRIDGE_PART1_SCRIPT_BY_TEST: Record<string, string> = {
 /** Official Part 1 answer keys from Cambridge 18–20 audioscript pages. */
 export const CAMBRIDGE_PART1_ANSWERS_BY_TEST: Record<string, Record<string, string>> = {
   '18-1': {
-    '1': 'DW30 7YZ / DW3Q 7YZ',
+    '1': 'DW30 7YZ / DW307YZ',
     '2': '24 April',
     '3': 'dentist',
     '4': 'parking',

@@ -4,6 +4,7 @@ import {
   type Part1ExamForm
 } from './listeningPart1FormLayout'
 import type { ListeningBuilderExamTask } from './listeningBuilderCambridge18Section2'
+import { getListeningMapImageUrl } from './listeningMapImages'
 import {
   isListeningExcerptDrillSet,
   resolveListeningFoundationAudioscript
@@ -283,6 +284,7 @@ export const builderTaskToExamQuestion = (
     thaiMeaning: task.thaiMeaning,
     explanationThai: task.explanationThai,
     layout: isGap ? 'gap-fill' : isMatching ? 'matching-row' : 'choice',
-    rowLabel
+    rowLabel,
+    imageUrl: getListeningMapImageUrl(task.id, task.questionText)
   }
 }

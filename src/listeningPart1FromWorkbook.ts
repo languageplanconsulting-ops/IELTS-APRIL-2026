@@ -1,6 +1,7 @@
 import listeningWorkbookRaw from '../cambridge-listening-transcript-first-workbook.md?raw'
 import type { ListeningFoundationQuestion, ListeningFoundationSet } from './listeningFoundationData'
 import {
+  isListeningPart1AnswerCorrect,
   parseListeningAcceptedAnswers,
   primaryListeningAnswer
 } from './listeningPart1AnswerCheck'
@@ -38,17 +39,13 @@ const parseHeading = (value: string) => {
 
 const canonicalAnswer = (value: string) => primaryListeningAnswer(value)
 
-const workbookMatchesScript = (item: WorkbookPart1Item, script: string, answerKey: string) => {
-  const trigger = String(item.transcriptTrigger || '').trim()
-  if (trigger && script.includes(trigger)) return true
-
-  const accepted = parseListeningAcceptedAnswers(answerKey)
-  return accepted.some((answer) => {
-    const stem = answer.replace(/\([^)]*\)/g, '').trim()
-    if (stem.length < 2) return false
-    return script.toLowerCase().includes(stem.toLowerCase())
-  })
-}
+// A workbook item may only supply the prompt and note when its own answer IS the official
+// answer for this question. The old check asked whether the official answer appears in the
+// script, which is always true, so notes written for a different recording replaced the real
+// question in 19 Cam 18 Part 1 items (e.g. Test 1 Q1 showed "Name: Jack ___" and a note about
+// "It's Jack Forest" instead of "Postcode: ____"; support report, 8 Aug 2026).
+const workbookMatchesScript = (item: WorkbookPart1Item, answerKey: string) =>
+  Boolean(item.answer) && isListeningPart1AnswerCorrect(item.answer, answerKey)
 
 const buildFallbackExplanationThai = (
   questionKeyword: string,
@@ -244,7 +241,7 @@ export const buildListeningPart1FoundationSets = (
       if (!answerKey) continue
       const workbookQ = workbookQuestions.get(number)
       const matchedWorkbook =
-        workbookQ && workbookMatchesScript(workbookQ, script, answerKey) ? workbookQ : undefined
+        workbookQ && workbookMatchesScript(workbookQ, answerKey) ? workbookQ : undefined
       const officialThai = CAMBRIDGE_PART1_THAI_BY_TEST[key]?.[String(number)]
       questions.push(
         buildQuestion(

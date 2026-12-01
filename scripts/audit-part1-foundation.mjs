@@ -10,7 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
 
 const ANSWERS = {
-  '18-1': ['DW30 7YZ / DW3Q 7YZ', '24 April', 'dentist', 'parking', 'Claxby', 'late', 'evening', 'supermarket', 'pollution', 'storage'],
+  '18-1': ['DW30 7YZ / DW307YZ', '24 April', 'dentist', 'parking', 'Claxby', 'late', 'evening', 'supermarket', 'pollution', 'storage'],
   '18-2': ['training', 'discount', 'taxi', 'service', 'English', 'Wivenhoe', 'equipment', '9.75', 'deliveries', 'Sunday'],
   '18-3': ['Marrowfield', 'relative', 'socialise / socialize', 'full', 'Domestic Life', 'clouds', 'timing', 'Animal Magic', 'movement', 'dark'],
   '18-4': ['receptionist', 'Medical', 'Chastons', 'appointments', 'database', 'experience', 'confident', 'temporary', '1.15', 'parking'],

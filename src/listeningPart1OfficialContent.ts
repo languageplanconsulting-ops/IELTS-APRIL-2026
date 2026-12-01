@@ -153,7 +153,7 @@ export const CAMBRIDGE_PART1_THAI_BY_TEST: Record<string, Record<string, ThaiNot
   '18-1': {
     '1': {
       explanationThai:
-        'หลังถาม postcode ผู้ให้สัมภาษณ์ตอบสะกดรหัสไปรษณีย์ — ฟังการออกเสียง/สะกดให้ตรง (DW30 7YZ หรือ DW3Q 7YZ ตามที่ได้ยิน)',
+        'หลังถาม postcode ผู้ให้สัมภาษณ์ตอบว่า "It\'s DW30 7YZ." — ตัวที่ 4 คือเลขศูนย์ (0) ไม่ใช่ตัว Q หรือตัว O เขียนตัวพิมพ์ใหญ่และเว้นวรรคแบบรหัสไปรษณีย์อังกฤษ: DW30 7YZ',
       thaiMeaning: 'postcode = รหัสไปรษณีย์'
     },
     '2': {

@@ -3243,6 +3243,60 @@ const sendNewSignupNotificationEmail = async ({ req, learner }) => {
   })
 }
 
+const SUPPORT_REPORT_CATEGORY_LABELS = {
+  bug: 'Bug / ระบบมีปัญหา',
+  account: 'Account / บัญชี',
+  content: 'Content / เนื้อหาผิด',
+  billing: 'Credits & payment / เครดิต-การชำระเงิน',
+  other: 'Other / อื่น ๆ'
+}
+
+// Until 1 Dec 2026 a student's problem report only appeared in Admin → Support Inbox, so the
+// teacher never knew one had arrived. Now each new report also lands in the teacher's inbox.
+const sendSupportReportNotificationEmail = async ({ req, report }) => {
+  const baseUrl = resolveAppBaseUrl(req)
+  const adminUrl = baseUrl ? `${baseUrl}/admin` : ''
+  const name = String(report?.reporter_name || 'Student')
+  const email = String(report?.reporter_email || '')
+  const category = SUPPORT_REPORT_CATEGORY_LABELS[report?.category] || SUPPORT_REPORT_CATEGORY_LABELS.other
+  const page = String(report?.page_context || '')
+  const message = String(report?.message || '')
+  const html = `
+    <div style="font-family:Arial,sans-serif;line-height:1.6;color:#172033">
+      <h2 style="margin-bottom:8px;">มีนักเรียนแจ้งปัญหาใหม่</h2>
+      <p style="margin-top:0;"><strong>${escapeHtml(name)}</strong>${email ? ` (${escapeHtml(email)})` : ''}</p>
+      <p><strong>เรื่อง:</strong> ${escapeHtml(category)}${page ? `<br /><strong>หน้า:</strong> ${escapeHtml(page)}` : ''}</p>
+      <blockquote style="margin:12px 0;padding:12px 16px;background:#f4f6fb;border-left:4px solid #123b7a;white-space:pre-wrap;">${escapeHtml(message)}</blockquote>
+      ${
+        adminUrl
+          ? `<p><a href="${escapeHtml(adminUrl)}" style="display:inline-block;padding:12px 18px;background:#123b7a;color:#ffffff;text-decoration:none;border-radius:8px;">เปิด Support Inbox</a></p>`
+          : ''
+      }
+      <p style="color:#52607a;">ตอบนักเรียนได้ที่ Admin → Support Inbox</p>
+    </div>
+  `
+  const text = [
+    'มีนักเรียนแจ้งปัญหาใหม่',
+    '',
+    `${name}${email ? ` (${email})` : ''}`,
+    `เรื่อง: ${category}`,
+    page ? `หน้า: ${page}` : '',
+    '',
+    message,
+    '',
+    adminUrl ? `เปิด Support Inbox: ${adminUrl}` : ''
+  ]
+    .filter((line, index, lines) => line || lines[index - 1])
+    .join('\n')
+
+  return sendEmailWithResend({
+    to: SUPPORT_REPORT_NOTIFY_EMAIL,
+    subject: `แจ้งปัญหาใหม่จาก ${name}: ${category}`,
+    html,
+    text
+  })
+}
+
 const sendAccessGrantedEmail = async ({ learner }) => {
   // Thai email with a button to the app, the login email, a no-password fallback and one
   // first step. The old 3-line English email had no link at all.
@@ -3344,6 +3398,9 @@ const RESEND_API_KEY = String(process.env.RESEND_API_KEY || '').trim()
 const RESEND_FROM_EMAIL = String(process.env.RESEND_FROM_EMAIL || 'Language Plan <onboarding@resend.dev>').trim()
 const ADMIN_SIGNUP_NOTIFY_EMAIL = normalizeEmail(
   process.env.ADMIN_SIGNUP_NOTIFY_EMAIL || 'languageplanconsulting@gmail.com'
+)
+const SUPPORT_REPORT_NOTIFY_EMAIL = normalizeEmail(
+  process.env.SUPPORT_REPORT_NOTIFY_EMAIL || 'englishplaninfo@gmail.com'
 )
 const APP_BASE_URL = String(process.env.APP_BASE_URL || '').trim().replace(/\/+$/, '')
 const ACCESS_APPROVAL_SECRET = String(process.env.ACCESS_APPROVAL_SECRET || ADMIN_PANEL_CODE || 'language-plan').trim()
@@ -14200,6 +14257,15 @@ app.post('/api/me/support-reports', requireAuth, async (req, res) => {
     })
 
     const created = Array.isArray(rows) ? rows[0] || null : rows
+    // The email must never block or fail the student's report, so cap the wait.
+    try {
+      await Promise.race([
+        sendSupportReportNotificationEmail({ req, report: created }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timed out after 8s')), 8000))
+      ])
+    } catch (emailError) {
+      console.error('Could not send support report email:', emailError)
+    }
     return res.json({
       report: mapSupportReportRecord(created),
       message: 'Your problem report has been sent to the admin team.'

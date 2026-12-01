@@ -1,6 +1,7 @@
 import type { ListeningBuilderExamSet, ListeningBuilderExamTask } from './listeningBuilderCambridge18Section2'
 import type { ListeningFoundationQuestion, ListeningFoundationSet } from './listeningFoundationData'
 import { getCambridgeListeningAudioUrl } from './listeningCambridgeAudioUrls'
+import { getListeningMapImageUrl } from './listeningMapImages'
 import {
   buildListeningBuilderGapFillOptions,
   getListeningBuilderTaskAnswerChoices,
@@ -175,7 +176,8 @@ const builderTaskToFoundationQuestion = (
     explanationThai: task.explanationThai,
     questionText: task.questionText,
     layout: isGap ? 'gap-fill' : isMatching ? 'matching-row' : 'choice',
-    rowLabel
+    rowLabel,
+    imageUrl: getListeningMapImageUrl(task.id, task.questionText)
   }
 }
 
