@@ -19,6 +19,14 @@ import {
   normalizeMistakeType
 } from './speakingMistakeQuality.mjs'
 import { HABIT_HISTORY_REPORTS, buildHabitDrills } from './speakingHabits.mjs'
+import { SPEAKING_MISTAKE_PATTERNS, tagSpeakingMistakePattern } from './speakingMistakePatterns.mjs'
+import {
+  MISTAKE_PROFILE_MAX_REPORTS,
+  buildMistakeReminder,
+  buildProfileEntry,
+  isCurrentProfile,
+  mergeProfileEntries
+} from './speakingMistakeReminder.mjs'
 import {
   ENROLLMENT_RECORDS_PATH,
   appendEnrollmentEvent,
@@ -3078,6 +3086,118 @@ const attachHabitDrills = async ({ userId, result }) => {
   }
 }
 
+// ── "before your next test" mistake reminder ───────────────────────────────────────────
+// One small JSON per student: which of the 25 mistake patterns each saved Speaking report had,
+// plus a few of the student's own wrong → right sentences. Written when a report is saved;
+// built once from the student's old reports the first time it is needed.
+const MISTAKE_PROFILE_PREFIX = '_mistake-profiles'
+const mistakeProfilePath = (userId) => `${MISTAKE_PROFILE_PREFIX}/${userId}.json`
+
+const loadMistakeProfile = async (userId) =>
+  withStorageFallback(async () => {
+    await ensureAssessmentReportsBucket()
+    const objectUrl = `/storage/v1/object/${encodeURIComponent(SUPABASE_REPORTS_BUCKET)}/${encodeStorageObjectPath(mistakeProfilePath(userId))}`
+    const read = (fresh) =>
+      supabaseRequest(`${objectUrl}${fresh ? freshStorageRead() : ''}`, {
+        headers: buildSupabaseHeaders({ serviceRole: true, includeJson: false })
+      })
+    try {
+      let response
+      try {
+        response = await read(true)
+      } catch (error) {
+        if (error?.status !== 400) throw error
+        response = await read(false)
+      }
+      return await parseJsonSafe(response)
+    } catch (error) {
+      if (error?.status === 400 || error?.status === 404) return null
+      throw error
+    }
+  })
+
+const saveMistakeProfile = async (userId, profile) =>
+  withStorageFallback(async () => {
+    await ensureAssessmentReportsBucket()
+    await supabaseRequest(
+      `/storage/v1/object/${encodeURIComponent(SUPABASE_REPORTS_BUCKET)}/${encodeStorageObjectPath(mistakeProfilePath(userId))}`,
+      {
+        method: 'POST',
+        headers: {
+          ...buildSupabaseHeaders({ serviceRole: true, includeJson: false }),
+          'Content-Type': 'application/json',
+          'x-upsert': 'true',
+          'cache-control': '60'
+        },
+        body: JSON.stringify(profile)
+      }
+    )
+  })
+
+const profileEntryFromReport = (summary, payload) =>
+  buildProfileEntry({
+    id: summary?.id || payload?.id,
+    createdAt: summary?.createdAt || payload?.createdAt,
+    testMode: summary?.testMode || payload?.testMode,
+    topicTitle: summary?.topicTitle || payload?.topicTitle,
+    mistakes: payload?.report?.componentReports?.grammar?.grammarMistakes
+  })
+
+/** Rebuild a student's profile from their saved reports (newest 40). Old reports get tagged here. */
+const buildMistakeProfileFromHistory = async (userId, { forceRefresh = false } = {}) => {
+  const index = await loadAssessmentReportsIndex({ forceRefresh })
+  const items = (Array.isArray(index?.items) ? index.items : [])
+    .filter((item) => normalizeOptionalUuid(item?.userId) === userId && item?.objectPath)
+    .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+    .slice(0, MISTAKE_PROFILE_MAX_REPORTS)
+  const entries = []
+  for (let start = 0; start < items.length; start += 6) {
+    const batch = await Promise.all(
+      items.slice(start, start + 6).map(async (item) => {
+        try {
+          return profileEntryFromReport(item, await loadAssessmentReportJson(String(item.objectPath)))
+        } catch {
+          return null
+        }
+      })
+    )
+    entries.push(...batch.filter(Boolean))
+  }
+  // complete = every report was read, so the profile is safe to save (an empty one included,
+  // which spares students with no reports from re-reading the index before every test).
+  return { profile: mergeProfileEntries(null, entries), complete: entries.length === items.length }
+}
+
+const withTimeout = async (promise, ms) => {
+  let timer
+  try {
+    return await Promise.race([promise, new Promise((resolve) => { timer = setTimeout(() => resolve(null), ms) })])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/** After a report is saved: add it to the student's profile. Never fails grading. */
+const recordMistakeProfileEntry = async ({ userId, summary, payload }) => {
+  try {
+    await withTimeout(
+      (async () => {
+        const existing = await loadMistakeProfile(userId)
+        // No profile yet (or an old format): build it from all saved reports, this one included.
+        if (isCurrentProfile(existing)) {
+          await saveMistakeProfile(userId, mergeProfileEntries(existing, [profileEntryFromReport(summary, payload)]))
+          return
+        }
+        const rebuilt = await buildMistakeProfileFromHistory(userId)
+        if (rebuilt.complete) await saveMistakeProfile(userId, rebuilt.profile)
+      })(),
+      8000
+    )
+  } catch (error) {
+    console.error('Could not update the speaking mistake profile:', error)
+  }
+}
+
 const persistAssessmentReportForUser = async ({ userId, profile, requestBody, result }) => {
   const normalizedUserId = normalizeOptionalUuid(userId)
   if (!normalizedUserId || !profile || !result || typeof result !== 'object') {
@@ -3152,6 +3272,7 @@ const persistAssessmentReportForUser = async ({ userId, profile, requestBody, re
   })
   index.items = [summary, ...(Array.isArray(index.items) ? index.items : [])].slice(0, 1000)
   await saveAssessmentReportsIndex(index)
+  await recordMistakeProfileEntry({ userId: normalizedUserId, summary, payload })
   return summary
 }
 
@@ -8218,6 +8339,7 @@ const normalizeComponentReport = (report, fallbackBand) => ({
         errorType: SPEAKING_MISTAKE_TYPES[item?.errorType]
           ? String(item.errorType)
           : normalizeMistakeType(item?.errorTypeThai || ''),
+        ...(SPEAKING_MISTAKE_PATTERNS[item?.pattern] ? { pattern: String(item.pattern) } : {}),
         errorTypeThai: normalizeThaiRegisterText(item?.errorTypeThai || ''),
         reasonThai: normalizeThaiRegisterText(item?.reasonThai || '')
       }))
@@ -10199,6 +10321,9 @@ const buildGrammarMistakes = async ({ testMode, punctuatedTranscript, questionBr
         originalText,
         correctedText,
         errorType,
+        // One of the 25 fixed patterns (free: worked out from the wrong/right words), so the
+        // "before your next test" reminder can count the same mistake across tests.
+        pattern: tagSpeakingMistakePattern({ errorType, originalText, correctedText }) || undefined,
         errorTypeThai: SPEAKING_MISTAKE_TYPES[errorType],
         reasonThai: normalizeThaiRegisterText(String(row?.reasonThai || '').trim())
       })
@@ -14177,6 +14302,31 @@ app.get('/api/admin/reading-pdoy-progress', requireAdmin, async (_req, res) => {
         message: error instanceof Error ? error.message : 'Could not load Reading with P\'Doy progress.'
       }
     })
+  }
+})
+
+// The card a student sees before a new Speaking test: their repeat mistakes and last test.
+app.get('/api/me/speaking-mistake-reminder', requireAuth, async (req, res) => {
+  try {
+    const userId = normalizeOptionalUuid(req.auth.user.id)
+    if (!userId) return res.json({ reminder: null })
+    let profile = await loadMistakeProfile(userId)
+    if (!isCurrentProfile(profile)) {
+      const rebuilt = await buildMistakeProfileFromHistory(userId, { forceRefresh: true })
+      profile = rebuilt.profile
+      if (rebuilt.complete) {
+        try {
+          await saveMistakeProfile(userId, profile)
+        } catch (error) {
+          console.error('Could not save the rebuilt speaking mistake profile:', error)
+        }
+      }
+    }
+    return res.json({ reminder: buildMistakeReminder(profile) })
+  } catch (error) {
+    console.error('Could not load the speaking mistake reminder:', error)
+    // The card is optional: never block a test because of it.
+    return res.json({ reminder: null })
   }
 })
 

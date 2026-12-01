@@ -105,6 +105,7 @@ import {
 import { ListeningSectionExamView, type ListeningNotebookSavePayload } from './ListeningSectionExamView'
 import { NotebookEntriesView } from './NotebookEntriesView'
 import { SpeakingHabitGate } from './SpeakingHabitDrills'
+import { SpeakingMistakeReminder, type SpeakingMistakeReminderData } from './SpeakingMistakeReminder'
 import { habitStorageKey, type SpeakingHabit } from './speakingHabitTypes'
 import {
   buildListeningSectionExamGroups,
@@ -7634,6 +7635,8 @@ function App() {
   const [prepSeconds, setPrepSeconds] = useState(60)
   const [talkSeconds, setTalkSeconds] = useState(120)
   const [attemptStage, setAttemptStage] = useState<AttemptStage>('idle')
+  // Repeat-mistake card shown on the preparation screen (null = nothing to show).
+  const [speakingMistakeReminder, setSpeakingMistakeReminder] = useState<SpeakingMistakeReminderData | null>(null)
   const [remainingPrepSeconds, setRemainingPrepSeconds] = useState(60)
   const [remainingTalkSeconds, setRemainingTalkSeconds] = useState(120)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
@@ -11372,6 +11375,29 @@ function App() {
   const isFullExamMode = selectedTestMode === 'full'
   const isQuestionByQuestionMode = selectedTestMode === 'part1' || selectedTestMode === 'part3'
   const isTrialSpeakingFlow = isTrialUser && isFullExamMode && activeTopic?.id === TRIAL_SPEAKING_TOPIC_ID
+
+  // Each time a Speaking test reaches its preparation screen, ask for the student's repeat
+  // mistakes. Optional and quiet: any error just means no card, and the test never waits for it.
+  useEffect(() => {
+    if (attemptStage !== 'prep' || isTrialSpeakingFlow || !authSession?.accessToken) return
+    let cancelled = false
+    setSpeakingMistakeReminder(null)
+    fetch('/api/me/speaking-mistake-reminder', {
+      headers: { Authorization: `Bearer ${authSession.accessToken}` }
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: { reminder?: SpeakingMistakeReminderData | null } | null) => {
+        if (!cancelled) setSpeakingMistakeReminder(payload?.reminder || null)
+      })
+      .catch(() => {
+        if (!cancelled) setSpeakingMistakeReminder(null)
+      })
+    return () => {
+      cancelled = true
+    }
+    // Only when a new preparation screen opens, not on every token refresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attemptStage, isTrialSpeakingFlow])
   const fullExamPlan = useMemo(() => {
     return buildFullExamPlanFromPromptAndCues(activeTopic?.prompt || '', activeTopic?.cues || [])
   }, [activeTopic])
@@ -31554,6 +31580,10 @@ function App() {
                   {attemptStage === 'prep' ? ` · เหลือ ${remainingPrepSeconds}s` : ''}
                 </p>
               </div>
+
+              {attemptStage === 'prep' && !isTrialSpeakingFlow && speakingMistakeReminder ? (
+                <SpeakingMistakeReminder data={speakingMistakeReminder} />
+              ) : null}
 
               {attemptStage !== 'speaking' && attemptStage !== 'result' && (
                 <div className="card sgPromptBrief">

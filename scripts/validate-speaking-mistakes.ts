@@ -6,6 +6,8 @@ import {
   isLikelyMishearing,
   normalizeMistakeType
 } from '../server/speakingMistakeQuality.mjs'
+import { SPEAKING_MISTAKE_PATTERNS, SPEAKING_MISTAKE_PATTERN_KEYS, tagSpeakingMistakePattern } from '../server/speakingMistakePatterns.mjs'
+import { buildMistakeReminder, buildProfileEntry, isCurrentProfile, mergeProfileEntries } from '../server/speakingMistakeReminder.mjs'
 import {
   HABIT_MAX_TYPES,
   SPEAKING_HABIT_RULES,
@@ -135,4 +137,128 @@ assert.equal(normalizeDrillAnswer('  Buy   Clothes! '), normalizeDrillAnswer('bu
 assert.equal(normalizeDrillAnswer('I’m 11 years older'), normalizeDrillAnswer("i'm 11 years older"))
 assert.notEqual(normalizeDrillAnswer('buy a clothes'), normalizeDrillAnswer('buy clothes'))
 
-console.log('Speaking mistake + habit validation passed.')
+// ── 3. the 25 repeat-mistake patterns (Dec 2026 review of 103 reports) ─────────────────
+const tag = (originalText: string, correctedText: string, errorType: string) =>
+  tagSpeakingMistakePattern({ errorType, originalText, correctedText })
+
+assert.equal(SPEAKING_MISTAKE_PATTERN_KEYS.length, 25, 'The fixed list is exactly 25 patterns.')
+for (const [key, info] of Object.entries(SPEAKING_MISTAKE_PATTERNS)) {
+  assert.ok(info.label && info.cue && info.tipTh && info.wrong && info.right, `${key}: label, cue, tip and example are required`)
+  assert.ok(info.tipTh.length < 140, `${key}: keep the tip to one short line`)
+  assert.ok(info.cue.length <= 20, `${key}: the cue is a 2–3 word chip`)
+  assert.notEqual(normalizeDrillAnswer(info.wrong), normalizeDrillAnswer(info.right), `${key}: example must change`)
+}
+
+const patternCases: Array<[string, string, string, string | null]> = [
+  ['when I was child', 'when I was a child', 'article', 'a-an-missing'],
+  ['As for restaurant itself', 'As for the restaurant itself', 'article', 'the-missing'],
+  ['learn the English', 'learn English', 'article', 'the-extra'],
+  ['buy a clothes', 'buy clothes', 'article', 'a-an-extra'],
+  ['it has become one of my favorite place', 'it has become one of my favorite places', 'plural', 'plural-quantity'],
+  ['many city', 'many cities', 'plural', 'plural-quantity'],
+  ['buying thing', 'buying things', 'plural', 'plural-general'],
+  ['more informations', 'more information', 'plural', 'uncountable-s'],
+  ['It have', 'It has', 'subject-verb agreement', 'subject-verb'],
+  ['If the clothes is affordable', 'If the clothes are affordable', 'subject-verb agreement', 'subject-verb'],
+  ["I think it's depends on the people", 'I think it depends on the people', 'subject-verb agreement', 'extra-be'],
+  ["I'm consider myself", 'I consider myself', 'auxiliary verb', 'extra-be'],
+  ['I try pasta', 'I tried pasta', 'tense', 'past-simple'],
+  ['when I move to Bangkok', 'when I moved to Bangkok', 'tense', 'past-simple'],
+  ['I never spend', 'I have never spent', 'tense', 'present-perfect'],
+  ['the music has change a lot', 'the music has changed a lot', 'tense', 'present-perfect'],
+  ['I still remembered', 'I still remember', 'tense', 'tense-now'],
+  ['Is also easy to use.', 'It is also easy to use.', 'missing subject', 'missing-it'],
+  ['my mom gave.', 'my mom gave it.', 'article', 'missing-it'],
+  ['When I taking a shower', 'When I am taking a shower', 'verb form', 'missing-be'],
+  ['spend all day to read', 'spend all day reading', 'verb form', 'ing-or-to'],
+  ['I prefer go to the Gmail application', 'I prefer to go to the Gmail application', 'infinitive', 'ing-or-to'],
+  ["and didn't did something", "and didn't do something", 'verb form', 'verb-form'],
+  ['match to the way', 'match the way', 'verb-pattern', 'prep-extra'],
+  ['discuss about his ideas', 'discuss his ideas', 'preposition', 'prep-extra'],
+  ['travel Italy', 'travel to Italy', 'preposition', 'prep-missing'],
+  ['in the internet', 'on the internet', 'preposition', 'prep-in-on-at'],
+  ['During weekdays', 'On weekdays', 'preposition', 'prep-in-on-at'],
+  ['spend a lot of money for clothes', 'spend a lot of money on clothes', 'preposition', 'prep-partner'],
+  ['economy recession', 'economic recession', 'word form', 'word-form'],
+  ['try to not think', 'try not to think', 'word-order', 'word-order'],
+  ['I and him', 'he and I', 'pronoun', 'pronoun'],
+  // Not the learner's grammar: never counted.
+  ['I think it it depends on.', 'I think it depends on.', 'repetition', null],
+  ['a koala shirt', 'a polo shirt', 'spelling', null],
+  ['the regular closes', 'the regular clothes', 'word choice', null]
+]
+for (const [original, corrected, label, expected] of patternCases) {
+  assert.equal(tag(original, corrected, label), expected, `"${original}" → "${corrected}" should be ${expected}`)
+}
+
+// ── 4. the "before your next test" reminder ─────────────────────────────────────────────
+const mk = (originalText: string, correctedText: string, errorType: string) => ({ originalText, correctedText, errorType })
+const day = (n: number) => new Date(Date.UTC(2026, 10, n, 9)).toISOString()
+const entry = (id: string, n: number, mistakes: ReturnType<typeof mk>[]) =>
+  buildProfileEntry({ id, createdAt: day(n), testMode: 'part1', topicTitle: 'Hometown', mistakes })
+
+assert.equal(buildMistakeReminder(null), null, 'No profile: no card.')
+assert.equal(buildMistakeReminder(mergeProfileEntries(null, [])), null, 'No reports: no card.')
+
+const oldest = entry('r1', 1, [mk('when I was child', 'when I was a child', 'article'), mk('many city', 'many cities', 'plural')])
+const middle = entry('r2', 5, [
+  mk('use smartphone', 'use a smartphone', 'article'),
+  mk('going to cafe', 'going to a cafe', 'article'),
+  mk('many experience', 'many experiences', 'plural'),
+  mk('but however', 'however', 'sentence structure'),
+  mk('Even if', 'Even though', 'sentence structure')
+])
+const newest = entry('r3', 9, [mk('I try pasta', 'I tried pasta', 'tense'), mk('rely on smartphone', 'rely on a smartphone', 'article'), mk('it is easy to.', 'it is easy to use.', 'sentence fragment')])
+const doubleSave = { ...middle, id: 'r2-copy', createdAt: day(5) }
+const profile = mergeProfileEntries(null, [oldest, newest, middle, doubleSave])
+assert.equal(profile.reports.length, 3, 'A double save of the same answer counts once.')
+assert.deepEqual(profile.reports.map((report) => report.id), ['r3', 'r2', 'r1'], 'Newest first.')
+
+const reminder = buildMistakeReminder(profile)
+assert.ok(reminder)
+assert.equal(reminder.testsCounted, 3)
+assert.deepEqual(reminder.top.map((item) => item.pattern), ['a-an-missing', 'plural-quantity'], 'Repeats in 2+ tests, most tests first.')
+assert.equal(reminder.top[0].tests, 3)
+assert.equal(reminder.top[0].times, 4)
+assert.equal(reminder.top[0].inLastTest, true)
+assert.equal(reminder.top[1].inLastTest, false, 'Not in the last test: the card can praise it.')
+assert.equal(reminder.top[0].example.own, true, "The student's own sentence beats the fixed example.")
+assert.equal(reminder.top[0].example.originalText, 'rely on smartphone', 'Newest own example first.')
+assert.ok(!reminder.top.some((item) => item.pattern === 'joining-ideas'), 'Sentence problems (often speech-to-text) are never a repeat warning.')
+assert.equal(reminder.lastTest.mistakeCount, 3)
+assert.ok(
+  !reminder.lastTest.items.some((item) => item.originalText === 'rely on smartphone'),
+  'A sentence already shown in the top list is not repeated under "last time".'
+)
+assert.deepEqual(
+  reminder.lastTest.items.map((item) => item.pattern),
+  ['past-simple'],
+  'Last test: clear grammar points only (sentence problems are often the speech-to-text).'
+)
+assert.equal(reminder.lastTest.items[0].isRepeat, false)
+
+// A repeat with a different sentence last time is flagged as a repeat.
+const repeatLast = buildMistakeReminder(
+  mergeProfileEntries(profile, [entry('r5', 13, [mk('when I was student', 'when I was a student', 'article')])])
+)
+assert.ok(repeatLast)
+assert.equal(repeatLast.top[0].example.originalText, 'when I was student')
+assert.equal(repeatLast.lastTest.items.length, 0, 'Its only sentence is already in the top list.')
+
+// One clean test after mistakes: the card says so.
+const clean = mergeProfileEntries(profile, [entry('r4', 12, [])])
+const cleanReminder = buildMistakeReminder(clean)
+assert.ok(cleanReminder)
+assert.equal(cleanReminder.lastTest.mistakeCount, 0)
+assert.deepEqual(cleanReminder.lastTest.items, [])
+
+// Only the newest reports keep example sentences; the profile stays small.
+const manyReports = Array.from({ length: 50 }, (_, index) => entry(`m${index}`, 1 + (index % 28), [mk(`I try pasta ${index}`, `I tried pasta ${index}`, 'tense')]))
+const big = mergeProfileEntries(null, manyReports)
+assert.ok(big.reports.length <= 40)
+assert.ok(big.reports.slice(10).every((report) => report.examples.length === 0))
+assert.ok(JSON.stringify(big).length < 30_000, 'Profile file stays small.')
+assert.equal(isCurrentProfile(big), true)
+assert.equal(isCurrentProfile({ version: 0, reports: [] }), false, 'An old profile format gets rebuilt.')
+
+console.log('Speaking mistake + habit + repeat-reminder validation passed.')

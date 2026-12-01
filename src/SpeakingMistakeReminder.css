@@ -1,0 +1,283 @@
+/* "Before you start" repeat-mistake card on the Speaking preparation screen
+   (SpeakingMistakeReminder.tsx). Scoped to .mistakeReminder / .mr* class names only; the
+   doubled class beats the Speaking theme's generic card and text rules. */
+
+.mistakeReminder.mistakeReminder {
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: var(--sg-col, 860px);
+  margin: 6px auto 14px;
+  padding: 16px 18px;
+  border: 3px solid #0f172a;
+  border-radius: 14px;
+  background: #fffdf2;
+  box-shadow: 4px 4px 0 #0f172a;
+  color: #0f172a;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.mistakeReminder.mistakeReminder p {
+  margin: 0;
+  color: inherit;
+}
+
+.mistakeReminder .mrHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mistakeReminder .mrEyebrow {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ffcc00;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.mistakeReminder .mrLink {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #1d4ed8;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.mistakeReminder .mrTitle {
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.mistakeReminder .mrLead {
+  margin-top: -6px;
+  color: #475569;
+  font-size: 0.88rem;
+}
+
+.mistakeReminder .mrList {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: mr;
+}
+
+.mistakeReminder .mrItem {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 2px solid #0f172a;
+  border-radius: 12px;
+  background: #fff;
+  counter-increment: mr;
+}
+
+.mistakeReminder .mrItemHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.mistakeReminder .mrLabel {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.mistakeReminder .mrLabel::before {
+  content: counter(mr) '. ';
+}
+
+.mistakeReminder .mrCount {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fee4e2;
+  color: #912018;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mistakeReminder .mrAgain {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #b42318;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.mistakeReminder .mrTip {
+  color: #1e293b;
+}
+
+.mistakeReminder .mrTipTag {
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #dbeafe;
+  color: #1e3a8a;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.mistakeReminder .mrSource {
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.mistakeReminder .mrPair {
+  display: grid;
+  gap: 2px;
+  margin-top: -2px;
+}
+
+.mistakeReminder .mrWrong,
+.mistakeReminder .mrRight {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+
+.mistakeReminder .mrWrong s {
+  color: #b42318;
+}
+
+.mistakeReminder .mrRight strong {
+  color: #067647;
+}
+
+.mistakeReminder .mrMark {
+  flex: 0 0 auto;
+  font-weight: 900;
+}
+
+.mistakeReminder .mrWrong .mrMark {
+  color: #b42318;
+}
+
+.mistakeReminder .mrRight .mrMark {
+  color: #067647;
+}
+
+.mistakeReminder .mrWin {
+  color: #067647;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.mistakeReminder .mrLast {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f1f5f9;
+}
+
+.mistakeReminder .mrLastTitle {
+  font-weight: 800;
+}
+
+.mistakeReminder .mrLastList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mistakeReminder .mrLastLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.mistakeReminder .mrRepeat {
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #b42318;
+  color: #fff;
+  font-size: 0.72rem;
+}
+
+.mistakeReminder .mrCheck {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.mistakeReminder .mrChips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mistakeReminder .mrChip {
+  padding: 2px 10px;
+  border: 2px solid #0f172a;
+  border-radius: 999px;
+  background: #ffcc00;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.mistakeReminder .mrOk {
+  justify-self: start;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 2px solid #0f172a;
+  border-radius: 12px;
+  background: #0f172a;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mistakeReminder .mrOk:hover {
+  background: #1e293b;
+}
+
+.mistakeReminder.is-collapsed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  box-shadow: 3px 3px 0 #0f172a;
+}
+
+.mistakeReminder .mrCollapsedLabel {
+  font-weight: 800;
+}
+
+@media (max-width: 560px) {
+  .mistakeReminder.mistakeReminder {
+    padding: 14px;
+    box-shadow: 3px 3px 0 #0f172a;
+  }
+
+  .mistakeReminder .mrOk {
+    justify-self: stretch;
+  }
+}
