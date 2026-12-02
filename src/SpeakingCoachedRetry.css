@@ -1,0 +1,460 @@
+/* ซ้อมแก้ — plain, flat style (white, thin grey lines, blue header, square corners), the look
+   the owner approved for the Speaking redesign. Everything is scoped to .cr* class names. */
+
+.crOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(17, 24, 39, 0.55);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 24px 12px 48px;
+}
+.crSheet {
+  max-width: 760px;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid #bdbdbd;
+  border-top: 6px solid #004aad;
+  font-family: 'Anuphan', 'Noto Sans Thai', Tahoma, Arial, sans-serif;
+  color: #222;
+  font-size: 17px;
+  line-height: 1.65;
+}
+.crSheet * {
+  box-sizing: border-box;
+  font-family: inherit;
+}
+.crTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  background: #f5f5f5;
+  border-bottom: 1px solid #d6d6d6;
+}
+.crTop strong {
+  font-size: 22px;
+  font-weight: 800;
+  margin-right: 8px;
+}
+.crTopic {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: #666;
+}
+.crPreview {
+  display: inline-block;
+  background: #ffcc00;
+  color: #222;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 1px 8px;
+  vertical-align: 3px;
+}
+.crClose {
+  border: 1px solid #bdbdbd;
+  background: #fff;
+  padding: 4px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.crSteps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid #d6d6d6;
+}
+.crSteps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-right: 1px solid #e5e5e5;
+  font-size: 14px;
+  color: #888;
+}
+.crSteps li:last-child {
+  border-right: 0;
+}
+.crSteps b {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  background: #e5e5e5;
+  color: #555;
+  font-weight: 800;
+}
+.crSteps li.is-now {
+  color: #222;
+  font-weight: 700;
+  background: #edf3fc;
+}
+.crSteps li.is-now b {
+  background: #004aad;
+  color: #fff;
+}
+.crSteps li.is-done b {
+  background: #14805a;
+  color: #fff;
+}
+
+.crBody {
+  padding: 20px 18px 22px;
+}
+.crH {
+  margin: 0 0 6px;
+  font-size: 22px;
+  line-height: 1.35;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.crCount {
+  font-size: 14px;
+  font-weight: 700;
+  background: #edf3fc;
+  color: #004aad;
+  padding: 1px 10px;
+}
+.crLead {
+  margin: 0 0 14px;
+  color: #555;
+}
+.crNote {
+  margin: 12px 0 0;
+  font-size: 15px;
+  color: #666;
+}
+
+.crTypes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+.crType {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid #bdbdbd;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.crType strong {
+  font-size: 16px;
+}
+.crType span {
+  font-size: 13px;
+  color: #666;
+}
+.crType.is-on {
+  border: 2px solid #004aad;
+  background: #edf3fc;
+}
+
+.crActions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e5e5e5;
+}
+.crBtn {
+  border: 1px solid #004aad;
+  background: #004aad;
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+.crBtn:disabled {
+  background: #9aa5b5;
+  border-color: #9aa5b5;
+  cursor: not-allowed;
+}
+.crBtnGhost {
+  background: #fff;
+  color: #222;
+  border-color: #bdbdbd;
+}
+.crBtnSm {
+  padding: 7px 14px;
+  font-size: 15px;
+}
+.crLink {
+  border: 0;
+  background: none;
+  color: #004aad;
+  text-decoration: underline;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.crFixList {
+  display: grid;
+  gap: 10px;
+}
+.crFix {
+  border: 1px solid #d6d6d6;
+  border-left: 6px solid #c9302c;
+  padding: 10px 14px;
+  background: #fff;
+}
+.crFix.is-right {
+  border-left-color: #14805a;
+}
+.crFix.is-shown {
+  border-left-color: #e0a800;
+}
+.crFixNo {
+  margin: 0;
+  font-size: 13px;
+  color: #888;
+  font-weight: 700;
+}
+.crSentence {
+  margin: 2px 0 8px;
+  font-size: 17px;
+}
+.crSentence u {
+  text-decoration-color: #c9302c;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  font-weight: 700;
+}
+.crTag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 8px;
+  margin-right: 8px;
+  background: #fde3e3;
+  color: #c9302c;
+  vertical-align: 2px;
+}
+.crTag.is-good {
+  background: #e3f4ea;
+  color: #14805a;
+}
+.crTag.is-shown {
+  background: #fff3cd;
+  color: #7a5a00;
+}
+.crInputRow {
+  display: flex;
+  gap: 8px;
+}
+.crInput {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #999;
+  padding: 7px 10px;
+  font-size: 16px;
+}
+.crInput:focus {
+  outline: 2px solid #004aad;
+  outline-offset: 0;
+}
+.crHint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  margin-top: 8px;
+  font-size: 15px;
+}
+.crHint b {
+  color: #c9302c;
+}
+.crHint span {
+  color: #555;
+}
+.crResult p {
+  margin: 0;
+}
+.crWhy {
+  margin-top: 4px !important;
+  font-size: 15px;
+  color: #555;
+}
+
+.crRoundTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid #bdbdbd;
+  margin-bottom: 10px;
+}
+.crRoundTabs button {
+  border: 0;
+  border-right: 1px solid #bdbdbd;
+  background: #fff;
+  padding: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.crRoundTabs button:last-child {
+  border-right: 0;
+}
+.crRoundTabs button.is-on {
+  background: #004aad;
+  color: #fff;
+  font-weight: 700;
+}
+.crRoundTabs button:disabled {
+  color: #aaa;
+  cursor: not-allowed;
+}
+.crFocusLine {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+.crChip {
+  display: inline-block;
+  background: #ffcc00;
+  border: 1px solid #222;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 0 8px;
+}
+.crAnswers {
+  display: grid;
+  gap: 10px;
+}
+.crAnswer {
+  border: 1px solid #d6d6d6;
+  padding: 10px 14px;
+}
+.crQ {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: #666;
+  font-weight: 700;
+}
+.crA {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.8;
+}
+.crA.is-cue {
+  letter-spacing: 0.5px;
+}
+.crFixed {
+  background: #e3f4ea;
+  color: #14805a;
+  font-weight: 800;
+  padding: 0 2px;
+}
+
+.crPlan {
+  width: 100%;
+  border-collapse: collapse;
+}
+.crPlan th,
+.crPlan td {
+  border: 1px solid #d6d6d6;
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 16px;
+}
+.crPlan th {
+  width: 36%;
+  background: #f5f5f5;
+}
+
+/* Result card at the top of the next report. */
+.crResultCard {
+  border: 2px solid #222;
+  border-left: 10px solid #c9302c;
+  background: #fff;
+  padding: 12px 16px;
+  margin: 0 0 16px;
+  font-family: 'Anuphan', 'Noto Sans Thai', Tahoma, Arial, sans-serif;
+}
+.crResultCard.is-pass {
+  border-left-color: #14805a;
+}
+.crResultCard header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.crResultCard header strong {
+  font-size: 19px;
+}
+.crResultCard header span {
+  font-weight: 700;
+  color: #c9302c;
+}
+.crResultCard.is-pass header span {
+  color: #14805a;
+}
+.crResultNums {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid #d6d6d6;
+}
+.crResultNums div {
+  padding: 8px 10px;
+  border-right: 1px solid #e5e5e5;
+}
+.crResultNums div:last-child {
+  border-right: 0;
+}
+.crResultNums b {
+  display: block;
+  font-size: 22px;
+  color: #004aad;
+  line-height: 1.2;
+}
+.crResultNums span {
+  font-size: 13px;
+  color: #555;
+}
+.crResultNote {
+  margin: 8px 0 4px;
+  font-size: 14px;
+  color: #555;
+}
+
+@media (max-width: 640px) {
+  .crOverlay {
+    padding: 0;
+  }
+  .crSheet {
+    border-left: 0;
+    border-right: 0;
+    min-height: 100%;
+  }
+  .crSteps li span {
+    display: none;
+  }
+  .crSteps li.is-now span {
+    display: inline;
+  }
+  .crResultNums {
+    grid-template-columns: 1fr 1fr;
+  }
+  .crResultNums div:nth-child(2) {
+    border-right: 0;
+  }
+  .crResultNums div:nth-child(-n + 2) {
+    border-bottom: 1px solid #e5e5e5;
+  }
+}

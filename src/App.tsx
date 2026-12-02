@@ -294,6 +294,15 @@ import { READING_NOT_GIVEN_TRICKS } from './readingNotGivenTricks'
 import { READING_DOY_EXPLANATIONS } from './readingDoyExplanations'
 import { highlightPhrasesInText } from './PastelHighlight'
 import { getReadingPassageVocab, type ReadingPassageVocabItem } from './readingPassageVocab'
+import { canUseFeature, isAdminPreviewFeature } from './featureFlags'
+import { CoachedRetryResult, SpeakingCoachedRetry, type CoachedRetryInput } from './SpeakingCoachedRetry'
+import {
+  COACHED_RETRY_STORAGE_KEY,
+  compareCoachedRetry,
+  isComparableRetry,
+  reportKeyFromAnswers,
+  type CoachedRetryContext
+} from './speakingCoachedRetryLogic'
 
 const LISTENING_BUILDER_EXAM_SETS = [
   CAMBRIDGE_10_SECTION_2_EXAM_SET,
@@ -7647,6 +7656,16 @@ function App() {
   const [remainingQuestionSeconds, setRemainingQuestionSeconds] = useState(75)
   const [assessmentResult, setAssessmentResult] = useState<AssessmentResult | null>(null)
   const [reportViewSnapshot, setReportViewSnapshot] = useState<SavedReportSnapshot | null>(null)
+  // ซ้อมแก้ (coached second try): admin-only until the owner releases it in src/featureFlags.ts.
+  const [coachedRetryInput, setCoachedRetryInput] = useState<CoachedRetryInput | null>(null)
+  const [coachedRetryContext, setCoachedRetryContext] = useState<CoachedRetryContext | null>(() => {
+    try {
+      const raw = window.localStorage.getItem(COACHED_RETRY_STORAGE_KEY)
+      return raw ? (JSON.parse(raw) as CoachedRetryContext) : null
+    } catch {
+      return null
+    }
+  })
   const [writingReportSnapshot, setWritingReportSnapshot] = useState<
     WritingReportSnapshot | WritingTask2ReportSnapshot | null
   >(null)
@@ -19040,6 +19059,45 @@ function App() {
     setSelectedTopicId(topicId)
     setPendingStartTopicId(topicId)
     setSelectedExpectedScore('')
+  }
+
+  const canUseCoachedRetry = canUseFeature('speakingCoachedRetry', authSession?.role)
+  // A saved report only knows its topic by title (Part 1 titles can also match the category).
+  const findTopicForCoachedRetry = (title: string) => {
+    const key = title.trim().toLowerCase()
+    if (!key) return null
+    const same = (value?: string) => String(value || '').trim().toLowerCase() === key
+    return (
+      availableTopics.find((topic) => topic.id === selectedTopicId && (same(topic.title) || same(topic.category))) ||
+      availableTopics.find((topic) => same(topic.title)) ||
+      availableTopics.find((topic) => same(topic.category)) ||
+      null
+    )
+  }
+  const clearCoachedRetryContext = () => {
+    try {
+      window.localStorage.removeItem(COACHED_RETRY_STORAGE_KEY)
+    } catch {
+      // Nothing stored, nothing to clear.
+    }
+    setCoachedRetryContext(null)
+  }
+  // Step 4 of ซ้อมแก้: remember what the first try looked like, then start the same topic again
+  // through the normal flow, so the next report can show the before/after.
+  const startCoachedRetryRecording = (context: CoachedRetryContext) => {
+    try {
+      window.localStorage.setItem(COACHED_RETRY_STORAGE_KEY, JSON.stringify(context))
+    } catch {
+      // Full or blocked storage: the retry still works, the comparison just won't show.
+    }
+    setCoachedRetryContext(context)
+    setCoachedRetryInput(null)
+    const topic = findTopicForCoachedRetry(context.topicTitle)
+    if (resetSession() === false) return
+    setReportViewSnapshot(null)
+    setActivePage('workspace')
+    if (context.testMode !== 'full') setSpeakingEntryMode('practice')
+    if (topic) openStartFlowForTopic(topic.id)
   }
 
   const handleTopicBankGridKeyDown = (event: KeyboardEvent) => {
@@ -32587,6 +32645,33 @@ function App() {
                           ]
                           // Repeated mistakes come first; the score and full report open once fixed.
                           const habitDrills = assessmentResult.habitDrills || []
+                          const reportTopicTitle = reportViewSnapshot?.topicTitle || activeTopic?.title || ''
+                          const retryAnswerTexts = answerItems.map((item) => item.punctuatedTranscript || item.rawTranscript || '')
+                          const retryReportKey = reportKeyFromAnswers(retryAnswerTexts)
+                          const coachedRetryComparison =
+                            canUseCoachedRetry &&
+                            useStudentLayout &&
+                            coachedRetryContext &&
+                            isComparableRetry(coachedRetryContext, {
+                              topicTitle: reportTopicTitle,
+                              testMode: selectedTestMode,
+                              reportKey: retryReportKey
+                            })
+                              ? compareCoachedRetry(coachedRetryContext, allGrammarMistakes, retryAnswerTexts)
+                              : null
+                          const openCoachedRetry = () =>
+                            setCoachedRetryInput({
+                              topicTitle: reportTopicTitle,
+                              testMode: selectedTestMode,
+                              mistakes: allGrammarMistakes,
+                              answers: answerItems.map((item, index) => ({
+                                question: item.question || '',
+                                text: retryAnswerTexts[index] || ''
+                              })),
+                              repeatTypes: habitDrills.map((habit) => habit.type),
+                              reportKey: retryReportKey,
+                              canRecordAgain: Boolean(findTopicForCoachedRetry(reportTopicTitle))
+                            })
                           return (
                             <SpeakingHabitGate
                               key={habitStorageKey(habitDrills, assessmentResult.punctuatedTranscript || '')}
@@ -32660,8 +32745,25 @@ function App() {
                               <p className="rptDisclaimerLine">
                                 ⓘ คะแนนนี้ประเมินจากคำตอบวันนี้ ตอนสอบจริงอาจสูงหรือต่ำกว่านี้ได้ — report นี้มีไว้ช่วยให้เห็นจุดที่ต้องพัฒนาครับ
                               </p>
+                              {coachedRetryComparison && coachedRetryContext ? (
+                                <CoachedRetryResult
+                                  context={coachedRetryContext}
+                                  comparison={coachedRetryComparison}
+                                  onDismiss={clearCoachedRetryContext}
+                                />
+                              ) : null}
                               {useStudentLayout && !isTrialUser && (
                                 <nav className="rptActionBar" aria-label="ฝึกต่อ">
+                                  {canUseCoachedRetry && allGrammarMistakes.length > 0 ? (
+                                    <button type="button" className="rptActionBtn is-primary" onClick={openCoachedRetry}>
+                                      🎯 ซ้อมแก้
+                                      <small>
+                                        {isAdminPreviewFeature('speakingCoachedRetry')
+                                          ? 'ทดสอบ · แอดมินเห็นคนเดียว'
+                                          : 'แก้ทีละเรื่อง ซ้อม แล้วอัดใหม่'}
+                                      </small>
+                                    </button>
+                                  ) : null}
                                   <button type="button" className="rptActionBtn is-primary" onClick={() => window.history.back()}>
                                     🔄 ลองข้อนี้อีกครั้ง
                                     {topFixes.length > 0 ? (
@@ -33868,6 +33970,14 @@ function App() {
             </div>
           </div>
         </div>
+      )}
+      {coachedRetryInput && (
+        <SpeakingCoachedRetry
+          input={coachedRetryInput}
+          previewTag={isAdminPreviewFeature('speakingCoachedRetry')}
+          onClose={() => setCoachedRetryInput(null)}
+          onRecordAgain={startCoachedRetryRecording}
+        />
       )}
       {answerReviewModal && (
         <div className="answerReviewOverlay">
