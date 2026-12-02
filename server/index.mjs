@@ -15146,6 +15146,61 @@ app.delete('/api/admin/reading/exams/:examId', requireAdmin, async (req, res) =>
   }
 })
 
+// Admin check: which AI keys the live server uses (last 4 characters only) and whether each
+// answers right now. One tiny request per model, so it costs a fraction of a cent.
+app.get('/api/admin/ai-status', requireAdmin, async (_req, res) => {
+  const keyEnd = (value) => (value ? `…${String(value).trim().slice(-4)}` : 'missing')
+  const ping = async (url, options) => {
+    const started = Date.now()
+    try {
+      const response = await safeFetch(url, options, { timeoutMs: 20000, retries: 0 })
+      const body = await response.text().catch(() => '')
+      const error = response.ok ? '' : (body.match(/"message":\s*"([^"]{0,160})/) || [])[1] || body.slice(0, 160)
+      return { status: response.status, seconds: Math.round((Date.now() - started) / 100) / 10, error }
+    } catch (error) {
+      return { status: 0, seconds: Math.round((Date.now() - started) / 100) / 10, error: String(error?.message || error).slice(0, 120) }
+    }
+  }
+  const geminiKey = String(process.env.GEMINI_API_KEY || '').trim()
+  const geminiModels = [...new Set([GEMINI_DEFAULT_MODEL, GEMINI_DEFAULT_LITE_MODEL, ...GEMINI_ASSESSMENT_MODELS, String(process.env.GEMINI_CLEANUP_MODEL || '').trim()].filter(Boolean))]
+  const gemini = {}
+  if (geminiKey) {
+    await Promise.all(
+      geminiModels.map(async (model) => {
+        gemini[model] = await ping(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${geminiKey}`,
+          { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: 'Say OK' }] }] }) }
+        )
+      })
+    )
+  }
+  const openai = OPENAI_API_KEY
+    ? await ping('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${OPENAI_API_KEY}` },
+        body: JSON.stringify({ model: OPENAI_ASSESSMENT_MODELS[0], max_tokens: 3, messages: [{ role: 'user', content: 'Say OK' }] })
+      })
+    : null
+  return res.json({
+    keys: {
+      gemini: keyEnd(geminiKey),
+      openai: keyEnd(OPENAI_API_KEY),
+      anthropic: keyEnd(process.env.ANTHROPIC_API_KEY)
+    },
+    models: {
+      geminiMain: GEMINI_DEFAULT_MODEL,
+      geminiLite: GEMINI_DEFAULT_LITE_MODEL,
+      geminiCleanup: String(process.env.GEMINI_CLEANUP_MODEL || '') || null,
+      geminiAssessment: String(process.env.GEMINI_ASSESSMENT_MODEL || '') || null,
+      openai: OPENAI_ASSESSMENT_MODELS[0] || null
+    },
+    gemini,
+    openai,
+    geminiBusyForSeconds: Math.max(0, Math.round((geminiBusyUntil - Date.now()) / 1000)),
+    retiredGeminiModels: [...retiredGeminiModels]
+  })
+})
+
 app.get('/api/health', (_, res) => {
   res.json({ ok: true })
 })
