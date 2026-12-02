@@ -295,6 +295,7 @@ import { READING_DOY_EXPLANATIONS } from './readingDoyExplanations'
 import { highlightPhrasesInText } from './PastelHighlight'
 import { getReadingPassageVocab, type ReadingPassageVocabItem } from './readingPassageVocab'
 import { canUseFeature, isAdminPreviewFeature } from './featureFlags'
+import { accessEndedMessage, isRejectedSignIn } from './authRestore'
 import { CoachedRetryResult, SpeakingCoachedRetry, type CoachedRetryInput } from './SpeakingCoachedRetry'
 import {
   COACHED_RETRY_STORAGE_KEY,
@@ -7397,6 +7398,8 @@ function App() {
   const [authSession, setAuthSession] = useState<AuthSession | null>(null)
   const [writingAnalyticsContext, setWritingAnalyticsContext] = useState<EngagementContext | null>(null)
   const [isAuthLoading, setIsAuthLoading] = useState(true)
+  // False until the saved sign-in has been checked once on page load.
+  const authRestoreSettledRef = useRef(false)
   const [userEmailInput, setUserEmailInput] = useState('')
   const [userPasswordInput, setUserPasswordInput] = useState('')
   const [forgotPasswordMode, setForgotPasswordMode] = useState(false)
@@ -8176,6 +8179,44 @@ function App() {
     } catch (error) {
       throw new Error(describeFetchFailure(url, error))
     }
+  }
+
+  // Re-check a saved sign-in. "rejected" = the server says this sign-in is no good (bad or
+  // expired token, or the course access ended) — the only case that should log someone out.
+  // "unreachable" = network trouble or a server error; one retry covers a cold start.
+  const refreshStoredSession = async (
+    refreshToken: string
+  ): Promise<
+    | { kind: 'ok'; payload: AuthApiResponse }
+    | { kind: 'rejected'; message: string }
+    | { kind: 'unreachable' }
+  > => {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      let response: Response | null = null
+      try {
+        response = await fetch('/api/auth/refresh', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken })
+        })
+      } catch {
+        response = null
+      }
+      if (response?.ok) {
+        try {
+          return { kind: 'ok', payload: (await response.json()) as AuthApiResponse }
+        } catch {
+          response = null
+        }
+      }
+      if (response) {
+        const body = await response.json().catch(() => ({}))
+        const message = String(body?.error?.message || '')
+        if (isRejectedSignIn(response.status, message)) return { kind: 'rejected', message: accessEndedMessage(message) }
+      }
+      if (attempt === 0) await new Promise((resolve) => window.setTimeout(resolve, 1500))
+    }
+    return { kind: 'unreachable' }
   }
 
   const loadManagedLearners = async (accessToken = authSession?.accessToken) => {
@@ -11849,37 +11890,59 @@ function App() {
   }, [attemptStage])
 
   useEffect(() => {
+    // Opening the app re-checks the saved sign-in. Only a rejected or expired sign-in may log
+    // the person out. Before Dec 2026 any failure did: one admin list that failed to load, a
+    // slow server, or closing the tab mid-check all signed the owner out.
     const restoreSession = async () => {
       const storedSession = localStorage.getItem(AUTH_SESSION_KEY)
       if (!storedSession) {
+        authRestoreSettledRef.current = true
         setIsAuthLoading(false)
         return
       }
       try {
-        const parsed = JSON.parse(storedSession) as Partial<AuthSession>
+        let parsed: Partial<AuthSession> | null = null
+        try {
+          parsed = JSON.parse(storedSession) as Partial<AuthSession>
+        } catch {
+          parsed = null
+        }
         if (!parsed?.refreshToken) {
           localStorage.removeItem(AUTH_SESSION_KEY)
-          setIsAuthLoading(false)
           return
         }
-        const payload = await fetchJson<AuthApiResponse>('/api/auth/refresh', {
-          method: 'POST',
-          body: JSON.stringify({ refreshToken: parsed.refreshToken })
-        })
-        setAuthStateFromPayload(payload)
-        if (payload.session.role === 'admin') {
-          await loadManagedLearners(payload.session.accessToken)
-          await loadAdminSupportReports(payload.session.accessToken)
-          await loadAdminAssessmentReports(payload.session.accessToken)
-          await loadAdminReadingPdoyProgress(payload.session.accessToken)
-          await loadAdminTtsCatalog(payload.session.accessToken)
-        } else if (payload.session.role === 'student') {
-          await loadMySupportReports(payload.session.accessToken)
+        const result = await refreshStoredSession(parsed.refreshToken)
+        if (result.kind === 'rejected') {
+          localStorage.removeItem(AUTH_SESSION_KEY)
+          setAuthSession(null)
+          if (result.message) setAuthError(result.message)
+          return
         }
-      } catch {
-        localStorage.removeItem(AUTH_SESSION_KEY)
-        setAuthSession(null)
+        if (result.kind === 'unreachable') {
+          // Keep the saved sign-in: the next reload tries again.
+          setAuthError('ตอนนี้เชื่อมต่อระบบไม่ได้ กรุณารีเฟรชหน้านี้อีกครั้ง (ยังไม่ได้ออกจากระบบ)')
+          return
+        }
+        const payload = result.payload
+        setAuthStateFromPayload(payload)
+        // Extra lists for the signed-in person. Each may fail on its own; none signs anyone out.
+        const accessToken = payload.session.accessToken
+        const loaders =
+          payload.session.role === 'admin'
+            ? [loadManagedLearners, loadAdminSupportReports, loadAdminAssessmentReports, loadAdminReadingPdoyProgress, loadAdminTtsCatalog]
+            : payload.session.role === 'student'
+              ? [loadMySupportReports]
+              : []
+        const loaded = await Promise.allSettled(loaders.map((load) => load(accessToken)))
+        loaded.forEach((item) => {
+          if (item.status === 'rejected') console.warn('[auth] signed in, but a list did not load:', item.reason)
+        })
+      } catch (error) {
+        // Something unexpected: keep the saved sign-in rather than logging the person out.
+        console.warn('[auth] could not restore the saved sign-in:', error)
+        setAuthError('ตอนนี้เชื่อมต่อระบบไม่ได้ กรุณารีเฟรชหน้านี้อีกครั้ง (ยังไม่ได้ออกจากระบบ)')
       } finally {
+        authRestoreSettledRef.current = true
         setIsAuthLoading(false)
       }
     }
@@ -11889,7 +11952,9 @@ function App() {
 
   useEffect(() => {
     if (!authSession) {
-      localStorage.removeItem(AUTH_SESSION_KEY)
+      // While the saved sign-in is still being checked there is no session in memory yet;
+      // deleting the saved one then would sign the person out if they close or reload the tab.
+      if (authRestoreSettledRef.current) localStorage.removeItem(AUTH_SESSION_KEY)
       return
     }
     localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(authSession))
