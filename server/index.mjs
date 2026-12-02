@@ -11789,22 +11789,70 @@ const transcribeWithGoogle = async ({ audioBase64, audioMimeType, usageTracker }
   )
 }
 
+// ── Gemini health: switch to OpenAI fast on a bad Gemini day ───────────────────────────
+// 2 Dec 2026: Gemini answered "503 high demand" and the old lite model "404 no longer
+// available". Every helper waited up to 45 s × 2 tries × 2 models on Gemini before using
+// OpenAI, and one test makes several such calls in a row, so grading took 2–5 minutes and
+// sometimes passed Vercel's 300 s limit (504) — the student saw "ระบบตรวจไม่สำเร็จ".
+// Now, when OpenAI is set up: one short try on Gemini; after a busy/timeout answer, skip
+// Gemini entirely for 2 minutes; never call a model Google has retired.
+const GEMINI_FAST_TIMEOUT_MS = 15000
+const GEMINI_BUSY_COOLDOWN_MS = 2 * 60 * 1000
+const retiredGeminiModels = new Set()
+let geminiBusyUntil = 0
+
+/** True when Gemini was busy a moment ago and OpenAI can take the call instead. */
+const shouldSkipGemini = () => hasOpenAIScoring && Date.now() < geminiBusyUntil
+
+/** Remember why a Gemini call failed: retired model → never again; busy/timeout → pause Gemini. */
+const noteGeminiFailure = (model, status, body = '') => {
+  if (status === 404 || /no longer available|is not found|not supported/i.test(String(body))) {
+    retiredGeminiModels.add(model)
+    return
+  }
+  if (status === 0 || status === 429 || status === 500 || status === 503 || status === 504) {
+    geminiBusyUntil = Date.now() + GEMINI_BUSY_COOLDOWN_MS
+  }
+}
+
+/** Models still worth trying; with an OpenAI backup only the first one (they share one key). */
+const liveGeminiModels = (models) => {
+  const live = [...new Set(models.map((model) => String(model || '').trim()).filter(Boolean))].filter(
+    (model) => !retiredGeminiModels.has(model)
+  )
+  return hasOpenAIScoring ? live.slice(0, 1) : live
+}
+
+const geminiFetchLimits = () =>
+  hasOpenAIScoring
+    ? { timeoutMs: GEMINI_FAST_TIMEOUT_MS, retries: 0, retryDelayMs: 700 }
+    : { timeoutMs: 45000, retries: 1, retryDelayMs: 700 }
+
+/** safeFetch for Gemini: a timeout is recorded as "busy" instead of crashing the caller. */
+const fetchGemini = async (model, url, options, limits) => {
+  try {
+    return await safeFetch(url, options, limits)
+  } catch (error) {
+    noteGeminiFailure(model, 0)
+    return { ok: false, status: 0, text: async () => `timeout or network error: ${error?.message || error}` }
+  }
+}
+
 const callGemini = async (prompt, usageTracker) => {
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) throw new Error('Missing GEMINI_API_KEY')
-  const candidates = GEMINI_ASSESSMENT_MODELS
+  if (shouldSkipGemini()) throw new Error('Gemini was busy a moment ago; using the backup model.')
   const tried = []
   // When the OpenAI backup is available we keep Gemini on a short leash: one shot
-  // per model with a ~20s timeout, so a slow or quota-limited Gemini fails over to
-  // the fast backup in seconds instead of making the student wait 60-100s+.
+  // on one model, so a slow or overloaded Gemini fails over to the fast backup in
+  // seconds instead of making the student wait 60-100s+.
   const geminiTimeoutMs = hasOpenAIScoring ? 20000 : 65000
-  // With a backup available, don't walk the whole Gemini model list (they share one
-  // quota/key and similar latency) — try the primary model, then fail over.
-  const modelList = hasOpenAIScoring ? [...new Set(candidates)].slice(0, 1) : [...new Set(candidates)]
+  const modelList = liveGeminiModels(GEMINI_ASSESSMENT_MODELS)
   for (const model of modelList) {
     const maxAttempts = hasOpenAIScoring ? 1 : 4
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-      const response = await safeFetch(
+      const response = await fetchGemini(
+        model,
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${apiKey}`,
         {
           method: 'POST',
@@ -11845,6 +11893,7 @@ const callGemini = async (prompt, usageTracker) => {
       }
       const body = await response.text().catch(() => '')
       tried.push(`${model}#${attempt}: ${response.status} ${body.slice(0, 120)}`)
+      noteGeminiFailure(model, response.status, body)
       // A 429 is a project-wide quota cap on this API key, so every other Gemini
       // model will 429 too. When the OpenAI backup exists, stop hammering Gemini
       // and fail over immediately instead of walking the whole model list.
@@ -12070,9 +12119,11 @@ const callGeminiText = async (prompt, usageTracker, operation = 'text') => {
     String(process.env.GEMINI_TEXT_MODEL || process.env.GEMINI_ASSESSMENT_MODEL || GEMINI_DEFAULT_MODEL).trim(),
     GEMINI_DEFAULT_MODEL
   ].filter(Boolean)
+  if (shouldSkipGemini()) throw new Error('Gemini was busy a moment ago; using the backup model.')
   const tried = []
-  for (const model of [...new Set(candidates)]) {
-    const response = await safeFetch(
+  for (const model of liveGeminiModels(candidates)) {
+    const response = await fetchGemini(
+      model,
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${apiKey}`,
       {
         method: 'POST',
@@ -12082,11 +12133,12 @@ const callGeminiText = async (prompt, usageTracker, operation = 'text') => {
           generationConfig: { temperature: 0.1 }
         })
       },
-      { timeoutMs: 45000, retries: 1, retryDelayMs: 700 }
+      geminiFetchLimits()
     )
     if (!response.ok) {
       const body = await response.text().catch(() => '')
       tried.push(`${model}: ${response.status} ${body.slice(0, 120)}`)
+      noteGeminiFailure(model, response.status, body)
       continue
     }
     const data = await response.json()
@@ -12118,9 +12170,11 @@ const callGeminiCleanupText = async (prompt, usageTracker) => {
     String(process.env.GEMINI_CLEANUP_MODEL || GEMINI_DEFAULT_LITE_MODEL).trim(),
     GEMINI_DEFAULT_MODEL
   ].filter(Boolean)
+  if (shouldSkipGemini()) throw new Error('Gemini was busy a moment ago; using the backup model.')
   const tried = []
-  for (const model of [...new Set(candidates)]) {
-    const response = await safeFetch(
+  for (const model of liveGeminiModels(candidates)) {
+    const response = await fetchGemini(
+      model,
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${apiKey}`,
       {
         method: 'POST',
@@ -12130,11 +12184,12 @@ const callGeminiCleanupText = async (prompt, usageTracker) => {
           generationConfig: { temperature: 0.1 }
         })
       },
-      { timeoutMs: 45000, retries: 1, retryDelayMs: 700 }
+      geminiFetchLimits()
     )
     if (!response.ok) {
       const body = await response.text().catch(() => '')
       tried.push(`${model}: ${response.status} ${body.slice(0, 120)}`)
+      noteGeminiFailure(model, response.status, body)
       continue
     }
     const data = await response.json()
@@ -16252,7 +16307,24 @@ const runAssessment = async (
   const punctuationErrors = []
   onProgress(22, 'Resolving likely transcript mishears without correcting student grammar.')
   onProgress(30, 'Collecting information on fluency and coherence.')
-  const punctuationProviders = [{ name: 'gemini-cleanup', call: callGeminiCleanupText }]
+  // Gemini first; when Gemini is busy, OpenAI tidies the transcript instead of leaving it raw.
+  // OpenAI is pinned to JSON output here, so the prompt asks for {"text": "..."}.
+  const callOpenAICleanupText = async (cleanupPrompt, tracker) => {
+    const payload = parseModelJson(
+      await callOpenAIText(
+        `${cleanupPrompt}\n\nReturn only JSON in this exact shape: {"text": "<the full cleaned transcript>"}`,
+        tracker,
+        'cleanup'
+      )
+    )
+    const text = String(payload?.text || '').trim()
+    if (!text) throw new Error('OpenAI cleanup returned no text')
+    return text
+  }
+  const punctuationProviders = [
+    { name: 'gemini-cleanup', call: callGeminiCleanupText },
+    ...(hasOpenAIScoring ? [{ name: 'openai-cleanup', call: callOpenAICleanupText }] : [])
+  ]
   const normalizedQuestionResponses = Array.isArray(questionResponses)
     ? questionResponses
         .map((item) => ({
