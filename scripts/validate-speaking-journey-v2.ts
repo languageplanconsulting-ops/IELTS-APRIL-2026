@@ -12,6 +12,7 @@ import {
   targetBandNumber,
   targetLabel
 } from '../src/speakingJourneyV2'
+import { SPEAKING_BAND_TIPS, bandTipsFor } from '../src/speakingBandTips'
 
 // ── the switch: admins only until the owner releases it ────────────────────────────────────
 assert.equal(canUseFeature('speakingJourneyV2', 'admin'), true)
@@ -97,5 +98,31 @@ assert.deepEqual(
   ['subject-verb', 'article'],
   'Repeat types first, then by size.'
 )
+
+// ── P'Doy's band tips: every band, 3 skills, plain bullets + real example sentences ────────
+for (const id of ['band5', 'band55', 'band6', 'band65', 'band7', 'band75', 'band8', 'band85']) {
+  const groups = bandTipsFor(id)
+  assert.deepEqual(groups.map((group) => group.skill), ['Grammar', 'Vocabulary', 'Fluency'], `${id}: three skills in order`)
+  for (const group of groups) {
+    assert.ok(group.title.trim(), `${id} ${group.skill}: has a title`)
+    assert.ok(group.points.length >= 1 && group.points.length <= 4, `${id} ${group.skill}: 1–4 short points`)
+    assert.ok(group.examples.length >= 1, `${id} ${group.skill}: at least one example sentence`)
+    for (const point of group.points) {
+      assert.ok(!/Recommendation|subordinating|referencing|lexical error/i.test(point), `${id}: no grammar-book wording: ${point}`)
+      assert.ok(point.length <= 90, `${id}: point is short: ${point}`)
+    }
+    for (const example of group.examples) {
+      assert.match(example.en, /^[A-Z].*[.?!]$/, `${id}: example is a full sentence: ${example.en}`)
+      assert.ok(!/[\u0E00-\u0E7F]/.test(example.en), `${id}: example is English only: ${example.en}`)
+      assert.ok(!/ respectively/.test(example.en) || /, respectively/.test(example.en))
+    }
+  }
+}
+assert.deepEqual(bandTipsFor('explore'), [], '"Just testing" has no band tips.')
+assert.equal(Object.keys(SPEAKING_BAND_TIPS).length, 8)
+// Part 3 passive is part of the Band 7+ rule, so each of those bands shows one.
+for (const id of ['band7', 'band75', 'band8', 'band85']) {
+  assert.ok(bandTipsFor(id)[0].examples.some((example) => /passive/.test(example.note || '')), `${id}: a Part 3 passive example`)
+}
 
 console.log('speaking journey v2 checks passed')

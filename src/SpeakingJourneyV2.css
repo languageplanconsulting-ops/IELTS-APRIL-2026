@@ -497,31 +497,6 @@
   padding: 10px 12px;
   margin: 0;
 }
-.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Tips {
-  margin-top: 12px;
-  border: 1px solid #d6d6d6;
-  padding: 10px 14px;
-}
-.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Tips h4 {
-  margin: 0 0 6px;
-  font-size: 1rem;
-  font-weight: 800;
-}
-.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Tips ol {
-  margin: 0;
-  padding-left: 20px;
-}
-.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Tips li {
-  margin: 4px 0;
-}
-.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Tips li b {
-  display: block;
-}
-.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Tips li span {
-  display: block;
-  color: #555;
-  font-size: 0.92rem;
-}
 .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Watch .v2StartBtn {
   margin-top: 14px;
   width: 100%;
@@ -713,4 +688,438 @@ body.speakingV2Live {
   .v2LiveActions button {
     flex: 1;
   }
+}
+
+/* P'Doy's band tips (watch-first box and the band pop-up) -------------------- */
+:is(.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme, .speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay) .v2Tips {
+  margin-top: 12px;
+  border: 1px solid #d6d6d6;
+  background: #fff;
+  padding: 12px 14px 4px;
+  text-align: left;
+}
+:is(.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme, .speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay) .v2Tips h4 {
+  margin: 0 0 10px !important;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  color: #222 !important;
+}
+:is(.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme, .speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay) .v2TipGroup {
+  border-top: 1px solid #e2e2e2;
+  padding: 10px 0 12px;
+}
+:is(.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme, .speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay) .v2TipHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 4px !important;
+  font-size: 1rem !important;
+  color: #222 !important;
+}
+:is(.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme, .speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay) .v2TipSkill {
+  display: inline-block;
+  background: #004aad !important;
+  color: #fff !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+  padding: 1px 8px;
+}
+:is(.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme, .speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay) .v2TipPoints {
+  margin: 0 0 8px !important;
+  padding-left: 20px !important;
+  list-style: disc !important;
+}
+:is(.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme, .speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay) .v2TipPoints li {
+  margin: 2px 0 !important;
+  font-size: 0.96rem !important;
+  line-height: 1.55 !important;
+  color: #333 !important;
+  list-style: disc !important;
+  display: list-item !important;
+}
+:is(.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme, .speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay) .v2TipExamples {
+  background: #fff8d6;
+  border-left: 4px solid #ffcc00;
+  padding: 6px 10px;
+}
+:is(.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme, .speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay) .v2TipExLabel {
+  display: block;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  color: #6b5b00 !important;
+  margin-bottom: 2px;
+}
+:is(.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme, .speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay) .v2TipExamples p {
+  margin: 2px 0 !important;
+  font-size: 0.98rem !important;
+  line-height: 1.5 !important;
+  color: #1d3a6b !important;
+  font-weight: 600 !important;
+}
+:is(.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme, .speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay) .v2TipExamples i {
+  margin-left: 8px;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.72rem;
+  color: #fff;
+  background: #6b6b6b;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+.speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay .expectedScoreDetailPanel .v2Tips {
+  margin-top: 8px;
+}
+
+/* แก้ wait: the grading card -------------------------------------------- */
+.speakingV2Body .loadingModalOverlay.loadingModalOverlay.loadingModalOverlay.v2LoadingOverlay {
+  background: rgba(20, 20, 20, 0.5) !important;
+  backdrop-filter: none !important;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingCard {
+  width: min(560px, calc(100vw - 32px));
+  margin: auto;
+  background: #fff;
+  border: 1px solid #999;
+  border-top: 6px solid #004aad;
+  padding: 20px 22px 16px;
+  color: #222;
+  text-align: left;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingEyebrow {
+  display: inline-block;
+  margin: 0 0 6px !important;
+  background: #004aad !important;
+  color: #fff !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  padding: 2px 10px;
+}
+.speakingV2Body .v2LoadingOverlay h3 {
+  margin: 0 0 12px !important;
+  font-size: 1.35rem !important;
+  font-weight: 800 !important;
+  color: #222 !important;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingPercent {
+  font-size: 2.4rem !important;
+  font-weight: 800 !important;
+  color: #004aad !important;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingEta {
+  font-size: 0.95rem !important;
+  color: #555 !important;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingTrack {
+  height: 12px;
+  margin: 10px 0 12px;
+  background: #e8f0fc;
+  border: 1px solid #b9cdea;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingTrack i {
+  display: block;
+  height: 100%;
+  background: #004aad;
+  transition: width 0.4s linear;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingSteps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  list-style: none !important;
+  border: 1px solid #d6d6d6;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingSteps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  font-size: 0.9rem !important;
+  color: #999 !important;
+  border-right: 1px solid #d6d6d6;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingSteps li:last-child {
+  border-right: 0;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingSteps li span {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid currentColor;
+  font-size: 0.75rem !important;
+  font-weight: 700;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingSteps li.is-active {
+  color: #004aad !important;
+  font-weight: 700;
+  background: #e8f0fc;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingSteps li.is-done {
+  color: #1f7a3a !important;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingSteps li.is-done span {
+  background: #1f7a3a;
+  border-color: #1f7a3a;
+  color: #fff !important;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingStatus {
+  margin: 0 0 12px !important;
+  font-size: 0.95rem !important;
+  color: #444 !important;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingFact {
+  background: #fff8d6;
+  border: 2px solid #222;
+  border-left: 10px solid #ffcc00;
+  padding: 12px 14px;
+  animation: v2FactIn 0.35s ease-out;
+}
+@keyframes v2FactIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingFactTag {
+  display: inline-block;
+  background: #ffcc00;
+  color: #222 !important;
+  font-size: 0.8rem !important;
+  font-weight: 800 !important;
+  padding: 1px 8px;
+  margin-bottom: 6px;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingFactText {
+  margin: 0 0 6px !important;
+  font-size: 1.1rem !important;
+  font-weight: 700 !important;
+  line-height: 1.55 !important;
+  color: #222 !important;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingFactTip {
+  margin: 0 !important;
+  font-size: 0.98rem !important;
+  line-height: 1.5 !important;
+  color: #1d3a6b !important;
+}
+.speakingV2Body .v2LoadingOverlay .v2LoadingHint {
+  margin: 12px 0 0 !important;
+  font-size: 0.82rem !important;
+  color: #6b6b6b !important;
+}
+
+/* 3-2-1 countdown -------------------------------------------------------- */
+.speakingV2Body .questionCountdownOverlay.questionCountdownOverlay.questionCountdownOverlay {
+  background: rgba(20, 20, 20, 0.5) !important;
+  backdrop-filter: none !important;
+}
+.speakingV2Body .questionCountdownOverlay.questionCountdownOverlay.questionCountdownOverlay .questionCountdownCard {
+  min-width: min(360px, calc(100vw - 32px)) !important;
+  background: #fff !important;
+  border: 1px solid #999 !important;
+  border-top: 6px solid #004aad !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 18px 28px 22px !important;
+  text-align: center !important;
+}
+.speakingV2Body .questionCountdownOverlay.questionCountdownOverlay.questionCountdownOverlay .questionCountdownLabel {
+  display: inline-block !important;
+  background: #004aad !important;
+  color: #fff !important;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  padding: 2px 10px !important;
+  margin: 0 0 6px !important;
+}
+.speakingV2Body .questionCountdownOverlay.questionCountdownOverlay.questionCountdownOverlay .questionCountdownNumber {
+  font-size: 5.5rem !important;
+  font-weight: 800 !important;
+  line-height: 1.05 !important;
+  color: #222 !important;
+  letter-spacing: 0 !important;
+  text-shadow: none !important;
+  margin: 0 !important;
+}
+.speakingV2Body .questionCountdownOverlay.questionCountdownOverlay.questionCountdownOverlay .questionCountdownCard-go .questionCountdownNumber {
+  color: #004aad !important;
+}
+.speakingV2Body .questionCountdownOverlay.questionCountdownOverlay.questionCountdownOverlay .questionCountdownSub {
+  margin: 2px 0 0 !important;
+  font-size: 1.1rem !important;
+  font-weight: 700 !important;
+  color: #222 !important;
+}
+
+/* กำลังเตรียมห้องสอบ (mic check + question audio) ------------------------- */
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay {
+  background: rgba(20, 20, 20, 0.5) !important;
+  backdrop-filter: none !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay,
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay * {
+  font-family: var(--cl-font, 'Sarabun', Tahoma, sans-serif) !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchCard {
+  background: #fff !important;
+  border: 1px solid #999 !important;
+  border-top: 6px solid #004aad !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #222 !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchEyebrow {
+  display: inline-block !important;
+  width: fit-content !important;
+  background: #004aad !important;
+  color: #fff !important;
+  padding: 2px 10px !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.04em !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchTitle {
+  color: #222 !important;
+  font-weight: 800 !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchLead {
+  color: #555 !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchSteps {
+  border: 1px solid #d6d6d6 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchStep {
+  background: #fff !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e2e2e2 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchStep:last-child {
+  border-bottom: 0 !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchStep-pending {
+  color: #999 !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay :is(.examLaunchStep-active, .examLaunchStep-blocked) {
+  background: #e8f0fc !important;
+  border-left: 6px solid #004aad !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchStep-error {
+  background: #fdecea !important;
+  border-left: 6px solid #c9302c !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchStepMark {
+  border-radius: 0 !important;
+  border: 1px solid #999 !important;
+  background: #fff !important;
+  color: #222 !important;
+  box-shadow: none !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchStep-done .examLaunchStepMark {
+  background: #1f7a3a !important;
+  border-color: #1f7a3a !important;
+  color: #fff !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay :is(.examLaunchStep-active, .examLaunchStep-blocked) .examLaunchStepMark {
+  background: #004aad !important;
+  border-color: #004aad !important;
+  color: #fff !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchStepTitle {
+  color: #222 !important;
+  font-weight: 700 !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchStep-pending .examLaunchStepTitle {
+  color: #999 !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchStepDetail {
+  color: #555 !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchQuestion {
+  background: #fff8d6 !important;
+  border: 2px solid #222 !important;
+  border-left: 10px solid #ffcc00 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #222 !important;
+  font-weight: 700 !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay :is(.examLaunchPrimaryBtn, .examLaunchGhostBtn) {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  font-weight: 700 !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchPrimaryBtn {
+  background: #004aad !important;
+  border: 1px solid #004aad !important;
+  color: #fff !important;
+}
+.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchGhostBtn {
+  background: #fff !important;
+  border: 1px solid #999 !important;
+  color: #222 !important;
+}
+
+@media (max-width: 700px) {
+  .speakingV2Body .v2LoadingOverlay .v2LoadingSteps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .speakingV2Body .v2LoadingOverlay .v2LoadingSteps li:nth-child(2) {
+    border-right: 0;
+  }
+  .speakingV2Body .v2LoadingOverlay .v2LoadingSteps li:nth-child(-n + 2) {
+    border-bottom: 1px solid #d6d6d6;
+  }
+}
+
+/* "use the note box" tip on the watch-first screen ----------------------- */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2NoteTip {
+  margin-top: 12px;
+  background: #e8f0fc;
+  border: 1px solid #b9cdea;
+  border-left: 6px solid #004aad;
+  padding: 10px 14px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2NoteTip p {
+  margin: 0 0 4px !important;
+  font-size: 0.96rem !important;
+  color: #333 !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2NoteTip .v2NoteTipHead {
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  color: #222 !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2NoteTip ul {
+  margin: 4px 0 6px !important;
+  padding-left: 20px !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2NoteTip li {
+  margin: 3px 0 !important;
+  font-size: 0.96rem !important;
+  line-height: 1.55 !important;
+  color: #333 !important;
+  list-style: disc !important;
+  display: list-item !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2NoteTip li i {
+  font-style: normal;
+  font-weight: 600;
+  color: #1d3a6b;
 }

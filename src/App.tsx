@@ -309,6 +309,7 @@ import {
   targetLabel
 } from './speakingJourneyV2'
 import './SpeakingJourneyV2.css'
+import { bandTipsFor } from './speakingBandTips'
 import { CoachedRetryResult, SpeakingCoachedRetry, type CoachedRetryInput } from './SpeakingCoachedRetry'
 import {
   COACHED_RETRY_STORAGE_KEY,
@@ -7413,6 +7414,38 @@ function V2Fold({ enabled, children }: { enabled: boolean; children: ReactNode }
       <summary>ทำไมได้ band นี้ · รายละเอียดคะแนนแต่ละด้าน</summary>
       <div className="v2WhyBandBody">{children}</div>
     </details>
+  )
+}
+
+// New Speaking journey: P'Doy's tips for the chosen band, as plain bullets + example sentences.
+function V2BandTips({ targetId, heading }: { targetId: string | null | undefined; heading?: string }) {
+  const groups = bandTipsFor(targetId)
+  if (!groups.length) return null
+  return (
+    <div className="v2Tips">
+      <h4>{heading || `ทริกจากพี่ดอย · เป้า ${targetLabel(targetId)}`}</h4>
+      {groups.map((group) => (
+        <section key={group.skill} className="v2TipGroup">
+          <p className="v2TipHead">
+            <span className="v2TipSkill">{group.skill}</span>
+            <b>{group.title}</b>
+          </p>
+          <ul className="v2TipPoints">
+            {group.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+          <div className="v2TipExamples">
+            <span className="v2TipExLabel">ลองพูดแบบนี้</span>
+            {group.examples.map((example) => (
+              <p key={example.en} lang="en">
+                “{example.en}”{example.note ? <i>{example.note}</i> : null}
+              </p>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
   )
 }
 
@@ -18129,8 +18162,7 @@ function App() {
       if (useDirectAssessmentFlow) {
         setAssessmentRuntimeMessages([
           'กำลังตรวจ transcript และจัดรูปประโยคสำหรับการประเมิน',
-          'กำลังประเมิน Grammar, Vocabulary และ Fluency ด้วย direct assessment flow',
-          'Vercel mode: ระบบจะสร้าง report ครบในคำขอนี้โดยตรง'
+          'กำลังประเมิน Grammar, Vocabulary และ Fluency'
         ])
         const directResponse = await fetch('/api/assess', {
           method: 'POST',
@@ -31927,23 +31959,29 @@ function App() {
                   ) : (
                     <p className="v2WatchEmpty">หัวข้อนี้ยังไม่มีวิดีโอของพี่ดอย · ดูทริกสำหรับเป้าของน้องด้านล่าง แล้วใช้คำศัพท์แนะนำ</p>
                   )}
-                  {(() => {
-                    const tips = EXPECTED_SCORE_OPTIONS.find((option) => option.id === selectedExpectedScore)?.bullets || []
-                    if (!tips.length) return null
-                    return (
-                      <div className="v2Tips">
-                        <h4>ทริกจากพี่ดอยสำหรับ {targetLabel(selectedExpectedScore)}</h4>
-                        <ol>
-                          {tips.map((tip, index) => (
-                            <li key={`v2-tip-${index}`}>
-                              <b>{tip.point}</b>
-                              <span>{tip.example.replace(/^P['’]Doy['’]s Recommendation:\s*/i, '')}</span>
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-                    )
-                  })()}
+                  <V2BandTips targetId={selectedExpectedScore} />
+                  <div className="v2NoteTip">
+                    <p className="v2NoteTipHead">📝 เลื่อนลงไป จะเจอกล่องจดโน้ตของแต่ละคำถาม</p>
+                    <p>พี่แนะนำให้ใช้ก่อนเริ่มพูดนะ:</p>
+                    <ul>
+                      <li>
+                        <b>Grammar</b> · เขียนประโยคแรกให้ถูกก่อน เช่น เรื่องอดีตใช้ V2: <i lang="en">When I was a child, I went …</i>
+                      </li>
+                      <li>
+                        <b>Vocabulary</b> · จดคำที่อยากใช้ 2–3 คำ เช่น <i lang="en">spare time, a great way to unwind</i>
+                      </li>
+                      <li>
+                        <b>เตรียมพูด</b> · จดสั้น ๆ: คำตอบ → เหตุผล → ตัวอย่าง
+                      </li>
+                    </ul>
+                    <button
+                      type="button"
+                      className="v2LinkBtn"
+                      onClick={() => document.querySelector('.prepNotebookCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                    >
+                      ↓ ไปที่กล่องจดโน้ต
+                    </button>
+                  </div>
                   <button type="button" className="v2StartBtn" onClick={() => void skipPreparation()}>
                     ถึงตาน้อง · เริ่มพูด →
                   </button>
@@ -34106,7 +34144,70 @@ function App() {
         </section>
       )}
 
-      {attemptStage === 'assessing' && (
+      {attemptStage === 'assessing' && isSpeakingV2 && (() => {
+        // New journey: one plain card. The status line and the "รู้ไหม?" fact (from past
+        // English Plan reports and the IELTS marking rules) are shown apart, so a fact stays
+        // on screen long enough to read.
+        const isFactLine = (line?: { th: string }) => Boolean(line?.th.startsWith('รู้ไหม?'))
+        const cursor = loadingPhraseCursor % analysisLoadingMessages.length
+        let statusLine: { th: string; en: string } | undefined
+        let factLine: { th: string; en: string } | undefined
+        for (let index = cursor; index >= 0 && (!statusLine || !factLine); index -= 1) {
+          const line = analysisLoadingMessages[index]
+          if (isFactLine(line)) factLine = factLine || line
+          else statusLine = statusLine || line
+        }
+        factLine = factLine || analysisLoadingMessages.find(isFactLine)
+        const steps = [
+          { at: 10, label: 'ถอดเสียง' },
+          { at: 40, label: 'หาจุดผิด' },
+          { at: 70, label: 'ให้คะแนน' },
+          { at: 90, label: 'ทำรายงาน' }
+        ]
+        return (
+          <div className="loadingModalOverlay v2LoadingOverlay" role="status" aria-live="polite">
+            <div className="v2LoadingCard">
+              <p className="v2LoadingEyebrow">ส่งตรวจแล้ว</p>
+              <h3>กำลังตรวจคำตอบของน้อง</h3>
+              <div className="v2LoadingRow">
+                <b className="v2LoadingPercent">{roundedAssessmentProgress}%</b>
+                <span className="v2LoadingEta">
+                  {isFullMockAssessmentLoading
+                    ? `Full Mock ใช้เวลาได้ถึง 5 นาที · เหลือ ${formattedAssessmentCountdown}`
+                    : roundedAssessmentProgress < 100
+                      ? `อีกประมาณ ${Math.max(5, Math.round((100 - roundedAssessmentProgress) * 0.6))} วินาที`
+                      : 'เสร็จแล้ว'}
+                </span>
+              </div>
+              <div className="v2LoadingTrack" aria-hidden="true">
+                <i style={{ width: `${assessmentProgress}%` }} />
+              </div>
+              <ol className="v2LoadingSteps">
+                {steps.map((step, index) => {
+                  const done = roundedAssessmentProgress >= step.at
+                  const active = !done && (index === 0 || roundedAssessmentProgress >= steps[index - 1].at)
+                  return (
+                    <li key={step.label} className={done ? 'is-done' : active ? 'is-active' : ''}>
+                      <span aria-hidden="true">{done ? '✓' : index + 1}</span>
+                      {step.label}
+                    </li>
+                  )
+                })}
+              </ol>
+              {statusLine ? <p className="v2LoadingStatus">{statusLine.th}</p> : null}
+              {factLine ? (
+                <div key={factLine.th} className="v2LoadingFact">
+                  <span className="v2LoadingFactTag">รู้ไหม?</span>
+                  <p className="v2LoadingFactText">{factLine.th.replace(/^รู้ไหม\?\s*/, '')}</p>
+                  <p className="v2LoadingFactTip">{factLine.en}</p>
+                </div>
+              ) : null}
+              <p className="v2LoadingHint">เปิดแท็บอื่นได้ระหว่างรอ เสร็จแล้วจะแจ้งเตือน</p>
+            </div>
+          </div>
+        )
+      })()}
+      {attemptStage === 'assessing' && !isSpeakingV2 && (
         <div className="loadingModalOverlay">
           <div className="loadingModalCard">
             <div className="loadingSpinnerWrap">
@@ -34261,7 +34362,9 @@ function App() {
             <p key={`countdown-${questionCountdown}`} className="questionCountdownNumber">
               {questionCountdown === 0 ? 'GO' : questionCountdown}
             </p>
-            {questionCountdown === 0 ? <p className="questionCountdownSub">Begin your answer</p> : null}
+            {questionCountdown === 0 ? (
+              <p className="questionCountdownSub">{isSpeakingV2 ? 'เริ่มพูดได้เลย' : 'Begin your answer'}</p>
+            ) : null}
           </div>
         </div>
       )}
@@ -34322,7 +34425,9 @@ function App() {
                           <p>{option.subtitle}</p>
                         </div>
 
-                        {'warning' in option && option.warning ? (
+                        {isSpeakingV2 && bandTipsFor(option.id).length ? (
+                          <V2BandTips targetId={option.id} heading="ทริกจากพี่ดอยสำหรับเป้านี้" />
+                        ) : 'warning' in option && option.warning ? (
                           <div className="expectedScoreWarningCard">
                             <span className="expectedScoreWarningBadge">คำแนะนำจาก P&apos;Doy</span>
                             <p>{option.warning.replace(/^P['’]?Doy['’]?s Recommendation:\s*/i, '')}</p>
