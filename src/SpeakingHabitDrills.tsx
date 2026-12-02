@@ -120,22 +120,29 @@ export function SpeakingHabitGate({
   habits,
   storageKey,
   bypass = false,
+  firstTest = false,
+  adminSkip = false,
   children
 }: {
   habits: SpeakingHabit[] | undefined
   storageKey: string
   bypass?: boolean
+  /** No history yet: these are this test's biggest mistakes, not repeats (new journey). */
+  firstTest?: boolean
+  /** Admin testing the student flow: a button to see the score without fixing. */
+  adminSkip?: boolean
   children: ReactNode
 }) {
   const valid = (Array.isArray(habits) ? habits : []).filter((habit) => Array.isArray(habit?.drills) && habit.drills.length)
   const [done, setDone] = useState<string[]>(() => readDone(storageKey))
+  const [skipped, setSkipped] = useState(false)
 
   if (!valid.length) return <>{children}</>
 
   const drillIds = valid.flatMap((habit) => habit.drills.map((drill) => `${habit.type}:${drill.id}`))
   const doneCount = drillIds.filter((id) => done.includes(id)).length
   const allDone = doneCount === drillIds.length
-  const unlocked = bypass || allDone
+  const unlocked = bypass || allDone || skipped
 
   const markDone = (id: string) => {
     setDone((current) => {
@@ -150,11 +157,12 @@ export function SpeakingHabitGate({
     <>
       <section className={`habitGate ${allDone ? 'is-complete' : ''}`.trim()} aria-label="ข้อผิดพลาดที่ผิดซ้ำ">
         <header className="habitGateHead">
-          <p className="habitGateEyebrow">🔁 ผิดซ้ำเป็นนิสัย</p>
+          <p className="habitGateEyebrow">{firstTest ? '🎯 แก้ก่อนดูคะแนน' : '🔁 ผิดซ้ำเป็นนิสัย'}</p>
           <h3>แก้ให้ครบ {drillIds.length} ข้อ เพื่อดูคะแนน</h3>
           <p className="habitGateLead">
-            ข้อผิดพลาดเหล่านี้ขึ้นในรายงานของคุณหลายครั้งแล้ว การสอบซ้ำอย่างเดียวไม่ช่วยให้หาย — อ่านกฎ ดูตัวอย่าง
-            แล้วพิมพ์ประโยคของคุณใหม่ให้ถูก
+            {firstTest
+              ? 'นี่คือเรื่องที่น้องพลาดมากที่สุดในครั้งนี้ แก้ตอนนี้เลยจะได้ไม่ติดเป็นนิสัย — อ่านกฎ ดูตัวอย่าง แล้วพิมพ์ประโยคของน้องใหม่ให้ถูก'
+              : 'ข้อผิดพลาดเหล่านี้ขึ้นในรายงานของคุณหลายครั้งแล้ว การสอบซ้ำอย่างเดียวไม่ช่วยให้หาย — อ่านกฎ ดูตัวอย่าง แล้วพิมพ์ประโยคของคุณใหม่ให้ถูก'}
           </p>
           {bypass ? <p className="habitGateAdmin">แอดมินเห็นคะแนนได้เลย · นักเรียนต้องแก้ให้ครบก่อน</p> : null}
           <div className="habitGateProgress" aria-label={`แก้แล้ว ${doneCount} จาก ${drillIds.length}`}>
@@ -173,7 +181,9 @@ export function SpeakingHabitGate({
                 <div>
                   <p className="habitCardLabel">{habit.label}</p>
                   <p className="habitCardSeen">
-                    ผิดซ้ำใน {habit.seenInReports} จาก {habit.outOfReports} รายงานล่าสุด
+                    {firstTest || !habit.outOfReports
+                      ? `พบ ${habit.seenInReports} จุดในคำตอบนี้`
+                      : `ผิดซ้ำใน ${habit.seenInReports} จาก ${habit.outOfReports} รายงานล่าสุด`}
                   </p>
                 </div>
               </div>
@@ -202,9 +212,16 @@ export function SpeakingHabitGate({
           </p>
         ) : (
           !bypass && (
-            <p className="habitGateLocked">
-              🔒 คะแนนและรายงานฉบับเต็มจะเปิดเมื่อแก้ครบ ({drillIds.length - doneCount} ข้อที่เหลือ)
-            </p>
+            <>
+              <p className="habitGateLocked">
+                🔒 คะแนนและรายงานฉบับเต็มจะเปิดเมื่อแก้ครบ ({drillIds.length - doneCount} ข้อที่เหลือ)
+              </p>
+              {adminSkip && !skipped ? (
+                <button type="button" className="habitGateAdminSkip" onClick={() => setSkipped(true)}>
+                  แอดมิน: ข้ามไปดูคะแนน (นักเรียนไม่มีปุ่มนี้)
+                </button>
+              ) : null}
+            </>
           )
         )}
       </section>

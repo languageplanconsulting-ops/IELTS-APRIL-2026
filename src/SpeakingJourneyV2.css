@@ -1,0 +1,716 @@
+/* ==========================================================================
+   ENGLISH PLAN · SPEAKING — NEW JOURNEY (Dec 2026), admins only until released
+   --------------------------------------------------------------------------
+   Everything here applies only under .speakingV2 (the Speaking section, set when
+   canUseFeature('speakingJourneyV2') is true) or body.speakingV2Body (overlays that
+   render outside the section). Students without the switch never match these rules.
+   Part 1 is the plain 2018 look the owner approved; part 2 is the new layout.
+   ========================================================================== */
+
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme,
+.speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay,
+.speakingV2Body .answerReviewOverlay.answerReviewOverlay.answerReviewOverlay,
+.speakingV2Body .scriptReviewOverlay.scriptReviewOverlay.scriptReviewOverlay,
+.speakingV2Body .loadingModalOverlay.loadingModalOverlay.loadingModalOverlay,
+.speakingV2Body .questionCountdownOverlay.questionCountdownOverlay,
+.speakingV2Body .fullExamOverlay.fullExamOverlay {
+  --c-paper: #edf3fc;          /* the light-blue Speaking band */
+  --c-white: #ffffff;
+  --c-ink: #222222;
+  --c-ink-2: #444444;
+  --c-muted: #6b6b6b;
+  --c-line: #d6d6d6;
+  --c-line-strong: #bdbdbd;
+  --c-soft: #f5f5f5;           /* grey header bars */
+  --c-blue-tint: #e8f0fc;
+  --c-blue-line: #b9cdea;
+  --c-r-sm: 2px;
+  --c-r: 2px;
+  --c-r-lg: 3px;
+  --c-r-pill: 3px;
+  --c-shadow: none;
+  --c-btn-shadow: none;
+  --cl-blue: #004aad;
+  --cl-red: #c9302c;
+  --cl-font: 'Sarabun', Tahoma, 'Noto Sans Thai', Arial, sans-serif;
+}
+
+/* ---- 1 · one calm font everywhere ---- */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme,
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme *,
+.speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay *,
+.speakingV2Body .answerReviewOverlay.answerReviewOverlay.answerReviewOverlay *,
+.speakingV2Body .scriptReviewOverlay.scriptReviewOverlay.scriptReviewOverlay *,
+.speakingV2Body .loadingModalOverlay.loadingModalOverlay.loadingModalOverlay *,
+.speakingV2Body .questionCountdownOverlay.questionCountdownOverlay *,
+.speakingV2Body .fullExamOverlay.fullExamOverlay * {
+  font-family: var(--cl-font) !important;
+}
+
+/* ---- 2 · the band: light-blue page with a thick blue top line ---- */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme {
+  background: var(--c-paper) !important;
+  border-top: 6px solid var(--cl-blue) !important;
+  border-radius: 0 !important;
+  font-size: 1.02rem;
+}
+
+/* ---- 3 · square corners on every box, button and chip ---- */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme :is(
+  section, article, aside, details, summary, button, a, input, textarea, select,
+  [class*="Card"], [class*="card"], [class*="Panel"], [class*="panel"], [class*="Box"], [class*="box"],
+  [class*="Chip"], [class*="chip"], [class*="Pill"], [class*="pill"], [class*="Badge"], [class*="badge"],
+  [class*="Tag"], [class*="tag"], [class*="Ticket"], [class*="Btn"], [class*="Item"], [class*="Group"],
+  [class*="Header"], [class*="Section"], [class*="section"], [class*="Gate"], [class*="Stamp"]
+),
+.speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay :is(div, button, section, aside),
+.speakingV2Body .answerReviewOverlay.answerReviewOverlay.answerReviewOverlay :is(div, button, section),
+.speakingV2Body .scriptReviewOverlay.scriptReviewOverlay.scriptReviewOverlay :is(div, button, section),
+.speakingV2Body .loadingModalOverlay.loadingModalOverlay.loadingModalOverlay :is(div, button, section) {
+  border-radius: 2px !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme *,
+.speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay *,
+.speakingV2Body .answerReviewOverlay.answerReviewOverlay.answerReviewOverlay * {
+  box-shadow: none !important;
+}
+
+/* ---- 4 · page titles: big, dark, with a blue rule underneath ---- */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme :is(.writingGuideHubH1, .speakingBankHead h2, .speakingBankHead h3) {
+  font-weight: 800 !important;
+  color: #1f1f1f !important;
+  letter-spacing: 0 !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .writingGuideHubIntro {
+  border-bottom: 2px solid var(--cl-blue) !important;
+  padding-bottom: 14px !important;
+  margin-bottom: 22px !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wlpKicker {
+  display: inline-block !important;
+  width: fit-content !important;
+  justify-self: start !important;
+  align-self: flex-start !important;
+  background: var(--cl-blue) !important;
+  color: #fff !important;
+  padding: 1px 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: .5px !important;
+}
+
+/* ---- 5 · HUB: four rows in one bordered table, numbers in blue squares ---- */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicketPathBoard,
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicketPath {
+  background: #fff !important;
+  border: 1px solid var(--c-line-strong) !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicketPath {
+  border: 0 !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicketPathStep {
+  border-bottom: 1px solid var(--c-line) !important;
+  padding-left: 14px !important;
+  gap: 14px !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicketPathStep:last-child {
+  border-bottom: 0 !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicketPathNode {
+  position: static !important;
+  transform: none !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  border-radius: 0 !important;
+  background: var(--cl-blue) !important;
+  color: #fff !important;
+  border: 0 !important;
+  font-weight: 800 !important;
+  font-size: 1.15rem !important;
+  display: grid !important;
+  place-items: center !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicketPathStep::before,
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicketPathStep::after {
+  display: none !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicket {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 16px 16px 16px 0 !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicket:hover {
+  background: var(--c-blue-tint) !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicketTitleRow strong {
+  font-size: 1.25rem !important;
+  font-weight: 800 !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicketBadge {
+  background: #fff !important;
+  border: 1px solid var(--cl-blue) !important;
+  color: var(--cl-blue) !important;
+  font-weight: 700 !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicket span.wgTicketGo {
+  background: var(--cl-blue) !important;
+  color: #fff !important;
+  font-size: .95rem !important;
+  padding: 6px 14px !important;
+  font-weight: 700 !important;
+  border-radius: 2px !important;
+}
+
+/* ---- 6 · TOPIC BANK: each group = grey header bar + bordered rows ---- */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .topicBankToolbar {
+  background: #fff !important;
+  border: 1px solid var(--c-line-strong) !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .topicBankGroup {
+  background: #fff !important;
+  border: 1px solid var(--c-line-strong) !important;
+  margin-bottom: 14px !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .topicBankGroupHeader {
+  background: var(--c-soft) !important;
+  border-bottom: 1px solid var(--c-line) !important;
+  border-left: 5px solid var(--cl-blue) !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .topicBankGroupTitle {
+  font-weight: 800 !important;
+  color: #1f1f1f !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .topicBankGroupCount {
+  display: inline-grid !important;
+  place-items: center !important;
+  min-width: 30px !important;
+  padding: 2px 8px !important;
+  background: var(--cl-blue) !important;
+  color: #fff !important;
+  border: 0 !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme :is(.thumbnailCard, .sgTopicTicket) {
+  background: #fff !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--c-line) !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme :is(.thumbnailCard, .sgTopicTicket):hover {
+  background: var(--c-blue-tint) !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .topicCardStartBtn {
+  background: var(--cl-blue) !important;
+  color: #fff !important;
+  border: 0 !important;
+  font-weight: 700 !important;
+}
+
+/* ---- 7 · PREP + REPORT: every card is a white box with a grey header bar ---- */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme :is(
+  .speakingPromptCard, .promptBrief, .prepNotebookCard, .prepHeadsUp, .liveLengthGuideCard,
+  .restPeriodCard, .stageCard, .reportDisclaimerCard, .rptAnswer, .rptTopFixes, .sectionV2, .vocabV2,
+  .audioBox, .reportNextSteps, .transcriptV2, .part3CoachPanel, .topFixesPanel
+) {
+  background: #fff !important;
+  border: 1px solid var(--c-line-strong) !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme :is(
+  .sectionV2Top, .vocabV2Header, .rptSectionHeader, .rptTopFixesHeader, .audioBoxHeader, .subBlockHeader, .topFixesHeader
+) {
+  background: var(--c-soft) !important;
+  border-bottom: 1px solid var(--c-line) !important;
+  border-left: 5px solid var(--cl-blue) !important;
+  padding: 10px 14px !important;
+  margin: 0 0 12px !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptTopFixes {
+  border-top: 4px solid var(--cl-red) !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptTopFixesHeader {
+  border-left-color: var(--cl-red) !important;
+}
+
+/* Sections inside the report are separated by a blue line, like the how-to page. */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .reportV2 > * + * {
+  margin-top: 18px !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .reportV2 > :is(.rptAnswer, .sectionV2, .vocabV2, .focusLeadV2) {
+  position: relative;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .reportV2 > :is(.rptAnswer, .focusLeadV2, .vocabV2)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  border-top: 2px solid var(--cl-blue);
+}
+
+/* Score: big number in a square, sub-scores as square tags. */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .reportStickyBar {
+  background: #fff !important;
+  border: 1px solid var(--c-line-strong) !important;
+  border-top: 4px solid var(--cl-blue) !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .reportStickyChip {
+  background: #fff !important;
+  border: 1px solid var(--cl-blue) !important;
+  color: var(--cl-blue) !important;
+}
+
+/* Buttons: flat rectangles. Primary = solid blue, the rest = white with a grey border. */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme :is(.rptActionBtn, .reportSaveButton, .primaryReadyBtn, .primaryNextBtn, .audioConsultButton) {
+  border-radius: 2px !important;
+  font-weight: 700 !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme :is(.rptActionBtn.is-primary, .reportSaveButton, .primaryReadyBtn, .primaryNextBtn) {
+  background: var(--cl-blue) !important;
+  color: #fff !important;
+  border: 1px solid var(--cl-blue) !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptActionBtn:not(.is-primary) {
+  background: #fff !important;
+  border: 1px solid var(--c-line-strong) !important;
+}
+
+/* ---- 8 · repeat-mistake card and habit gate keep their red/yellow, lose the rounding ---- */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme :is(.mistakeReminder, .habitGate) {
+  border-radius: 0 !important;
+  border: 2px solid #222 !important;
+  border-left: 10px solid var(--cl-red) !important;
+  box-shadow: none !important;
+}
+
+/* ---- 9 · modals: square, flat, grey header ---- */
+.speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay .expectedScoreCard,
+.speakingV2Body .answerReviewOverlay.answerReviewOverlay.answerReviewOverlay .answerReviewCard,
+.speakingV2Body .scriptReviewOverlay.scriptReviewOverlay.scriptReviewOverlay .scriptReviewCard,
+.speakingV2Body .loadingModalOverlay.loadingModalOverlay.loadingModalOverlay .loadingModalCard {
+  border-radius: 0 !important;
+  border: 1px solid #999 !important;
+  border-top: 6px solid var(--cl-blue) !important;
+}
+
+/* ---- 10 · small labels: white text on the blue strip, sized to the text ---- */
+.speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay :is(.expectedScoreEyebrow, .examLaunchEyebrow),
+.speakingV2Body .answerReviewOverlay.answerReviewOverlay.answerReviewOverlay .answerReviewEyebrow,
+.speakingV2Body .scriptReviewOverlay.scriptReviewOverlay.scriptReviewOverlay .scriptReviewEyebrow {
+  display: inline-block !important;
+  width: fit-content !important;
+  background: var(--cl-blue) !important;
+  color: #fff !important;
+  padding: 2px 10px !important;
+  font-size: .72rem !important;
+}
+
+/* ---- 11 · hub intro lines up with the table below it ---- */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .speakingHubShell .writingGuideHubIntro {
+  max-width: 960px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  width: 100% !important;
+}
+
+/* ==========================================================================
+   PART 2 · NEW LAYOUT
+   ========================================================================== */
+
+/* Shared bits ------------------------------------------------------------- */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2StartBtn,
+.v2LiveBar .v2NextBtn {
+  display: inline-block;
+  background: #004aad !important;
+  color: #fff !important;
+  border: 1px solid #004aad !important;
+  font-weight: 800 !important;
+  font-size: 1.05rem !important;
+  padding: 10px 20px !important;
+  border-radius: 2px !important;
+  cursor: pointer;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2LinkBtn {
+  border: 0 !important;
+  background: none !important;
+  color: #004aad !important;
+  text-decoration: underline;
+  padding: 0 !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Muted {
+  margin: 4px 0 0;
+  color: #666;
+  font-size: 0.92rem;
+}
+
+/* วันนี้ (hub) ------------------------------------------------------------ */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Today {
+  max-width: 960px;
+  margin: 0 auto 10px;
+  width: 100%;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2TodayHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 2px solid #004aad;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2TodayHead h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2TargetLine {
+  font-size: 0.95rem;
+  color: #444;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2TodayCard {
+  background: #fff6cc;
+  border: 2px solid #222;
+  border-left: 10px solid #004aad;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Eyebrow {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #555;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2TodayCard h3 {
+  margin: 2px 0 0;
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Sub {
+  margin: 0 0 12px;
+  color: #555;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2TodayGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Box {
+  background: #fff;
+  border: 1px solid #bdbdbd;
+  padding: 12px 14px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Box h4 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 800;
+  border-left: 4px solid #004aad;
+  padding-left: 8px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Chip {
+  background: #ffcc00;
+  border: 1px solid #222;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 1px 8px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 90px;
+  border-bottom: 1px solid #bdbdbd;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Bars span {
+  flex: 1;
+  background: #b9cdea;
+  position: relative;
+  min-height: 12px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Bars span.is-last {
+  background: #004aad;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Bars b {
+  position: absolute;
+  top: -18px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #222;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2ChooseOwn {
+  margin: 22px 0 8px !important;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  color: #444 !important;
+}
+
+/* ดูพี่ดอย (prep) --------------------------------------------------------- */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Watch {
+  background: #fff;
+  border: 2px solid #222;
+  border-top: 6px solid #6f3fb0;
+  padding: 16px 18px;
+  margin: 0 0 14px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2WatchHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2WatchHead h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2StepTag {
+  background: #6f3fb0;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.8rem;
+  padding: 1px 8px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2TargetTag {
+  margin-left: auto;
+  border: 1px solid #004aad;
+  color: #004aad;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 1px 8px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2WatchVideos {
+  display: grid;
+  gap: 12px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2WatchEmpty {
+  background: #f5f5f5;
+  border: 1px dashed #999;
+  padding: 10px 12px;
+  margin: 0;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Tips {
+  margin-top: 12px;
+  border: 1px solid #d6d6d6;
+  padding: 10px 14px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Tips h4 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Tips ol {
+  margin: 0;
+  padding-left: 20px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Tips li {
+  margin: 4px 0;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Tips li b {
+  display: block;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Tips li span {
+  display: block;
+  color: #555;
+  font-size: 0.92rem;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Watch .v2StartBtn {
+  margin-top: 14px;
+  width: 100%;
+}
+/* The sample now sits at the top; hide the copies further down the page and the countdown. */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .prepNotebookCard .prepSampleVideoShelf,
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .prepNotebookCard .speakingP2SamplePanel,
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .sgPrepTimer {
+  display: none !important;
+}
+
+/* พูด (live) --------------------------------------------------------------- */
+/* The fixed bar below replaces the timer and buttons inside the page. */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .speakingPerformanceCard .bigTimer,
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .speakingPerformanceCard .speakingControls,
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .speakingPerformanceCard .lowTimeWarning,
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .speakingPerformanceCard .audioBars {
+  display: none !important;
+}
+.v2LiveBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1500;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: #fff;
+  border-top: 4px solid #004aad;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+  font-family: 'Sarabun', Tahoma, 'Noto Sans Thai', Arial, sans-serif;
+  color: #222;
+}
+.v2LiveBar.is-low {
+  border-top-color: #c9302c;
+}
+.v2LiveInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+}
+.v2LiveDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #c9302c;
+  animation: v2Pulse 1.2s infinite;
+}
+@keyframes v2Pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+.v2LiveTimer {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.v2LiveBar.is-low .v2LiveTimer {
+  color: #c9302c;
+}
+.v2LiveActions {
+  display: flex;
+  gap: 8px;
+}
+.v2LiveBar .v2RedoBtn {
+  background: #fff;
+  border: 1px solid #999;
+  color: #222;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 10px 16px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+body.speakingV2Live {
+  padding-bottom: 96px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Heard {
+  margin: 0 0 6px;
+  color: #555;
+  font-size: 0.95rem;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2MicTrouble {
+  border: 0 !important;
+  background: none !important;
+  color: #004aad !important;
+  text-decoration: underline;
+  font-size: 0.9rem !important;
+  padding: 0 !important;
+  cursor: pointer;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Length {
+  position: relative;
+  height: 30px;
+  border: 1px solid #999;
+  background: #fff;
+  margin: 10px 0;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Length i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #e8f0fc;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Length.is-hit {
+  border-color: #14805a;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Length.is-hit i {
+  background: #d4eedd;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Length span {
+  position: relative;
+  padding-left: 10px;
+  line-height: 28px;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+/* รายงาน (report) ---------------------------------------------------------- */
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2AllMistakes {
+  border-top: 4px solid #c9302c !important;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2RepeatTag {
+  font-style: normal;
+  background: #c9302c;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0 6px;
+  margin-left: 8px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2SampleAgain,
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2WhyBand {
+  background: #fff;
+  border: 1px solid #bdbdbd;
+  margin: 14px 0;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2SampleAgain > summary,
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2WhyBand > summary {
+  cursor: pointer;
+  padding: 12px 16px;
+  font-weight: 800;
+  background: #f5f5f5;
+  border-left: 5px solid #004aad;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2SampleAgain[open] > summary,
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2WhyBand[open] > summary {
+  border-bottom: 1px solid #d6d6d6;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2SampleAgain .v2WatchVideos,
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2WhyBandBody {
+  padding: 12px;
+}
+.speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .habitGateAdminSkip {
+  display: block;
+  margin: 8px auto 0;
+  border: 1px dashed #999 !important;
+  background: #fff !important;
+  color: #555 !important;
+  font-size: 0.85rem !important;
+  padding: 6px 12px !important;
+  cursor: pointer;
+}
+
+/* Phone ---------------------------------------------------------------- */
+@media (max-width: 700px) {
+  .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2TodayGrid {
+    grid-template-columns: 1fr;
+  }
+  /* While speaking, the menu would fill the first screen: hide it (the bar has the controls). */
+  body.speakingV2Live .topbar .headerActions {
+    display: none !important;
+  }
+  .v2LiveBar {
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .v2LiveInfo {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .v2LiveActions {
+    width: 100%;
+  }
+  .v2LiveActions button {
+    flex: 1;
+  }
+}

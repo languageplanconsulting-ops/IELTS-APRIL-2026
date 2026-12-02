@@ -1,4 +1,5 @@
 import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import './App.css'
 import './ReadingCdExam.css'
 const IdeaGarden = lazy(() => import('./ideaGarden/IdeaGarden'))
@@ -296,6 +297,18 @@ import { highlightPhrasesInText } from './PastelHighlight'
 import { getReadingPassageVocab, type ReadingPassageVocabItem } from './readingPassageVocab'
 import { canUseFeature, isAdminPreviewFeature } from './featureFlags'
 import { accessEndedMessage, isRejectedSignIn } from './authRestore'
+import {
+  SPEAKING_TARGET_STORAGE_KEY,
+  buildFirstTestHabits,
+  isRememberableTarget,
+  orderGroupsRepeatFirst,
+  pickLengthGoal,
+  pickTodayTopic,
+  practiceStreak,
+  recentBands,
+  targetLabel
+} from './speakingJourneyV2'
+import './SpeakingJourneyV2.css'
 import { CoachedRetryResult, SpeakingCoachedRetry, type CoachedRetryInput } from './SpeakingCoachedRetry'
 import {
   COACHED_RETRY_STORAGE_KEY,
@@ -7392,10 +7405,23 @@ const buildAdminFullMockSampleText = (topic: SpeakingTopic) => {
   return [...part1Answers, part2Answer, ...part3Answers].join('\n\n')
 }
 
+// New Speaking journey: the per-skill score details fold away; every mistake stays open above.
+function V2Fold({ enabled, children }: { enabled: boolean; children: ReactNode }) {
+  if (!enabled) return <>{children}</>
+  return (
+    <details className="v2WhyBand">
+      <summary>ทำไมได้ band นี้ · รายละเอียดคะแนนแต่ละด้าน</summary>
+      <div className="v2WhyBandBody">{children}</div>
+    </details>
+  )
+}
+
 function App() {
   const [activePage, setActivePage] = useState<AppPage>('home')
   const [managedLearners, setManagedLearners] = useState<ManagedLearnerRecord[]>([])
   const [authSession, setAuthSession] = useState<AuthSession | null>(null)
+  // New Speaking journey (Dec 2026): admins only until the owner releases it in src/featureFlags.ts.
+  const isSpeakingV2 = canUseFeature('speakingJourneyV2', authSession?.role)
   const [writingAnalyticsContext, setWritingAnalyticsContext] = useState<EngagementContext | null>(null)
   const [isAuthLoading, setIsAuthLoading] = useState(true)
   // False until the saved sign-in has been checked once on page load.
@@ -7807,6 +7833,27 @@ function App() {
   const [listeningBuilderExamAudioPlayed, setListeningBuilderExamAudioPlayed] = useState(false)
   const [pendingStartTopicId, setPendingStartTopicId] = useState<string | null>(null)
   const [selectedExpectedScore, setSelectedExpectedScore] = useState<string>('')
+  // New journey: the target band is asked once and remembered.
+  const [rememberedSpeakingTarget, setRememberedSpeakingTarget] = useState<string>(() => {
+    try {
+      const value = window.localStorage.getItem(SPEAKING_TARGET_STORAGE_KEY) || ''
+      return isRememberableTarget(value) ? value : ''
+    } catch {
+      return ''
+    }
+  })
+  // New journey: the type-your-answer box hides behind a "ไมค์มีปัญหา?" link.
+  const [v2ShowTypeBox, setV2ShowTypeBox] = useState(false)
+  const rememberSpeakingTarget = (value: string) => {
+    const next = isRememberableTarget(value) ? value : ''
+    try {
+      if (next) window.localStorage.setItem(SPEAKING_TARGET_STORAGE_KEY, next)
+      else window.localStorage.removeItem(SPEAKING_TARGET_STORAGE_KEY)
+    } catch {
+      // Not remembered; the band is simply asked again next time.
+    }
+    setRememberedSpeakingTarget(next)
+  }
   const [answerReviewModal, setAnswerReviewModal] = useState<AnswerReviewModalState | null>(null)
   const [scriptReviewModal, setScriptReviewModal] = useState<ScriptReviewModalState | null>(null)
   const isTrialRouteRequested = useMemo(() => {
@@ -11443,7 +11490,9 @@ function App() {
   // Each time a Speaking test reaches its preparation screen, ask for the student's repeat
   // mistakes. Optional and quiet: any error just means no card, and the test never waits for it.
   useEffect(() => {
-    if (attemptStage !== 'prep' || isTrialSpeakingFlow || !authSession?.accessToken) return
+    // The new journey also shows the repeat-mistake chips on its วันนี้ screen.
+    const onNewHub = isSpeakingV2 && attemptStage === 'idle' && activePage === 'workspace'
+    if ((attemptStage !== 'prep' && !onNewHub) || isTrialSpeakingFlow || !authSession?.accessToken) return
     let cancelled = false
     setSpeakingMistakeReminder(null)
     fetch('/api/me/speaking-mistake-reminder', {
@@ -11461,7 +11510,7 @@ function App() {
     }
     // Only when a new preparation screen opens, not on every token refresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attemptStage, isTrialSpeakingFlow])
+  }, [attemptStage, isTrialSpeakingFlow, isSpeakingV2, activePage])
   const fullExamPlan = useMemo(() => {
     return buildFullExamPlanFromPromptAndCues(activeTopic?.prompt || '', activeTopic?.cues || [])
   }, [activeTopic])
@@ -11623,6 +11672,14 @@ function App() {
     selectedTestMode,
     speakingSampleVideoAssets
   ])
+  // New journey: P'Doy's sample(s) for this practice topic, shown first (and again in the report).
+  const v2SampleItems = useMemo(() => {
+    if (!isSpeakingV2) return []
+    if (selectedTestMode === 'part1') return prepPart1SampleVideos
+    if (selectedTestMode === 'part3') return prepPart3SampleVideos
+    if (selectedTestMode === 'part2' && activePart2SampleVideo) return [{ id: 'part2-sample', sample: activePart2SampleVideo }]
+    return []
+  }, [isSpeakingV2, selectedTestMode, prepPart1SampleVideos, prepPart3SampleVideos, activePart2SampleVideo])
   const currentPart1Recommendations = useMemo(
     () =>
       selectedTestMode === 'part1'
@@ -11672,6 +11729,7 @@ function App() {
   }, [currentTranscriptEditableText, interimTranscript, isFullExamMode, isQuestionByQuestionMode, transcript])
   const currentTranscriptWordCount = useMemo(() => countWords(currentTranscriptSegment), [currentTranscriptSegment])
   const currentLengthThresholds = activeLengthGuideMode ? SPEAKING_LENGTH_THRESHOLDS[activeLengthGuideMode] : []
+  const v2LengthGoal = isSpeakingV2 ? pickLengthGoal(currentLengthThresholds, selectedExpectedScore) : null
   const canReviewScriptBeforeSubmission =
     attemptStage === 'speaking' &&
     !isExamPaused &&
@@ -19122,8 +19180,15 @@ function App() {
 
   const openStartFlowForTopic = (topicId: string) => {
     setSelectedTopicId(topicId)
+    // New journey: a remembered target band skips the band pop-up and goes straight to the test.
+    if (isSpeakingV2 && rememberedSpeakingTarget && speakingCreditState?.kind !== 'out') {
+      setSelectedExpectedScore(rememberedSpeakingTarget)
+      setPendingStartTopicId(null)
+      startAttempt()
+      return
+    }
     setPendingStartTopicId(topicId)
-    setSelectedExpectedScore('')
+    setSelectedExpectedScore(isSpeakingV2 ? rememberedSpeakingTarget : '')
   }
 
   const canUseCoachedRetry = canUseFeature('speakingCoachedRetry', authSession?.role)
@@ -19165,6 +19230,17 @@ function App() {
     if (topic) openStartFlowForTopic(topic.id)
   }
 
+  // Overlays (band pop-up, loading, countdown) render outside the Speaking section, so the new
+  // look reaches them through a body class. speakingV2Live = the speaking screen is open.
+  useEffect(() => {
+    const on = isSpeakingV2 && activePage === 'workspace'
+    document.body.classList.toggle('speakingV2Body', on)
+    document.body.classList.toggle('speakingV2Live', on && attemptStage === 'speaking')
+    return () => {
+      document.body.classList.remove('speakingV2Body', 'speakingV2Live')
+    }
+  }, [isSpeakingV2, activePage, attemptStage])
+
   const handleTopicBankGridKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowRight' && event.key !== 'ArrowUp' && event.key !== 'ArrowLeft')
       return
@@ -19203,12 +19279,15 @@ function App() {
   const confirmExpectedScoreStart = () => {
     if (!pendingStartTopicId || !selectedExpectedScore) return
     if (speakingCreditState?.kind === 'out') return
+    if (isSpeakingV2) rememberSpeakingTarget(selectedExpectedScore)
     setSelectedTopicId(pendingStartTopicId)
     setPendingStartTopicId(null)
     startAttempt()
   }
 
   const promptAnswerReview = () => {
+    // New journey: no pop-up after each question; a "พูดใหม่" button sits on the speaking screen.
+    if (isSpeakingV2) return false
     const question = isFullExamMode ? fullExamCurrentQuestion : activeQuestion
     if (!question) return false
     const shouldReview =
@@ -31266,7 +31345,7 @@ function App() {
           </section>
         ) : activePage === 'workspace' ? (
           canAccessSpeaking ? (
-          <section className="panel full speakingFlowTheme">
+          <section className={`panel full speakingFlowTheme${isSpeakingV2 ? ' speakingV2' : ''}`}>
           <div className="writingGuideAmbient speakingAmbient" aria-hidden="true">
             <span className="writingGuideOrb writingGuideOrb-a" />
             <span className="writingGuideOrb writingGuideOrb-b" />
@@ -31377,6 +31456,114 @@ function App() {
                   <span className="wlpAccentRule" aria-hidden="true" />
                 </div>
 
+                {isSpeakingV2 &&
+                  (() => {
+                    const todayMode: 'part1' | 'part2' | 'part3' =
+                      selectedTestMode === 'part2' || selectedTestMode === 'part3' ? selectedTestMode : 'part1'
+                    const canPick = selectedTestMode === todayMode
+                    const pick = canPick
+                      ? pickTodayTopic(
+                          availableTopics,
+                          (topic) => latestScoresByTest[`${todayMode}:${topic.id}`],
+                          (topic) => topicHasSpeakingSampleInBank(topic, todayMode, speakingSampleVideoAssets)
+                        )
+                      : null
+                    const pickLatest = pick ? latestScoresByTest[`${todayMode}:${pick.id}`] : undefined
+                    const pickHasSample = pick ? topicHasSpeakingSampleInBank(pick, todayMode, speakingSampleVideoAssets) : false
+                    const bandPoints = notebookEntries.flatMap((entry) => {
+                      const snapshot = entry.savedReportSnapshot
+                      if (!snapshot || !('testMode' in snapshot) || !('report' in snapshot)) return []
+                      const band = Number((snapshot as SavedReportSnapshot).report?.overallBand)
+                      return Number.isFinite(band)
+                        ? [{ band, createdAt: entry.createdAt, topicTitle: (snapshot as SavedReportSnapshot).topicTitle }]
+                        : []
+                    })
+                    const recent = recentBands(bandPoints)
+                    const streak = practiceStreak(bandPoints.map((point) => point.createdAt))
+                    const reminderTop = speakingMistakeReminder?.top || []
+                    return (
+                      <section className="v2Today" aria-label="ฝึกวันนี้">
+                        <header className="v2TodayHead">
+                          <h2>ฝึกวันนี้</h2>
+                          <span className="v2TargetLine">
+                            {rememberedSpeakingTarget ? (
+                              <>
+                                เป้า {targetLabel(rememberedSpeakingTarget)} ·{' '}
+                                <button type="button" className="v2LinkBtn" onClick={() => rememberSpeakingTarget('')}>
+                                  เปลี่ยน
+                                </button>
+                              </>
+                            ) : (
+                              'ยังไม่ได้ตั้งเป้า · เลือกตอนเริ่ม'
+                            )}
+                          </span>
+                        </header>
+                        {pick ? (
+                          <div className="v2TodayCard">
+                            <p className="v2Eyebrow">
+                              {SPEAKING_MODE_LABELS[todayMode]} · {pickHasSample ? 'ดูพี่ดอยตอบก่อน แล้วพูดตาม' : 'ยังไม่มีวิดีโอของพี่ดอย'}
+                            </p>
+                            <h3>{pick.title}</h3>
+                            <p className="v2Sub">
+                              {pickLatest === undefined ? 'ยังไม่เคยฝึกหัวข้อนี้' : `ครั้งล่าสุด Band ${pickLatest.toFixed(1)}`}
+                            </p>
+                            <button
+                              type="button"
+                              className="v2StartBtn"
+                              onClick={() => {
+                                setSpeakingEntryMode('practice')
+                                setSelectedTestMode(todayMode)
+                                openStartFlowForTopic(pick.id)
+                              }}
+                            >
+                              เริ่ม →
+                            </button>
+                          </div>
+                        ) : null}
+                        <div className="v2TodayGrid">
+                          <div className="v2Box">
+                            <h4>รอบนี้ระวัง</h4>
+                            {reminderTop.length ? (
+                              <div className="v2Chips">
+                                {reminderTop.slice(0, 3).map((item) => (
+                                  <span key={item.type} className="v2Chip">
+                                    {item.cue} · {item.tests}/{speakingMistakeReminder?.testsCounted || item.tests}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="v2Muted">ฝึกครบ 2 ครั้ง แล้วระบบจะบอกเรื่องที่น้องพลาดซ้ำ</p>
+                            )}
+                          </div>
+                          <div className="v2Box">
+                            <h4>ความก้าวหน้า</h4>
+                            {recent.length ? (
+                              <>
+                                <div className="v2Bars" aria-label="band ล่าสุด">
+                                  {recent.map((point, index) => (
+                                    <span
+                                      key={`${point.createdAt}-${index}`}
+                                      className={index === recent.length - 1 ? 'is-last' : ''}
+                                      style={{ height: `${Math.max(12, Math.min(100, (point.band / 9) * 100))}%` }}
+                                      title={`${point.topicTitle} · Band ${point.band.toFixed(1)}`}
+                                    >
+                                      <b>{point.band.toFixed(1)}</b>
+                                    </span>
+                                  ))}
+                                </div>
+                                <p className="v2Muted">
+                                  band {recent.length} ครั้งล่าสุด{streak > 1 ? ` · ฝึก ${streak} วันติด` : ''}
+                                </p>
+                              </>
+                            ) : (
+                              <p className="v2Muted">ยังไม่มีผลสอบ · เริ่มครั้งแรกได้เลย</p>
+                            )}
+                          </div>
+                        </div>
+                        <h3 className="v2ChooseOwn">หรือเลือกเอง</h3>
+                      </section>
+                    )
+                  })()}
                 <div className="wgTicketPathBoard" aria-label="ทางลัด Speaking">
                   <div className="wgTicketPath">
                     {([
@@ -31703,7 +31890,9 @@ function App() {
                   {attemptStage === 'prep'
                     ? isTrialSpeakingFlow
                       ? 'ก่อนเริ่ม Trial นี้'
-                      : 'Preparation Time'
+                      : isSpeakingV2
+                        ? 'ดูพี่ดอยตอบ แล้วพูดตาม'
+                        : 'Preparation Time'
                     : attemptStage === 'speaking'
                       ? activeTopic.prompt
                       : attemptStage === 'assessing'
@@ -31712,12 +31901,53 @@ function App() {
                 </h2>
                 <p className="writingGuideFlowSub">
                   {activeTopic.category}
-                  {attemptStage === 'prep' ? ` · เหลือ ${remainingPrepSeconds}s` : ''}
+                  {attemptStage === 'prep' && !isSpeakingV2 ? ` · เหลือ ${remainingPrepSeconds}s` : ''}
                 </p>
               </div>
 
               {attemptStage === 'prep' && !isTrialSpeakingFlow && speakingMistakeReminder ? (
                 <SpeakingMistakeReminder data={speakingMistakeReminder} />
+              ) : null}
+
+              {attemptStage === 'prep' && isSpeakingV2 && !isTrialSpeakingFlow && !isFullExamMode ? (
+                <section className="v2Watch" aria-label="ดูพี่ดอยตอบก่อน">
+                  <header className="v2WatchHead">
+                    <span className="v2StepTag">ขั้นที่ 1</span>
+                    <h3>ดูพี่ดอยตอบก่อน แล้วพูดตาม</h3>
+                    {targetLabel(selectedExpectedScore) ? (
+                      <span className="v2TargetTag">เป้า {targetLabel(selectedExpectedScore)}</span>
+                    ) : null}
+                  </header>
+                  {v2SampleItems.length > 0 ? (
+                    <div className="v2WatchVideos">
+                      {v2SampleItems.map((item) => (
+                        <SpeakingPart2SamplePanel key={`v2-watch-${item.id}`} sample={item.sample} />
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="v2WatchEmpty">หัวข้อนี้ยังไม่มีวิดีโอของพี่ดอย · ดูทริกสำหรับเป้าของน้องด้านล่าง แล้วใช้คำศัพท์แนะนำ</p>
+                  )}
+                  {(() => {
+                    const tips = EXPECTED_SCORE_OPTIONS.find((option) => option.id === selectedExpectedScore)?.bullets || []
+                    if (!tips.length) return null
+                    return (
+                      <div className="v2Tips">
+                        <h4>ทริกจากพี่ดอยสำหรับ {targetLabel(selectedExpectedScore)}</h4>
+                        <ol>
+                          {tips.map((tip, index) => (
+                            <li key={`v2-tip-${index}`}>
+                              <b>{tip.point}</b>
+                              <span>{tip.example.replace(/^P['’]Doy['’]s Recommendation:\s*/i, '')}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    )
+                  })()}
+                  <button type="button" className="v2StartBtn" onClick={() => void skipPreparation()}>
+                    ถึงตาน้อง · เริ่มพูด →
+                  </button>
+                </section>
               ) : null}
 
               {attemptStage !== 'speaking' && attemptStage !== 'result' && (
@@ -31874,7 +32104,7 @@ function App() {
                     </>
                   )}
 
-                  {isQuestionByQuestionMode ? (
+                  {isSpeakingV2 ? null : isQuestionByQuestionMode ? (
                     <div className="prepThaiPracticeGuide">
                       <strong>วิธีใช้โหมดฝึกนี้</strong>
                       <p>
@@ -31890,7 +32120,7 @@ function App() {
                     <p>Review the question list first, then click &quot;I&apos;m ready&quot;.</p>
                   )}
 
-                  {isQuestionByQuestionMode && (
+                  {isQuestionByQuestionMode && !isSpeakingV2 && (
                     <div className="card">
                       <p className="category">
                         {SPEAKING_MODE_LABELS[selectedTestMode]} Questions ({activeQuestionList.length})
@@ -32107,7 +32337,7 @@ function App() {
                   </div>
                   <div className="controls prepControls">
                     <button type="button" className="primaryReadyBtn" onClick={() => void skipPreparation()}>
-                      {isTrialSpeakingFlow ? 'ฉันพร้อมแล้ว เริ่ม Trial ตอนนี้' : "I'm ready"}
+                      {isTrialSpeakingFlow ? 'ฉันพร้อมแล้ว เริ่ม Trial ตอนนี้' : isSpeakingV2 ? 'ถึงตาน้อง · เริ่มพูด →' : "I'm ready"}
                     </button>
                     <button type="button" className="secondary cancelBtn" onClick={() => window.history.back()}>
                       {isTrialSpeakingFlow ? 'ยกเลิก' : 'Cancel'}
@@ -32118,6 +32348,59 @@ function App() {
 
               {attemptStage === 'speaking' && (
                 <div className={`speakingStageWrap ${isExamPaused ? 'examPaused' : ''}`}>
+                  {isSpeakingV2 &&
+                    examLaunchStepIndex === null &&
+                    questionCountdown === null &&
+                    createPortal(
+                      (() => {
+                        const seconds = isFullExamMode
+                          ? fullExamPhaseSeconds
+                          : isQuestionByQuestionMode
+                            ? remainingQuestionSeconds
+                            : remainingTalkSeconds
+                        const isLast = isFullExamMode
+                          ? fullExamPhase === 'part3' && fullExamPart3Index >= fullExamPlan.part3Questions.length - 1
+                          : isQuestionByQuestionMode
+                            ? currentQuestionIndex >= activeQuestionList.length - 1
+                            : true
+                        return (
+                          <div className={`v2LiveBar ${isLowTime ? 'is-low' : ''}`.trim()} role="region" aria-label="ควบคุมการพูด">
+                            <div className="v2LiveInfo">
+                              <span className="v2LiveDot" aria-hidden="true" />
+                              <span className="v2LiveWhere">
+                                {isFullExamMode
+                                  ? fullExamPhaseLabel
+                                  : isQuestionByQuestionMode
+                                    ? `คำถาม ${currentQuestionIndex + 1} / ${activeQuestionList.length}`
+                                    : 'Part 2 · พูด 2 นาที'}
+                              </span>
+                              <span className="v2LiveTimer">
+                                {Math.floor(seconds / 60).toString().padStart(2, '0')}:{(seconds % 60).toString().padStart(2, '0')}
+                              </span>
+                            </div>
+                            <div className="v2LiveActions">
+                              {!isFullExamMode ? (
+                                <button type="button" className="v2RedoBtn" onClick={() => void retryCurrentAnswer()}>
+                                  พูดใหม่
+                                </button>
+                              ) : null}
+                              <button
+                                type="button"
+                                className="v2NextBtn"
+                                onClick={() => {
+                                  if (isFullExamMode) void doneCurrentFullExamPhase()
+                                  else if (isQuestionByQuestionMode) void doneCurrentQuestion()
+                                  else void finishSpeakingAndAssess()
+                                }}
+                              >
+                                {isLast ? 'ส่งตรวจ ✓' : 'ข้อต่อไป →'}
+                              </button>
+                            </div>
+                          </div>
+                        )
+                      })(),
+                      document.body
+                    )}
                   {isFullExamMode && (
                     <div className="globalProgressBar">
                       <div className="globalProgressFill" style={{ width: `${fullExamProgressPercent}%` }} />
@@ -32314,14 +32597,18 @@ function App() {
                             items: currentQuestionRecommendations,
                             compact: true
                           })}
-                          <p className="promptSub">Upcoming questions:</p>
-                          <ul>
-                            {activeQuestionList
-                              .slice(currentQuestionIndex + 1, currentQuestionIndex + 4)
-                              .map((question) => (
-                                <li key={question}>{question}</li>
-                              ))}
-                          </ul>
+                          {!isSpeakingV2 && (
+                            <>
+                              <p className="promptSub">Upcoming questions:</p>
+                              <ul>
+                                {activeQuestionList
+                                  .slice(currentQuestionIndex + 1, currentQuestionIndex + 4)
+                                  .map((question) => (
+                                    <li key={question}>{question}</li>
+                                  ))}
+                              </ul>
+                            </>
+                          )}
                         </>
                       ) : (
                         <>
@@ -32424,7 +32711,7 @@ function App() {
                           </button>
                         )}
                       </div>
-                      {canReviewScriptBeforeSubmission && (
+                      {canReviewScriptBeforeSubmission && !isSpeakingV2 && (
                         <button
                           type="button"
                           className="reviewScriptBtn"
@@ -32444,19 +32731,48 @@ function App() {
                           </span>
                         </div>
                         <div className="liveTranscriptContent">
-                          <p className="liveTranscriptHint">
-                            พิมพ์หรือวางคำตอบได้เลยถ้าไม่อยากพูดซ้ำหลายรอบ ระบบจะใช้ข้อความในกล่องนี้เป็น transcript ปัจจุบันของคุณ
-                          </p>
-                          <textarea
-                            className="liveTranscriptTextarea"
-                            value={currentTranscriptEditableText}
-                            onChange={(event) => handleTranscriptTextareaChange(event.target.value)}
-                            placeholder="Your live browser transcription will appear here while speaking, or you can paste your answer here..."
-                          />
+                          {isSpeakingV2 && !v2ShowTypeBox ? (
+                            <>
+                              <p className="v2Heard">
+                                {currentTranscriptEditableText
+                                  ? `ระบบได้ยิน: …${currentTranscriptEditableText.slice(-160)}`
+                                  : 'พูดได้เลย ระบบกำลังฟังอยู่'}
+                              </p>
+                              <button type="button" className="v2MicTrouble" onClick={() => setV2ShowTypeBox(true)}>
+                                ไมค์มีปัญหา? พิมพ์คำตอบแทน
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <p className="liveTranscriptHint">
+                                พิมพ์หรือวางคำตอบได้เลยถ้าไม่อยากพูดซ้ำหลายรอบ ระบบจะใช้ข้อความในกล่องนี้เป็น transcript ปัจจุบันของคุณ
+                              </p>
+                              <textarea
+                                className="liveTranscriptTextarea"
+                                value={currentTranscriptEditableText}
+                                onChange={(event) => handleTranscriptTextareaChange(event.target.value)}
+                                placeholder="Your live browser transcription will appear here while speaking, or you can paste your answer here..."
+                              />
+                            </>
+                          )}
                           {interimTranscript && <p className="interim">{interimTranscript}</p>}
                         </div>
                       </div>
-                      {currentLengthThresholds.length > 0 && (
+                      {isSpeakingV2 && v2LengthGoal ? (
+                        <div className={`v2Length ${currentTranscriptWordCount >= v2LengthGoal.minWords ? 'is-hit' : ''}`.trim()}>
+                          <i
+                            style={{
+                              width: `${Math.min(100, Math.round((currentTranscriptWordCount / v2LengthGoal.minWords) * 100))}%`
+                            }}
+                          />
+                          <span>
+                            {currentTranscriptWordCount >= v2LengthGoal.minWords
+                              ? `ยาวพอสำหรับ ${v2LengthGoal.band} ✓`
+                              : `${currentTranscriptWordCount} คำ · อีก ${v2LengthGoal.minWords - currentTranscriptWordCount} คำ ถึง ${v2LengthGoal.band}`}
+                          </span>
+                        </div>
+                      ) : null}
+                      {currentLengthThresholds.length > 0 && !isSpeakingV2 && (
                         <div className="liveLengthGuide">
                           <div className="liveLengthGuideHeader">
                             <div>
@@ -32710,6 +33026,14 @@ function App() {
                           ]
                           // Repeated mistakes come first; the score and full report open once fixed.
                           const habitDrills = assessmentResult.habitDrills || []
+                          // New journey: a first test has no history, so its own biggest mistakes come first.
+                          const v2RepeatTypes = habitDrills.map((habit) => habit.type)
+                          const v2FirstTestHabits =
+                            isSpeakingV2 && useStudentLayout && habitDrills.length === 0
+                              ? buildFirstTestHabits(mistakeGroups)
+                              : []
+                          const gateHabits = habitDrills.length ? habitDrills : v2FirstTestHabits
+                          const v2MistakeGroups = isSpeakingV2 ? orderGroupsRepeatFirst(mistakeGroups, v2RepeatTypes) : []
                           const reportTopicTitle = reportViewSnapshot?.topicTitle || activeTopic?.title || ''
                           const retryAnswerTexts = answerItems.map((item) => item.punctuatedTranscript || item.rawTranscript || '')
                           const retryReportKey = reportKeyFromAnswers(retryAnswerTexts)
@@ -32739,10 +33063,12 @@ function App() {
                             })
                           return (
                             <SpeakingHabitGate
-                              key={habitStorageKey(habitDrills, assessmentResult.punctuatedTranscript || '')}
-                              habits={habitDrills}
-                              storageKey={habitStorageKey(habitDrills, assessmentResult.punctuatedTranscript || '')}
-                              bypass={authSession?.role === 'admin'}
+                              key={habitStorageKey(gateHabits, assessmentResult.punctuatedTranscript || '')}
+                              habits={gateHabits}
+                              storageKey={habitStorageKey(gateHabits, assessmentResult.punctuatedTranscript || '')}
+                              bypass={authSession?.role === 'admin' && !isSpeakingV2}
+                              firstTest={habitDrills.length === 0 && v2FirstTestHabits.length > 0}
+                              adminSkip={authSession?.role === 'admin' && isSpeakingV2}
                             >
                             <>
                               <div className="reportV2">
@@ -32843,7 +33169,36 @@ function App() {
                                   </button>
                                 </nav>
                               )}
-                              {useStudentLayout && (topFixes.length > 0 || topVocabFix) && (
+                              {useStudentLayout && isSpeakingV2 && v2MistakeGroups.length > 0 && (
+                                <section className="rptAllMistakes v2AllMistakes">
+                                  <header className="rptSectionHeader">
+                                    <h4>
+                                      จุดที่ต้องแก้ทั้งหมด · {v2MistakeGroups.reduce((sum, group) => sum + group.items.length, 0)} จุด
+                                    </h4>
+                                    <span>เรื่องที่พลาดซ้ำอยู่บนสุด · แสดงครบทุกจุด</span>
+                                  </header>
+                                  {v2MistakeGroups.map((group) => (
+                                    <div key={`v2-group-${group.type}`} className="rptMistakeGroup">
+                                      <p className="rptMistakeGroupTitle">
+                                        {group.label} <span>{group.items.length}</span>
+                                        {v2RepeatTypes.includes(group.type) ? <em className="v2RepeatTag">พลาดซ้ำ</em> : null}
+                                      </p>
+                                      {group.items.map((mistake, idx) =>
+                                        renderMistakeCard(mistake, `v2-mistake-${group.type}-${idx}`)
+                                      )}
+                                    </div>
+                                  ))}
+                                  {highlightSummary.strengths.length > 0 && (
+                                    <p className="rptStrengthsLine">
+                                      <strong>✓ ทำได้ดี:</strong>{' '}
+                                      {highlightSummary.strengths
+                                        .map((item) => `${highlightCriterionLabel(item.criterion)} — ${item.text}`)
+                                        .join(' · ')}
+                                    </p>
+                                  )}
+                                </section>
+                              )}
+                              {useStudentLayout && !isSpeakingV2 && (topFixes.length > 0 || topVocabFix) && (
                                 <section className="rptTopFixes">
                                   <header className="rptTopFixesHeader">
                                     <h4>🎯 ฝึก {topFixes.length + (topVocabFix ? 1 : 0)} จุดนี้ก่อน</h4>
@@ -32915,7 +33270,17 @@ function App() {
                                   ))}
                                 </section>
                               )}
-                              {useStudentLayout && otherMistakeCount > 0 && (
+                              {useStudentLayout && isSpeakingV2 && v2SampleItems.length > 0 && (
+                                <details className="v2SampleAgain">
+                                  <summary>▶ ดูพี่ดอยตอบอีกครั้ง แล้วเทียบกับคำตอบของน้อง</summary>
+                                  <div className="v2WatchVideos">
+                                    {v2SampleItems.map((item) => (
+                                      <SpeakingPart2SamplePanel key={`v2-again-${item.id}`} sample={item.sample} />
+                                    ))}
+                                  </div>
+                                </details>
+                              )}
+                              {useStudentLayout && !isSpeakingV2 && otherMistakeCount > 0 && (
                                 <section className="rptAllMistakes">
                                   <header className="rptSectionHeader">
                                     <h4>ข้อผิดพลาดอื่น ๆ ({otherMistakeCount} จุด)</h4>
@@ -33251,7 +33616,7 @@ function App() {
                                 </>
                               ) : (
                                 activeReport.componentReports && (
-                                  <>
+                                  <V2Fold enabled={isSpeakingV2}>
                                     {(() => {
                                       const ladderItems = (
                                         [
@@ -33354,7 +33719,7 @@ function App() {
                                         </>
                                       )
                                     })()}
-                                  </>
+                                  </V2Fold>
                                 )
                               )}
                               {vocabSuggestions.length > 0 && (
