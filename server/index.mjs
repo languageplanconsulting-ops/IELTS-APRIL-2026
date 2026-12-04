@@ -3686,6 +3686,19 @@ const sanitizeNotebookParaphrase = (value) => {
   }
 }
 
+// A whole Speaking answer saved from "คำตอบของน้อง": plain pieces, and marked pieces with their fix.
+const sanitizeNotebookSpeakingAnswer = (value) => {
+  if (!value || typeof value !== 'object' || !Array.isArray(value.parts)) return null
+  const parts = value.parts
+    .slice(0, 600)
+    .filter((part) => part && typeof part === 'object' && typeof part.text === 'string' && part.text)
+    .map((part) => ({
+      text: part.text.slice(0, 2000),
+      ...(typeof part.fix === 'string' ? { fix: part.fix.slice(0, 600) } : {})
+    }))
+  return parts.some((part) => part.fix !== undefined) ? { parts } : null
+}
+
 const sanitizeNotebookEntries = (value) =>
   (Array.isArray(value) ? value : []).slice(0, 1000).map((entry) => ({
     id: String(entry?.id || randomUUID()),
@@ -3699,6 +3712,9 @@ const sanitizeNotebookEntries = (value) =>
     ...(entry?.personalNote ? { personalNote: String(entry.personalNote).slice(0, 8000) } : {}),
     ...(entry?.sourceQuestion ? { sourceQuestion: String(entry.sourceQuestion).slice(0, 4000) } : {}),
     ...(sanitizeNotebookParaphrase(entry?.paraphrase) ? { paraphrase: sanitizeNotebookParaphrase(entry.paraphrase) } : {}),
+    ...(sanitizeNotebookSpeakingAnswer(entry?.speakingAnswer)
+      ? { speakingAnswer: sanitizeNotebookSpeakingAnswer(entry.speakingAnswer) }
+      : {}),
     ...(entry?.savedReportSnapshot ? { savedReportSnapshot: sanitizeSavedReportSnapshot(entry.savedReportSnapshot) } : {}),
     createdAt: String(entry?.createdAt || new Date().toISOString())
   }))

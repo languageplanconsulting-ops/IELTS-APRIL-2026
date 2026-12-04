@@ -3289,6 +3289,20 @@
   text-decoration: none !important;
 }
 
+/* "คำตอบของน้อง": save the whole marked answer to the notebook. */
+.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptAnswerSave {
+  display: flex !important;
+  justify-content: flex-end !important;
+}
+
+.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptAnswerSave .ladderSaveBtn:disabled,
+.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptAnswerSaveAll:disabled {
+  border-style: solid !important;
+  background: #e8f6ee !important;
+  color: #13704a !important;
+  cursor: default !important;
+}
+
 .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptMistakeGroupTitle {
   margin: var(--c-s2) 0 0 !important;
   color: var(--c-ink-2) !important;

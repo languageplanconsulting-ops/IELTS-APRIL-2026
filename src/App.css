@@ -30746,3 +30746,36 @@ mark.ppMark.is-ng { box-shadow: inset 0 -2px 0 var(--pp-ne-ink); }
   .ngContrastRow { grid-template-columns: minmax(0, 1fr); }
   .ngContrastNe { justify-self: start; }
 }
+
+/* --- Notebook: whole Speaking answer from "คำตอบของน้อง" --- */
+.notebookEntry-answer {
+  grid-column: 1 / -1;
+}
+.nbAnswerQuestion {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #475569;
+  line-height: 1.5;
+}
+.nbAnswerText {
+  margin: 6px 0 0;
+  white-space: pre-line;
+  font-size: 1rem;
+  line-height: 2;
+  color: #0f172a;
+}
+.nbAnswerMark s {
+  color: #b42318;
+  text-decoration-color: rgba(180, 35, 24, 0.7);
+  text-decoration-thickness: 2px;
+}
+.nbAnswerMark ins {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #e8f6ee;
+  color: #13704a;
+  font-weight: 700;
+  text-decoration: none;
+}

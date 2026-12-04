@@ -57,9 +57,13 @@ import {
   filterVocabAgainstMistakes,
   groupMistakes,
   isErrorAllowanceTick,
+  buildSpeakingAnswerNote,
+  countSpeakingAnswerFixes,
   pickTopFixes,
   segmentAnswerWithMistakes,
-  type ReportMistake
+  speakingAnswerNoteText,
+  type ReportMistake,
+  type SpeakingAnswerNote
 } from './speakingReportLayout'
 import { LockedModuleNotice } from './LockedModuleNotice'
 import {
@@ -769,6 +773,8 @@ type NotebookEntry = {
   personalNote?: string
   /** Reading paraphrase pair (question words ↔ passage words) — drives the pair card. */
   paraphrase?: ReadingParaphraseNote
+  /** A whole Speaking answer with its mistakes crossed out and fixed — drives the answer card. */
+  speakingAnswer?: SpeakingAnswerNote
   savedReportSnapshot?: SavedReportSnapshot | WritingReportSnapshot | WritingTask2ReportSnapshot
   createdAt: string
 }
@@ -13235,6 +13241,7 @@ function App() {
     sourceQuestion?: string
     /** Reading paraphrase pair — the notebook shows it as a question ↔ passage card. */
     paraphrase?: ReadingParaphraseNote
+    speakingAnswer?: SpeakingAnswerNote
     successNotice?: string
     suppressNotice?: boolean
   }
@@ -13259,7 +13266,8 @@ function App() {
         preferredSection,
         topicTitle: explicitTopicTitle,
         sourceQuestion,
-        paraphrase
+        paraphrase,
+        speakingAnswer
       } = payload
       const chosenSection =
         preferredSection ||
@@ -13297,6 +13305,7 @@ function App() {
         thaiMeaning: thaiMeaning || '',
         personalNote: '',
         ...(paraphrase ? { paraphrase } : {}),
+        ...(speakingAnswer ? { speakingAnswer } : {}),
         createdAt
       })
     })
@@ -33085,6 +33094,31 @@ function App() {
                           const reportTopicTitle = reportViewSnapshot?.topicTitle || activeTopic?.title || ''
                           const retryAnswerTexts = answerItems.map((item) => item.punctuatedTranscript || item.rawTranscript || '')
                           const retryReportKey = reportKeyFromAnswers(retryAnswerTexts)
+                          // "คำตอบของน้อง": each answer, marks and all, can go to the notebook as one note.
+                          const answerSegmentsList = retryAnswerTexts.map((text) =>
+                            segmentAnswerWithMistakes(text, markableMistakes)
+                          )
+                          const answerNoteSaves = answerItems.map((item, idx) => {
+                            const note = buildSpeakingAnswerNote(answerSegmentsList[idx])
+                            if (!note) return null
+                            const payload: NotebookSavePayload = {
+                              criterion: `คำตอบของน้อง · แก้ ${countSpeakingAnswerFixes(note)} จุด`,
+                              preferredSection: 'speaking',
+                              topicTitle: reportTopicTitle || undefined,
+                              quote: speakingAnswerNoteText(note, 'said'),
+                              fix: speakingAnswerNoteText(note, 'fixed'),
+                              sourceQuestion: item.question || undefined,
+                              speakingAnswer: note,
+                              successNotice: 'บันทึกคำตอบลง Notebook แล้ว'
+                            }
+                            const saved = notebookEntries.some(
+                              (entry) => entry.section === 'speaking' && entry.speakingAnswer && entry.quote === payload.quote
+                            )
+                            return { payload, saved }
+                          })
+                          const unsavedAnswerNotes = answerNoteSaves.filter(
+                            (item): item is { payload: NotebookSavePayload; saved: boolean } => Boolean(item && !item.saved)
+                          )
                           const coachedRetryComparison =
                             canUseCoachedRetry &&
                             useStudentLayout &&
@@ -33290,6 +33324,17 @@ function App() {
                                   <header className="rptSectionHeader">
                                     <h4>🗣️ คำตอบของน้อง</h4>
                                     <span>ขีดเส้นใต้ = จุดที่ต้องแก้</span>
+                                    {answerNoteSaves.filter(Boolean).length > 1 && unsavedAnswerNotes.length > 0 ? (
+                                      <button
+                                        type="button"
+                                        className="ladderSaveBtn rptAnswerSaveAll"
+                                        onClick={() =>
+                                          saveEntriesToNotebook(unsavedAnswerNotes.map((item) => item.payload))
+                                        }
+                                      >
+                                        ＋ บันทึกทุกข้อลง Notebook
+                                      </button>
+                                    ) : null}
                                   </header>
                                   {answerItems.map((item, idx) => (
                                     <article key={`answer-${idx}`} className="rptAnswerItem">
@@ -33300,10 +33345,7 @@ function App() {
                                         </p>
                                       ) : null}
                                       <p className="rptAnswerText">
-                                        {segmentAnswerWithMistakes(
-                                          item.punctuatedTranscript || item.rawTranscript || '',
-                                          markableMistakes
-                                        ).map((segment, segIdx) =>
+                                        {answerSegmentsList[idx].map((segment, segIdx) =>
                                           segment.mistake ? (
                                             <span key={`seg-${idx}-${segIdx}`} className="rptAnswerMark">
                                               <s>{segment.text}</s>
@@ -33314,6 +33356,23 @@ function App() {
                                           )
                                         )}
                                       </p>
+                                      {answerNoteSaves[idx] ? (
+                                        <div className="rptAnswerSave">
+                                          <button
+                                            type="button"
+                                            className="ladderSaveBtn"
+                                            disabled={answerNoteSaves[idx]?.saved}
+                                            onClick={() => {
+                                              const save = answerNoteSaves[idx]
+                                              if (save && !save.saved) savePlanToNotebook(save.payload)
+                                            }}
+                                          >
+                                            {answerNoteSaves[idx]?.saved
+                                              ? '✓ อยู่ใน Notebook แล้ว'
+                                              : '＋ บันทึกคำตอบนี้ลง Notebook'}
+                                          </button>
+                                        </div>
+                                      ) : null}
                                     </article>
                                   ))}
                                 </section>

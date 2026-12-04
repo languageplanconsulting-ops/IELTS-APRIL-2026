@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import {
   alignMistakeCount,
   buildMishearingReport,
+  buildSpeakingAnswerNote,
   cleanTickEvidence,
+  countSpeakingAnswerFixes,
   createChecklistDeduper,
   describeTarget,
   filterVocabAgainstMistakes,
@@ -10,7 +12,8 @@ import {
   isErrorAllowanceTick,
   pickTopFixes,
   reportMistakeType,
-  segmentAnswerWithMistakes
+  segmentAnswerWithMistakes,
+  speakingAnswerNoteText
 } from '../src/speakingReportLayout'
 
 // Real mistakes from a Nov 2026 Part 2 report ("Describe a person that you think is very interesting").
@@ -97,6 +100,16 @@ assert.deepEqual(
 assert.equal(segmentAnswerWithMistakes('', mistakes).length, 0)
 // "a opportunity" must not match inside "panda opportunity" (word edges)
 assert.equal(segmentAnswerWithMistakes('a panda opportunity', [{ originalText: 'a opportunity', correctedText: 'x' }]).filter((s) => s.mistake).length, 0)
+
+// ── whole answer saved to the notebook ─────────────────────────────────────────────────────
+const answerNote = buildSpeakingAnswerNote(segments)
+assert.ok(answerNote, 'An answer with marked mistakes can be saved.')
+assert.equal(answerNote.parts.map((part) => part.text).join(''), answer, 'The saved note keeps the whole answer.')
+assert.equal(countSpeakingAnswerFixes(answerNote), 3)
+assert.equal(speakingAnswerNoteText(answerNote, 'said'), answer)
+assert.match(speakingAnswerNoteText(answerNote, 'fixed'), /we have not been in touch anymore\. I like to talk to him when I have an opportunity\.$/)
+assert.equal(buildSpeakingAnswerNote(segmentAnswerWithMistakes('I like tea.', mistakes)), null, 'No mistakes, nothing to save.')
+assert.equal(buildSpeakingAnswerNote([]), null)
 
 assert.match(buildMishearingReport({ topic: 'A person', heard: 'are not cool', suggested: 'are not close' }), /ระบบได้ยินผิด/)
 

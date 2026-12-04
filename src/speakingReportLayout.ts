@@ -221,6 +221,36 @@ export const segmentAnswerWithMistakes = (answer: string, mistakes: ReportMistak
   return segments
 }
 
+/**
+ * A whole answer saved to the notebook, marks and all, so the student can come back and see
+ * every mistake at once. Plain pieces have only `text`; a marked piece also has its `fix`.
+ */
+export type SpeakingAnswerNotePart = { text: string; fix?: string }
+export type SpeakingAnswerNote = { parts: SpeakingAnswerNotePart[] }
+
+/** Null when the answer has no marked mistake: there is nothing to come back to. */
+export const buildSpeakingAnswerNote = (segments: AnswerSegment[]): SpeakingAnswerNote | null => {
+  const parts: SpeakingAnswerNotePart[] = segments
+    .filter((segment) => segment.text)
+    .map((segment) =>
+      segment.mistake
+        ? { text: segment.text, fix: String(segment.mistake.correctedText || '') }
+        : { text: segment.text }
+    )
+  return parts.some((part) => part.fix !== undefined) ? { parts } : null
+}
+
+export const countSpeakingAnswerFixes = (note: SpeakingAnswerNote) =>
+  note.parts.filter((part) => part.fix !== undefined).length
+
+/** The answer as the student said it, or with every fix put in. */
+export const speakingAnswerNoteText = (note: SpeakingAnswerNote, version: 'said' | 'fixed') =>
+  note.parts
+    .map((part) => (version === 'fixed' && part.fix !== undefined ? part.fix : part.text))
+    .join('')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim()
+
 /** The message sent to the admin inbox when a student says the machine misheard them. */
 export const buildMishearingReport = ({
   topic,

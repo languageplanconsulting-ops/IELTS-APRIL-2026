@@ -1,9 +1,11 @@
+import { Fragment } from 'react'
 import { highlightPhrasesInText } from './PastelHighlight'
 import {
   READING_RELATION_LABELS,
   parseLegacyParaphraseEntry,
   type ReadingParaphraseNote
 } from './readingParaphrase'
+import type { SpeakingAnswerNote } from './speakingReportLayout'
 
 type NotebookEntryLike = {
   id: string
@@ -17,6 +19,7 @@ type NotebookEntryLike = {
   thaiMeaning?: string
   personalNote?: string
   paraphrase?: ReadingParaphraseNote
+  speakingAnswer?: SpeakingAnswerNote
   savedReportSnapshot?: unknown
   createdAt: string
 }
@@ -103,6 +106,58 @@ export function NotebookEntriesView({
             const label = entry.section === 'custom' ? entry.customSectionName || 'Custom' : entry.section
             const tone = sectionTone(String(label))
             const hasReport = Boolean(entry.savedReportSnapshot)
+            // A whole Speaking answer from "คำตอบของน้อง": every mistake crossed out, the fix beside it.
+            const answerNote = !hasReport && entry.speakingAnswer?.parts?.length ? entry.speakingAnswer : null
+            if (answerNote) {
+              return (
+                <article key={entry.id} className={`notebookEntry notebookEntry-${tone} notebookEntry-answer`}>
+                  <div className="notebookEntryMeta">
+                    <span className="notebookEntryBadge">{label}</span>
+                    <span className="notebookEntryDate">{new Date(entry.createdAt).toLocaleString()}</span>
+                  </div>
+                  <p className="notebookEntryCriterion">{entry.criterion}</p>
+                  {entry.topicTitle?.trim() ? (
+                    <p className="notebookEntryTopicLine">{entry.topicTitle.trim()}</p>
+                  ) : null}
+                  {entry.sourceQuestion ? <p className="nbAnswerQuestion">❓ {entry.sourceQuestion}</p> : null}
+                  <p className="nbAnswerText">
+                    {answerNote.parts.map((part, partIdx) =>
+                      part.fix !== undefined ? (
+                        <span key={partIdx} className="nbAnswerMark">
+                          <s>{part.text}</s>
+                          {part.fix ? <ins>{part.fix}</ins> : null}
+                        </span>
+                      ) : (
+                        <Fragment key={partIdx}>{part.text}</Fragment>
+                      )
+                    )}
+                  </p>
+                  {entry.fix ? (
+                    <details className="notebookEntryQuestion">
+                      <summary>ดูคำตอบที่แก้แล้ว ไว้อ่านออกเสียง</summary>
+                      <p className="notebookEntryQuestionBody">{entry.fix}</p>
+                    </details>
+                  ) : null}
+                  {!readOnly ? (
+                    <>
+                      <label className="noteFieldLabel">
+                        โน้ตของฉัน
+                        <textarea
+                          value={entry.personalNote || ''}
+                          onChange={(event) => onUpdateNote?.(entry.id, event.target.value)}
+                          placeholder="จดจุดที่อยากจำ หรือพูดประโยคที่แก้แล้วซ้ำ ๆ ..."
+                        />
+                      </label>
+                      <button type="button" className="removeNotebookBtn" onClick={() => onRemoveEntry?.(entry.id)}>
+                        Remove
+                      </button>
+                    </>
+                  ) : entry.personalNote ? (
+                    <p className="notebookEntryThai">Note: {entry.personalNote}</p>
+                  ) : null}
+                </article>
+              )
+            }
             // Reading paraphrase pairs get their own card: question words ↔ passage words.
             const pair: ReadingParaphraseNote | null =
               !hasReport && entry.paraphrase?.q && entry.paraphrase?.p
