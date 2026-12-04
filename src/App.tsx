@@ -198,6 +198,7 @@ import {
   type SpeakingPart2SampleVideo
 } from './speakingPart2SampleVideos'
 import { resolveSpeakingPart3SampleVideo } from './speakingPart3SampleVideos'
+import { hasSpeakingDriveQuestionSample, resolveSpeakingDriveQuestionSample } from './speakingDriveQuestionSamples'
 import { speakingSampleSubtitleNotesToVocabularyGuideItems } from './speakingSampleSubtitleNotes'
 import {
   ADMIN_VIDEO_STUDIO_STEPS,
@@ -924,6 +925,7 @@ const topicHasSpeakingSampleInBank = (
     if (hasUploadedSpeakingSampleAsset(assets, buildSpeakingSampleTopicId(mode, topic.id))) return true
     if (mode === 'part3' && resolveSpeakingPart3SampleVideo(topic.id)) return true
     const questions = getSpeakingTopicQuestionList(topic)
+    if (hasSpeakingDriveQuestionSample(mode, topic.id, questions)) return true
     return questions.some((_, index) =>
       hasUploadedSpeakingSampleAsset(assets, buildSpeakingSampleQuestionId(mode, topic.id, index))
     )
@@ -933,6 +935,12 @@ const topicHasSpeakingSampleInBank = (
     if (hasUploadedSpeakingSampleAsset(assets, buildSpeakingSampleTopicId('part1', topic.id))) return true
     if (hasUploadedSpeakingSampleAsset(assets, buildSpeakingSampleTopicId('part3', topic.id))) return true
     const plan = buildFullExamPlanFromPromptAndCues(topic.prompt, topic.cues || [])
+    if (
+      hasSpeakingDriveQuestionSample('part1', null, plan.part1Questions) ||
+      hasSpeakingDriveQuestionSample('part3', null, plan.part3Questions)
+    ) {
+      return true
+    }
     return (
       plan.part1Questions.some((_, index) =>
         hasUploadedSpeakingSampleAsset(assets, buildSpeakingSampleQuestionId('part1', topic.id, index))
@@ -11672,11 +11680,13 @@ function App() {
     }
     return questions
       .map((question, index) => {
-        const sample = getUploadedSpeakingSampleForQuestion(
-          buildSpeakingSampleQuestionId(part, topic.id, index),
-          `${partLabel} Q${index + 1}: ${topic.title}`,
-          question
-        )
+        // An uploaded admin sample wins; otherwise P'Doy's Drive video for this question.
+        const sample =
+          getUploadedSpeakingSampleForQuestion(
+            buildSpeakingSampleQuestionId(part, topic.id, index),
+            `${partLabel} Q${index + 1}: ${topic.title}`,
+            question
+          ) || resolveSpeakingDriveQuestionSample(part, topic.id, index, question)
         return sample ? { id: `${part}-question-sample-${index}`, label: `${partLabel} Q${index + 1} model answer`, sample } : null
       })
       .filter((item): item is { id: string; label: string; sample: SpeakingPart2SampleVideo } => Boolean(item))
