@@ -17,8 +17,9 @@ export const FEATURE_AUDIENCE: Record<FeatureName, FeatureAudience> = {
   speakingCoachedRetry: 'admin',
   /** The new Speaking journey: วันนี้ → ดูพี่ดอย → พูด → แก้ → รายงาน, plain look (Dec 2026). */
   speakingJourneyV2: 'admin',
-  /** One yellow rule line on each mistake + red "ผิดซ้ำ" warning + rules on the before-test card (Dec 2026). */
-  speakingMistakeRules: 'admin'
+  /** One yellow rule line on each mistake + red "ผิดซ้ำ" warning + rules on the before-test card.
+   *  Released to students 5 Dec 2026 (owner approved). */
+  speakingMistakeRules: 'everyone'
 }
 
 export const canUseFeature = (feature: FeatureName, role: string | null | undefined) => {

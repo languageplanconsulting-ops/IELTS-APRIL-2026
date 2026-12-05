@@ -480,7 +480,7 @@ assert.equal(ruleReminder.rules[0].inLastTest, true)
 
 // ── 4c. the report side: rule + "ผิดซ้ำ" fields reach only accounts that have the feature ─────
 assert.equal(canUseFeature('speakingMistakeRules', 'admin'), true)
-assert.equal(canUseFeature('speakingMistakeRules', 'student'), false, 'Students see rules only after the owner approves.')
+assert.equal(canUseFeature('speakingMistakeRules', 'student'), true, 'Released to students 5 Dec 2026 (owner approved).')
 {
   const stamped = {
     originalText: 'because of I like it',

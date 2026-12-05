@@ -40,7 +40,7 @@ export const getSpeakingCreditState = ({
           remaining: 0,
           usesFullMock: testMode === 'full',
           messageTh:
-            'บัญชีทดลองตรวจ Speaking ได้ 1 ครั้ง และคุณใช้ไปแล้วครับ อยากฝึกต่อพร้อม report ทุกครั้ง สมัครคอร์ส Speaking ของ English Plan ได้เลย',
+            'บัญชีทดลองตรวจ Speaking ได้ 1 ครั้ง และนักเรียนใช้ไปแล้วครับ อยากฝึกต่อพร้อม report ทุกครั้ง สมัครคอร์ส Speaking ของ English Plan ได้เลย',
           upsellUrl: TRIAL_SPEAKING_COURSE_URL
         }
       : {
@@ -63,7 +63,7 @@ export const getSpeakingCreditState = ({
       kind: 'out',
       remaining: 0,
       usesFullMock,
-      messageTh: `${what}ของคุณหมดแล้วครับ เลยยังเริ่มข้อสอบไม่ได้ (จะได้ไม่เสียเวลาพูดแล้วตรวจไม่ได้) ทักแอดมินเพื่อขอเติมสิทธิ์ก่อนนะครับ`
+      messageTh: `${what}ของนักเรียนหมดแล้วครับ เลยยังเริ่มข้อสอบไม่ได้ (จะได้ไม่เสียเวลาพูดแล้วตรวจไม่ได้) ทักแอดมินเพื่อขอเติมสิทธิ์ก่อนนะครับ`
     }
   }
   if (remaining <= SPEAKING_CREDIT_LOW_AT) {

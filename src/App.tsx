@@ -1397,7 +1397,7 @@ type ScriptReviewModalState = {
 }
 
 const ANALYSIS_LOADING_PHRASES = [
-  { th: 'กำลังตรวจสอบไวยากรณ์ของคำตอบคุณ', en: 'Examining your grammar.' },
+  { th: 'กำลังตรวจสอบไวยากรณ์ของคำตอบนักเรียน', en: 'Examining your grammar.' },
   {
     th: 'กำลังอ่านคำที่ระบบอาจฟังผิด โดยยังคงไวยากรณ์เดิมของผู้พูดไว้',
     en: 'Resolving likely transcript mishears while preserving the student’s original grammar.'
@@ -1408,26 +1408,26 @@ const ANALYSIS_LOADING_PHRASES = [
     en: "Analyzing your response using EnglishPlan's 5-year database."
   },
   {
-    th: 'กำลังเปรียบเทียบคำตอบของคุณกับข้อมูลจากนักเรียนไทยและนักเรียนในเอเชียกว่า 1,000 คน',
+    th: 'กำลังเปรียบเทียบคำตอบของนักเรียนกับข้อมูลจากนักเรียนไทยและนักเรียนในเอเชียกว่า 1,000 คน',
     en: 'Comparing your response with data from over 1,000 students from Thailand and across Asia.'
   },
-  { th: 'กำลังวิเคราะห์ความลื่นไหลในการพูดของคุณ', en: 'Analyzing your fluency.' },
+  { th: 'กำลังวิเคราะห์ความลื่นไหลในการพูดของนักเรียน', en: 'Analyzing your fluency.' },
   {
     th: 'กำลังตรวจสอบจังหวะการพูด การหยุดคิด และความต่อเนื่องของคำตอบ',
     en: 'Checking your speaking rhythm, pauses, and overall continuity.'
   },
   { th: 'กำลังวิเคราะห์การแก้คำพูดของตัวเองระหว่างตอบ', en: 'Analyzing your self-correction.' },
   {
-    th: 'Fun Fact: การแก้คำพูดตัวเองไม่ใช่เรื่องผิด ถ้าคุณแก้แล้วถูกต้อง',
+    th: 'Fun Fact: การแก้คำพูดตัวเองไม่ใช่เรื่องผิด ถ้านักเรียนแก้แล้วถูกต้อง',
     en: 'Fun fact: Self-correction is not a problem if you correct yourself accurately.'
   },
   {
-    th: 'คะแนนจะถูกกระทบมากขึ้นเมื่อคุณแก้คำตอบแล้ว แต่คำตอบที่แก้ยังผิดอยู่',
+    th: 'คะแนนจะถูกกระทบมากขึ้นเมื่อนักเรียนแก้คำตอบแล้ว แต่คำตอบที่แก้ยังผิดอยู่',
     en: 'Your score is more affected when you correct yourself but the corrected version is still inaccurate.'
   },
   { th: 'กำลังรวบรวมข้อมูลด้าน Fluency และ Coherence', en: 'Collecting information on fluency and coherence.' },
-  { th: 'กำลังวิเคราะห์ว่าคำตอบของคุณเชื่อมโยงกันดีแค่ไหน', en: 'Analyzing how well your ideas are connected.' },
-  { th: 'กำลังตรวจสอบว่าคำตอบของคุณฟังดูเป็นธรรมชาติหรือยัง', en: 'Checking whether your response sounds natural.' },
+  { th: 'กำลังวิเคราะห์ว่าคำตอบของนักเรียนเชื่อมโยงกันดีแค่ไหน', en: 'Analyzing how well your ideas are connected.' },
+  { th: 'กำลังตรวจสอบว่าคำตอบของนักเรียนฟังดูเป็นธรรมชาติหรือยัง', en: 'Checking whether your response sounds natural.' },
   { th: 'กำลังเข้าสู่ขั้นตอนการวิเคราะห์ Pronunciation', en: 'Moving on to pronunciation analysis.' },
   { th: 'การวิเคราะห์ Pronunciation เป็นหนึ่งในขั้นตอนที่ซับซ้อนที่สุด', en: 'Pronunciation analysis is one of the most complex stages.' },
   {
@@ -1435,31 +1435,31 @@ const ANALYSIS_LOADING_PHRASES = [
     en: "We are using insights from EnglishPlan's 5 years of teaching experience."
   },
   {
-    th: 'ระบบกำลังพยายามเข้าใจทั้งคำพูด สำเนียง และความชัดเจนในการออกเสียงของคุณ',
+    th: 'ระบบกำลังพยายามเข้าใจทั้งคำพูด สำเนียง และความชัดเจนในการออกเสียงของนักเรียน',
     en: 'The system is analyzing your speech, accent, and clarity.'
   },
-  { th: 'กำลังค้นหาคำหรือเสียงที่อาจเป็นจุดอ่อนในการออกเสียงของคุณ', en: 'Identifying words or sounds that may be your pronunciation weaknesses.' },
-  { th: 'กำลังตรวจสอบว่าการออกเสียงของคุณส่งผลต่อความเข้าใจของผู้ฟังหรือไม่', en: 'Checking whether your pronunciation affects listener understanding.' },
+  { th: 'กำลังค้นหาคำหรือเสียงที่อาจเป็นจุดอ่อนในการออกเสียงของนักเรียน', en: 'Identifying words or sounds that may be your pronunciation weaknesses.' },
+  { th: 'กำลังตรวจสอบว่าการออกเสียงของนักเรียนส่งผลต่อความเข้าใจของผู้ฟังหรือไม่', en: 'Checking whether your pronunciation affects listener understanding.' },
   {
-    th: 'จุดนี้สำคัญมาก เพราะในการสอบจริง Examiner ต้องเข้าใจสิ่งที่คุณพูดได้ชัดเจน',
+    th: 'จุดนี้สำคัญมาก เพราะในการสอบจริง Examiner ต้องเข้าใจสิ่งที่นักเรียนพูดได้ชัดเจน',
     en: 'This is important because, in the real exam, the examiner must clearly understand what you say.'
   },
-  { th: 'กำลังประเมินคะแนนด้าน Pronunciation ของคุณ', en: 'Evaluating your pronunciation score.' },
+  { th: 'กำลังประเมินคะแนนด้าน Pronunciation ของนักเรียน', en: 'Evaluating your pronunciation score.' },
   {
-    th: 'กำลังเปรียบเทียบคำตอบของคุณกับตัวอย่าง Speaking กว่า 2,000 ชุดในฐานข้อมูลของ EnglishPlan',
+    th: 'กำลังเปรียบเทียบคำตอบของนักเรียนกับตัวอย่าง Speaking กว่า 2,000 ชุดในฐานข้อมูลของ EnglishPlan',
     en: "Comparing your response with over 2,000 speaking samples in EnglishPlan's database."
   },
-  { th: 'กำลังเข้าใกล้ผลวิเคราะห์คำตอบของคุณแล้ว', en: 'Getting closer to your final analysis.' },
+  { th: 'กำลังเข้าใกล้ผลวิเคราะห์คำตอบของนักเรียนแล้ว', en: 'Getting closer to your final analysis.' },
   {
-    th: 'กำลังวิเคราะห์คำตอบของคุณเหมือนมี EnglishPlan Expert นั่งอยู่ข้าง ๆ',
+    th: 'กำลังวิเคราะห์คำตอบของนักเรียนเหมือนมี EnglishPlan Expert นั่งอยู่ข้าง ๆ',
     en: 'Analyzing your response as if an EnglishPlan expert were sitting next to you.'
   },
   { th: 'กำลังสรุปจุดแข็ง จุดอ่อน และสิ่งที่ควรปรับปรุง', en: 'Summarizing your strengths, weaknesses, and improvement areas.' },
-  { th: 'กำลังสร้างรายงานคะแนนแบบละเอียดสำหรับคุณ', en: 'Generating your detailed score report.' },
-  { th: 'อีกนิดเดียว รายงานของคุณกำลังจะเสร็จแล้ว', en: 'Almost done. Your report is nearly ready.' },
+  { th: 'กำลังสร้างรายงานคะแนนแบบละเอียดสำหรับนักเรียน', en: 'Generating your detailed score report.' },
+  { th: 'อีกนิดเดียว รายงานของนักเรียนกำลังจะเสร็จแล้ว', en: 'Almost done. Your report is nearly ready.' },
   { th: 'กำลังเตรียมคำแนะนำเฉพาะสำหรับคำตอบนี้', en: 'Preparing personalized advice for this response.' },
   { th: 'กำลังแปลงผลวิเคราะห์ให้เป็นคำแนะนำที่เข้าใจง่ายและนำไปใช้ได้จริง', en: 'Turning the analysis into clear and practical feedback.' },
-  { th: 'รายงานของคุณพร้อมแล้ว', en: 'Your report is ready.' }
+  { th: 'รายงานของนักเรียนพร้อมแล้ว', en: 'Your report is ready.' }
 ] as const
 
 // Same length whichever facts are mixed in (speakingLoadingFactData.ts).
@@ -1923,7 +1923,7 @@ const EXPECTED_SCORE_OPTIONS: Array<{
     label: 'แค่ต้องการทดสอบเพื่อดูคะแนน',
     subtitle: 'ขอดูคะแนนคร่าว ๆ ก่อน',
     warning:
-      'P’Doy’s Recommendation: ไม่ค่อยแนะนำครับ ถ้าตั้งเป้าคะแนนไว้ก่อน คุณจะโฟกัสเทคนิคได้ตรงจุดกว่า และเห็นพัฒนาการชัดกว่า'
+      'P’Doy’s Recommendation: ไม่ค่อยแนะนำครับ ถ้าตั้งเป้าคะแนนไว้ก่อน นักเรียนจะโฟกัสเทคนิคได้ตรงจุดกว่า และเห็นพัฒนาการชัดกว่า'
   },
   {
     id: 'band5',
@@ -2180,7 +2180,7 @@ const PART1_TOPIC_BANKS: Array<{
       { level: 'B1', phrase: 'feel comfortable in', tip: 'ใช้กับคำถามเรื่องเสื้อผ้าที่ใส่แล้วสบาย' },
       { level: 'B1', phrase: 'dress up for special occasions', tip: 'ใช้เล่าการแต่งตัวในโอกาสพิเศษ' },
       { level: 'B2', phrase: 'have a good sense of style', tip: 'ใช้พูดเรื่อง taste ด้านแฟชั่นให้ดูธรรมชาติ' },
-      { level: 'B2', phrase: 'follow fashion trends', tip: 'เหมาะกับคำถามว่าคุณตามแฟชั่นไหม' },
+      { level: 'B2', phrase: 'follow fashion trends', tip: 'เหมาะกับคำถามว่านักเรียนตามแฟชั่นไหม' },
       { level: 'B2', phrase: 'smart-casual outfit', tip: 'ใช้ขยายเรื่องประเภทเสื้อผ้าให้เฉพาะขึ้น' },
       { level: 'C1', phrase: 'express my personality through clothes', tip: 'ช่วยให้คำตอบดู personal และ sophisticated ขึ้น' },
       { level: 'C1', phrase: 'make a good first impression', tip: 'ดีสำหรับอธิบายว่าทำไมเสื้อผ้าจึงสำคัญ' }
@@ -2816,7 +2816,7 @@ const renderUnlockChecklist = (
         <div className="unlockChecklistIcon">🔓</div>
         <div>
           <h5>วิธีปลดล็อคคะแนน BAND {targetBand.toFixed(1)}</h5>
-          <p>นำประโยคที่คุณพูดจริงมาปรับ ตามตัวอย่างด้านล่างเพื่อขยับขึ้น band ถัดไปครับ:</p>
+          <p>นำประโยคที่นักเรียนพูดจริงมาปรับ ตามตัวอย่างด้านล่างเพื่อขยับขึ้น band ถัดไปครับ:</p>
         </div>
       </div>
       <ol className="unlockChecklistList">
@@ -2839,7 +2839,7 @@ const renderUnlockChecklist = (
                   {personalized ? (
                     <>
                       <p className="unlockChecklistOriginal">
-                        <span className="ladderStepTag">คุณพูดว่า</span>
+                        <span className="ladderStepTag">นักเรียนพูดว่า</span>
                         <s>{stripOuterQuotes(plan.originalText || '')}</s>
                       </p>
                       <p className="unlockChecklistImproved">
@@ -3006,7 +3006,7 @@ const renderBandLadder = (
                     <MistakeRepeatBar repeat={mistake.repeat} />
                     {mistake.errorTypeThai && <span className="mistakeType">{mistake.errorTypeThai}</span>}
                     <p className="mistakeFrom">
-                      <span className="ladderStepTag">คุณพูดว่า</span>
+                      <span className="ladderStepTag">นักเรียนพูดว่า</span>
                       <s>{stripOuterQuotes(mistake.originalText)}</s>
                     </p>
                     <p className="mistakeTo">
@@ -3087,7 +3087,7 @@ const renderBandLadder = (
                         have no originalText, so they render as advice, not as an error. */}
                     {plan.originalText && (
                       <p className="ladderStepFrom">
-                        {personalized && <span className="ladderStepTag">คุณพูดว่า</span>}
+                        {personalized && <span className="ladderStepTag">นักเรียนพูดว่า</span>}
                         <s>{stripOuterQuotes(plan.originalText)}</s>
                       </p>
                     )}
@@ -18530,8 +18530,8 @@ function App() {
           queued.push({ ...recoveryPayload, lastError: message.slice(0, 200) })
           savePendingAssessments(queued)
           setAssessmentError(
-            'ระบบตรวจไม่สำเร็จในตอนนี้ แต่เราเก็บคำตอบของคุณไว้แล้วและจะตรวจให้ใหม่อัตโนมัติ ' +
-              'เมื่อเสร็จ รายงานจะถูกบันทึกไว้ในสมุดโน้ตของคุณ (คุณเปิดแอปทิ้งไว้สักครู่ หรือกลับมาเปิดใหม่ก็ได้)'
+            'ระบบตรวจไม่สำเร็จในตอนนี้ แต่เราเก็บคำตอบของนักเรียนไว้แล้วและจะตรวจให้ใหม่อัตโนมัติ ' +
+              'เมื่อเสร็จ รายงานจะถูกบันทึกไว้ในสมุดโน้ตของนักเรียน (นักเรียนเปิดแอปทิ้งไว้สักครู่ หรือกลับมาเปิดใหม่ก็ได้)'
           )
         } catch {
           setAssessmentError(`Assessment failed: ${message}`)
@@ -23627,7 +23627,7 @@ function App() {
                       <h2>ลองประเมิน IELTS Speaking ของตัวเองแบบ premium ก่อนตัดสินใจเรียนจริง</h2>
                       <p className="meta">
                         ระบบนี้ถูกออกแบบจากประสบการณ์สอนของ English Plan ตลอด 6 ปี และสะท้อน pattern จุดอ่อนของนักเรียนไทยกว่า 500+ คน
-                        เพื่อให้คุณไม่ได้แค่ “ได้คะแนน” แต่รู้ด้วยว่าควรแก้ตรงไหนก่อนแบบ realistic ที่สุดครับ
+                        เพื่อให้นักเรียนไม่ได้แค่ “ได้คะแนน” แต่รู้ด้วยว่าควรแก้ตรงไหนก่อนแบบ realistic ที่สุดครับ
                       </p>
                       <div className="trialHeroChips">
                         <span>5–7 นาที</span>
@@ -23638,11 +23638,11 @@ function App() {
                     <div className="trialValueGrid">
                       <article className="trialValueCard">
                         <strong>Band Snapshot</strong>
-                        <p>ดูภาพรวมคะแนน Fluency, Grammar และ Vocabulary ของคุณแบบรวดเร็ว</p>
+                        <p>ดูภาพรวมคะแนน Fluency, Grammar และ Vocabulary ของนักเรียนแบบรวดเร็ว</p>
                       </article>
                       <article className="trialValueCard">
                         <strong>Weakness Diagnosis</strong>
-                        <p>ชี้ให้เห็นจุดอ่อนที่นักเรียนไทยพลาดบ่อย และบอกว่าของคุณอยู่ตรงไหน</p>
+                        <p>ชี้ให้เห็นจุดอ่อนที่นักเรียนไทยพลาดบ่อย และบอกว่าของนักเรียนอยู่ตรงไหน</p>
                       </article>
                       <article className="trialValueCard">
                         <strong>Next-Step Advice</strong>
@@ -23653,7 +23653,7 @@ function App() {
                   <section className="authPanel trialAuthPanel">
                     <div className="authPanelHeader">
                       <p className="sectionLabel">
-                        {trialSignupEnabled ? 'ทดลองใช้ฟรี 1 ครั้ง' : 'เข้าสู่ Trial เดิมของคุณ'}
+                        {trialSignupEnabled ? 'ทดลองใช้ฟรี 1 ครั้ง' : 'เข้าสู่ Trial เดิมของนักเรียน'}
                       </p>
                       <div className="authModeTabs">
                         {trialSignupEnabled && (
@@ -23690,13 +23690,13 @@ function App() {
                         </p>
                         <div className="trialChecklist">
                           <div className="trialChecklistItem">✉️ กรอกอีเมลก่อน แล้วตั้งรหัสผ่านเพื่อเข้า trial</div>
-                          <div className="trialChecklistItem">📝 เตรียมปากกาและสมุด เพราะคุณจะมีเวลาเตรียมคำตอบ 1 นาที</div>
+                          <div className="trialChecklistItem">📝 เตรียมปากกาและสมุด เพราะนักเรียนจะมีเวลาเตรียมคำตอบ 1 นาที</div>
                           <div className="trialChecklistItem">🎤 จากนั้นต้องพูด 2 นาที และตอบ follow-up อีก 3 ข้อ</div>
                         </div>
                       </>
                     ) : (
                       <p className="meta">
-                        ตอนนี้ปิดรับ trial ใหม่ชั่วคราวครับ ถ้าคุณเคยเริ่ม trial ไว้แล้ว เข้าสู่ระบบด้วยอีเมลเดิมได้เลย
+                        ตอนนี้ปิดรับ trial ใหม่ชั่วคราวครับ ถ้านักเรียนเคยเริ่ม trial ไว้แล้ว เข้าสู่ระบบด้วยอีเมลเดิมได้เลย
                         ส่วนผู้ที่ต้องการเรียนจริง กรุณาสมัครบัญชีปกติแล้วรอแอดมินเปิดสิทธิ์ให้ครับ
                       </p>
                     )}
@@ -31530,7 +31530,7 @@ function App() {
                 </div>
                 {Math.min(creditProfile.feedbackRemaining, creditProfile.fullMockRemaining) <= 0 ? (
                   <div className="trialUsedCard">
-                    <h4>คุณใช้สิทธิ์ทดลอง Speaking ครบ 1 ครั้งแล้วครับ</h4>
+                    <h4>นักเรียนใช้สิทธิ์ทดลอง Speaking ครบ 1 ครั้งแล้วครับ</h4>
                     <p>
                       อยากฝึกต่อพร้อม report แบบนี้ทุกครั้ง สมัครคอร์ส Speaking ของ English Plan ได้เลยครับ
                       ระหว่างนี้ยังลอง Writing และ Reading ของบัญชีทดลองได้จากหน้าแรก
@@ -31556,7 +31556,7 @@ function App() {
                       <h4>ก่อนเริ่ม เตรียมตัวแบบนี้นะครับ</h4>
                       <ul>
                         <li>เตรียมปากกาและสมุดไว้จด keyword</li>
-                        <li>คุณจะมีเวลาเตรียมคำตอบ 1 นาทีเต็ม</li>
+                        <li>นักเรียนจะมีเวลาเตรียมคำตอบ 1 นาทีเต็ม</li>
                         <li>หลังจากนั้นต้องพูดต่อเนื่อง 2 นาที</li>
                         <li>แล้วจะมี follow-up 3 ข้อ ข้อละ 1 นาที</li>
                       </ul>
@@ -31572,7 +31572,7 @@ function App() {
                     </div>
                     <div className="trialBriefCard">
                       <h4>Follow-up Questions</h4>
-                      <p>หลังจากพูด 2 นาทีแล้ว จะมีอีก 3 คำถาม และคุณมีเวลา <strong>1 นาทีต่อข้อ</strong> ครับ</p>
+                      <p>หลังจากพูด 2 นาทีแล้ว จะมีอีก 3 คำถาม และนักเรียนมีเวลา <strong>1 นาทีต่อข้อ</strong> ครับ</p>
                       <ol>
                         {TRIAL_SPEAKING_PART3_QUESTIONS.map((question) => (
                           <li key={`trial-p3-${question}`}>{question}</li>
@@ -32170,7 +32170,7 @@ function App() {
                           <p className="micCheckRecording">กำลังบันทึก... พูดอะไรสักอย่าง</p>
                         )}
                         {micCheckStatus === 'playing' && (
-                          <p className="micCheckPlaying">กำลังเล่นเสียงของคุณ...</p>
+                          <p className="micCheckPlaying">กำลังเล่นเสียงของนักเรียน...</p>
                         )}
                         {micCheckStatus === 'success' && (
                           <div className="micCheckSuccess">
@@ -32185,7 +32185,7 @@ function App() {
                           </div>
                         )}
                       </div>
-                      <p>อีกสักครู่คุณจะมีเวลาเตรียมคำตอบ 1 นาที จากนั้นต้องพูด 2 นาที และตอบ follow-up 3 ข้อ ข้อละ 1 นาทีครับ</p>
+                      <p>อีกสักครู่นักเรียนจะมีเวลาเตรียมคำตอบ 1 นาที จากนั้นต้องพูด 2 นาที และตอบ follow-up 3 ข้อ ข้อละ 1 นาทีครับ</p>
                       <div className="card">
                         <p className="category">Long Turn Prompt</p>
                         <h3>{TRIAL_SPEAKING_PROMPT}</h3>
@@ -32261,7 +32261,7 @@ function App() {
                           <p className="micCheckRecording">กำลังบันทึก... พูดอะไรสักอย่าง</p>
                         )}
                         {micCheckStatus === 'playing' && (
-                          <p className="micCheckPlaying">กำลังเล่นเสียงของคุณ...</p>
+                          <p className="micCheckPlaying">กำลังเล่นเสียงของนักเรียน...</p>
                         )}
                         {micCheckStatus === 'success' && (
                           <div className="micCheckSuccess">
@@ -32318,7 +32318,7 @@ function App() {
                             className="part2NotebookTextarea"
                             value={prepNotePart2}
                             onChange={(event) => setPrepNotePart2(event.target.value)}
-                            placeholder="จด keyword ที่อยากพูด, ตัวอย่าง, เรื่องสั้น ๆ หรือ structure ของคุณตรงนี้..."
+                            placeholder="จด keyword ที่อยากพูด, ตัวอย่าง, เรื่องสั้น ๆ หรือ structure ของนักเรียนตรงนี้..."
                           />
                           <p className="part2NotebookHint">
                             ใช้ 1 นาทีนี้จด note ให้ไวที่สุดครับ เดี๋ยว note นี้จะขึ้นให้เห็นตอนช่วงพูด 2 นาที
@@ -32398,7 +32398,7 @@ function App() {
                               placeholder="จด keyword, โครงเรื่อง, และตัวอย่างสั้น ๆ ตรงนี้..."
                             />
                             <p className="part2NotebookHint">
-                              คุณสามารถพิมพ์โน้ตลงสมุดบนจอได้เลย หรือใช้สมุดของตัวเองควบคู่กันก็ได้
+                              นักเรียนสามารถพิมพ์โน้ตลงสมุดบนจอได้เลย หรือใช้สมุดของตัวเองควบคู่กันก็ได้
                             </p>
                           </div>
                         </details>
@@ -32505,7 +32505,7 @@ function App() {
                           placeholder="Write cue words, examples, and story flow..."
                         />
                         <p className="part2NotebookHint">
-                          คุณสามารถพิมพ์โน้ตลงสมุดบนจอได้เลย หรือใช้สมุดของตัวเองควบคู่กันก็ได้
+                          นักเรียนสามารถพิมพ์โน้ตลงสมุดบนจอได้เลย หรือใช้สมุดของตัวเองควบคู่กันก็ได้
                         </p>
                       </label>
                     )}
@@ -32621,7 +32621,7 @@ function App() {
                           {fullExamPhase === 'part2_prep' ? (
                             <>
                               {activePart2SampleVideo ? <SpeakingPart2SamplePanel sample={activePart2SampleVideo} /> : null}
-                              <h3>คุณมีเวลาเตรียมคำตอบ 1 นาทีครับ</h3>
+                              <h3>นักเรียนมีเวลาเตรียมคำตอบ 1 นาทีครับ</h3>
                               <p className="part2BigQuestion">{TRIAL_SPEAKING_PROMPT}</p>
                               <p className="promptSub">ลองเก็บให้ครบ 4 จุดนี้:</p>
                               <ul>
@@ -32637,7 +32637,7 @@ function App() {
                                   onChange={(event) => setPrepNotePart2(event.target.value)}
                                   placeholder="จด keyword ที่จะใช้พูด 2 นาทีตรงนี้..."
                                 />
-                                <p className="part2NotebookHint">อีกเดี๋ยวระบบจะให้คุณพูด 2 นาทีเต็มจาก prompt นี้ครับ</p>
+                                <p className="part2NotebookHint">อีกเดี๋ยวระบบจะให้นักเรียนพูด 2 นาทีเต็มจาก prompt นี้ครับ</p>
                               </label>
                             </>
                           ) : fullExamPhase === 'part2_speaking' ? (
@@ -32655,7 +32655,7 @@ function App() {
                             <>
                               <h3>Follow-up Question {fullExamPart3Index + 1}/3</h3>
                               <p>{fullExamCurrentQuestion}</p>
-                              <p className="promptSub">คุณมีเวลา 1 นาทีสำหรับคำถามนี้ครับ ตอบให้มี opinion + reason + example สั้น ๆ</p>
+                              <p className="promptSub">นักเรียนมีเวลา 1 นาทีสำหรับคำถามนี้ครับ ตอบให้มี opinion + reason + example สั้น ๆ</p>
                             </>
                           )}
                         </>
@@ -32686,7 +32686,7 @@ function App() {
                                   placeholder="จด keyword, โครงเรื่อง, และตัวอย่างสั้น ๆ ตรงนี้..."
                                 />
                                 <p className="part2NotebookHint">
-                                  คุณสามารถพิมพ์โน้ตในสมุดบนคอมพิวเตอร์ได้ หรือหยิบสมุดจริงของคุณมาจดพร้อมกันก็ได้
+                                  นักเรียนสามารถพิมพ์โน้ตในสมุดบนคอมพิวเตอร์ได้ หรือหยิบสมุดจริงของนักเรียนมาจดพร้อมกันก็ได้
                                 </p>
                               </label>
                             </>
@@ -32920,7 +32920,7 @@ function App() {
                           ) : (
                             <>
                               <p className="liveTranscriptHint">
-                                พิมพ์หรือวางคำตอบได้เลยถ้าไม่อยากพูดซ้ำหลายรอบ ระบบจะใช้ข้อความในกล่องนี้เป็น transcript ปัจจุบันของคุณ
+                                พิมพ์หรือวางคำตอบได้เลยถ้าไม่อยากพูดซ้ำหลายรอบ ระบบจะใช้ข้อความในกล่องนี้เป็น transcript ปัจจุบันของนักเรียน
                               </p>
                               <textarea
                                 className="liveTranscriptTextarea"
@@ -33170,7 +33170,7 @@ function App() {
                                 <MistakeRepeatBar repeat={mistake.repeat} />
                                 {typeLabel ? <span className="rptMistakeType">{typeLabel}</span> : null}
                                 <p className="ladderStepFrom">
-                                  <span className="ladderStepTag">คุณพูดว่า</span>
+                                  <span className="ladderStepTag">นักเรียนพูดว่า</span>
                                   <s>{mistake.originalText}</s>
                                 </p>
                                 <p className="ladderStepTo">
@@ -33616,7 +33616,7 @@ function App() {
                                               GRAMMAR · {highlightSummary.grammarWeakness.errorType}
                                             </p>
                                             <p className="ladderStepFrom">
-                                              <span className="ladderStepTag">คุณพูดว่า</span>
+                                              <span className="ladderStepTag">นักเรียนพูดว่า</span>
                                               <s>{stripOuterQuotes(highlightSummary.grammarWeakness.originalText)}</s>
                                             </p>
                                             <p className="ladderStepTo">
@@ -33655,7 +33655,7 @@ function App() {
                                                 : ''}
                                             </p>
                                             <p className="ladderStepFrom">
-                                              <span className="ladderStepTag">คุณพูดว่า</span>
+                                              <span className="ladderStepTag">นักเรียนพูดว่า</span>
                                               <s>{stripOuterQuotes(highlightSummary.vocabWeakness.sourcePhrase)}</s>
                                             </p>
                                             <p className="ladderStepTo">
@@ -34010,7 +34010,7 @@ function App() {
                                   <header className="vocabV2Header">
                                     <div>
                                       <p className="vocabV2Eyebrow">Vocabulary Lift</p>
-                                      <h4>คำอัปเกรดจากคำตอบจริงของคุณ</h4>
+                                      <h4>คำอัปเกรดจากคำตอบจริงของนักเรียน</h4>
                                     </div>
                                     <span className="vocabV2Pill">{vocabSuggestions.length} ข้อเสนอแนะ</span>
                                   </header>
@@ -34077,7 +34077,7 @@ function App() {
                                   "english plan's database"
                                 )}
                               </p>
-                              {/* Part 1 / 2 / 3 show the answer open near the top ("คำตอบของคุณ"). */}
+                              {/* Part 1 / 2 / 3 show the answer open near the top ("คำตอบของนักเรียน"). */}
                               {!useStudentLayout && activeReport.punctuatedTranscript && (
                                 <details className="transcriptV2">
                                   <summary>
@@ -34499,7 +34499,7 @@ function App() {
               <div className="loadingProgressFill" style={{ width: `${assessmentProgress}%` }} />
             </div>
             <p className="loadingBackgroundHint">
-              💡 คุณสามารถเปิดแท็บอื่นได้ระหว่างรอ เราจะแจ้งเตือนเมื่อเสร็จ
+              💡 นักเรียนสามารถเปิดแท็บอื่นได้ระหว่างรอ เราจะแจ้งเตือนเมื่อเสร็จ
             </p>
           </div>
         </div>
@@ -34516,7 +34516,7 @@ function App() {
         <div className="examLaunchOverlay speakingFlowOverlay" role="dialog" aria-modal="true" aria-labelledby="exam-launch-title">
           <div className="examLaunchCard speakingFlowOverlayCard">
             <p className="examLaunchEyebrow">English Plan Speaking</p>
-            <h3 className="examLaunchTitle" id="exam-launch-title">กำลังเตรียมห้องสอบให้คุณ</h3>
+            <h3 className="examLaunchTitle" id="exam-launch-title">กำลังเตรียมห้องสอบให้นักเรียน</h3>
             <p className="examLaunchLead">ทำทีละขั้นตามนี้ — ยังไม่ต้องพูดจนกว่าจะขึ้น GO</p>
 
             <ol className="examLaunchSteps">
@@ -34625,7 +34625,7 @@ function App() {
             <header className="expectedScoreHeader">
               <p className="expectedScoreEyebrow">English Plan Speaking</p>
               <div className="expectedScoreHero">
-                <h3 id="expected-score-title">เลือกระดับคะแนนที่คุณคาดหวัง</h3>
+                <h3 id="expected-score-title">เลือกระดับคะแนนที่นักเรียนคาดหวัง</h3>
                 <p className="expectedScoreLead">Select Your Expected Score</p>
                 <p className="expectedScoreHint">เลือกเป้าหมายทางซ้าย แล้วอ่านเทคนิคที่ P&apos;Doy แนะนำทางขวา</p>
               </div>
@@ -34665,7 +34665,7 @@ function App() {
                     return (
                       <>
                         <div className="expectedScoreDetailHead">
-                          <p className="expectedScoreDetailEyebrow">เป้าหมายของคุณ</p>
+                          <p className="expectedScoreDetailEyebrow">เป้าหมายของนักเรียน</p>
                           <h4>{option.label}</h4>
                           <p>{option.subtitle}</p>
                         </div>
@@ -34703,7 +34703,7 @@ function App() {
                     <span className="expectedScoreDetailEmptyIcon" aria-hidden="true">
                       ◈
                     </span>
-                    <h4>เลือกเป้าหมายคะแนนของคุณ</h4>
+                    <h4>เลือกเป้าหมายคะแนนของนักเรียน</h4>
                     <p>กดแถบทางซ้ายเพื่อดูเทคนิคจาก P&apos;Doy ก่อนเริ่มพูด</p>
                   </div>
                 )}
@@ -35194,7 +35194,7 @@ function App() {
                 {recoveredReportNotice.count > 1
                   ? `แบบทดสอบที่ตรวจไม่สำเร็จก่อนหน้านี้ ${recoveredReportNotice.count} ชุด ตรวจเสร็จแล้ว`
                   : `แบบทดสอบ "${recoveredReportNotice.topicTitle}" ที่เคยตรวจไม่สำเร็จ ตรวจเสร็จแล้ว`}{' '}
-                และถูกบันทึกไว้ในสมุดโน้ตของคุณเรียบร้อย
+                และถูกบันทึกไว้ในสมุดโน้ตของนักเรียนเรียบร้อย
               </p>
             </div>
           </div>

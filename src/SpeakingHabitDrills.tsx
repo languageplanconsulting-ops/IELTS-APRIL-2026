@@ -46,7 +46,7 @@ function DrillBox({
     return (
       <div className="habitDrill is-done">
         <p className="habitDrillLine">
-          <span className="habitDrillTag is-bad">คุณพูดว่า</span>
+          <span className="habitDrillTag is-bad">นักเรียนพูดว่า</span>
           <s>{drill.originalText}</s>
         </p>
         <p className="habitDrillLine">
@@ -71,7 +71,7 @@ function DrillBox({
   return (
     <div className="habitDrill">
       <p className="habitDrillLine">
-        <span className="habitDrillTag is-bad">คุณพูดว่า</span>
+        <span className="habitDrillTag is-bad">นักเรียนพูดว่า</span>
         <s>{drill.originalText}</s>
       </p>
       <label className="habitDrillPrompt">
@@ -181,7 +181,7 @@ export function SpeakingHabitGate({
           <p className="habitGateLead">
             {firstTest
               ? 'นี่คือเรื่องที่น้องพลาดมากที่สุดในครั้งนี้ แก้ตอนนี้เลยจะได้ไม่ติดเป็นนิสัย — อ่านกฎ ดูตัวอย่าง แล้วพิมพ์ประโยคของน้องใหม่ให้ถูก'
-              : 'ข้อผิดพลาดเหล่านี้ขึ้นในรายงานของคุณหลายครั้งแล้ว การสอบซ้ำอย่างเดียวไม่ช่วยให้หาย — อ่านกฎ ดูตัวอย่าง แล้วพิมพ์ประโยคของคุณใหม่ให้ถูก'}
+              : 'ข้อผิดพลาดเหล่านี้ขึ้นในรายงานของนักเรียนหลายครั้งแล้ว การสอบซ้ำอย่างเดียวไม่ช่วยให้หาย — อ่านกฎ ดูตัวอย่าง แล้วพิมพ์ประโยคของนักเรียนใหม่ให้ถูก'}
           </p>
           {bypass ? <p className="habitGateAdmin">แอดมินเห็นคะแนนได้เลย · นักเรียนต้องแก้ให้ครบก่อน</p> : null}
           <div className="habitGateProgress" aria-label={`แก้แล้ว ${doneCount} จาก ${drillIds.length}`}>
