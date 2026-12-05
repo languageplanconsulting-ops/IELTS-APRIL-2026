@@ -7,7 +7,7 @@ import {
 import { LEGACY_FULL_EXAM_TOPICS } from './speakingLegacyFullExamTopics'
 import { LEGACY_PART1_TOPICS, LEGACY_PART3_TOPICS } from './speakingLegacyPart13Topics'
 import { SPEAKING_PART3_SAMPLE_TOPICS } from './speakingPart3SampleVideos'
-import { SPEAKING_DRIVE_PART3_TOPICS } from './speakingDriveQuestionSamples'
+import { SPEAKING_DRIVE_PART1_TOPICS, SPEAKING_DRIVE_PART3_TOPICS } from './speakingDriveQuestionSamples'
 
 export type SpeakingTopicRecord = CambridgeSpeakingTopic
 
@@ -23,8 +23,12 @@ export const mergeSpeakingTopicsWithRecordedSamples = (
   return [...curated, ...extras]
 }
 
-export const buildSpeakingPart1TopicBank = (hasSample: (topic: SpeakingTopicRecord) => boolean) =>
-  mergeSpeakingTopicsWithRecordedSamples(SPEAKING_CURATED_PART1_TOPICS, LEGACY_PART1_TOPICS, hasSample)
+export const buildSpeakingPart1TopicBank = (hasSample: (topic: SpeakingTopicRecord) => boolean) => {
+  // New topics that came with P'Doy's Drive videos always have a sample, so they go in first.
+  const withSamples = mergeSpeakingTopicsWithRecordedSamples(SPEAKING_CURATED_PART1_TOPICS, LEGACY_PART1_TOPICS, hasSample)
+  const existing = new Set(withSamples.map((topic) => topic.id))
+  return [...SPEAKING_DRIVE_PART1_TOPICS.filter((topic) => !existing.has(topic.id)), ...withSamples]
+}
 
 export const buildSpeakingPart3TopicBank = (hasSample: (topic: SpeakingTopicRecord) => boolean) => {
   // Topics with Drive-hosted P'Doy videos (the "Band 7.5 - 8.0 example" reels and the

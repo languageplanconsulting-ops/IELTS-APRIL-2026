@@ -1755,6 +1755,66 @@ const INITIAL_TOPICS: SpeakingTopic[] = [
       'Who you are usually with',
       'Explain why this is your favourite part of the day.'
     ]
+  },
+  // Cue cards that came with P'Doy's Drive sample videos (Dec 2026 set 2).
+  {
+    id: 'media-advert-remember',
+    category: 'Advertising',
+    title: 'Describe an advertisement you remember well.',
+    prompt: 'Describe an advertisement you remember well.',
+    cues: ['What it was for', 'Where you saw it', 'What it showed', 'Explain why you remember it.']
+  },
+  {
+    id: 'env-helped',
+    category: 'Environment',
+    title: 'Describe something you did to help the environment.',
+    prompt: 'Describe something you did to help the environment.',
+    cues: ['What you did', 'When you did it', 'Who you did it with', 'Explain why you did it.']
+  },
+  {
+    id: 'person-friend-long',
+    category: 'A Person You Know',
+    title: 'Describe a friend you have known for a long time.',
+    prompt: 'Describe a friend you have known for a long time.',
+    cues: [
+      'Who this friend is',
+      'How you met',
+      'What you usually do together',
+      'Explain why you have stayed friends for so long.'
+    ]
+  },
+  {
+    id: 'place-city-live',
+    category: 'Places',
+    title: 'Describe a city you would like to live in.',
+    prompt: 'Describe a city you would like to live in.',
+    cues: ['Where it is', 'How you know about it', 'What it is like', 'Explain why you would like to live there.']
+  },
+  {
+    id: 'person-teacher-helped',
+    category: 'A Person You Know',
+    title: 'Describe a teacher who helped you a lot.',
+    prompt: 'Describe a teacher who helped you a lot.',
+    cues: [
+      'Who this teacher was',
+      'What subject they taught',
+      'How they helped you',
+      'Explain why this teacher was so important to you.'
+    ]
+  },
+  {
+    id: 'person-older-admire',
+    category: 'A Person You Know',
+    title: 'Describe an older person you admire.',
+    prompt: 'Describe an older person you admire.',
+    cues: ['Who this person is', 'How you know them', 'What they are like', 'Explain why you admire them.']
+  },
+  {
+    id: 'health-habit',
+    category: 'Health',
+    title: 'Describe a healthy habit you have.',
+    prompt: 'Describe a healthy habit you have.',
+    cues: ['What the habit is', 'When you started it', 'How often you do it', 'Explain how it helps you.']
   }
 ]
 

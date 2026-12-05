@@ -120,6 +120,63 @@ export const SPEAKING_PART2_SAMPLE_VIDEOS: SpeakingPart2SampleVideo[] = [
     driveFileId: '1pVd_GFJ6t4naVdqrg-_H_N-jAkyNowXd',
     topicIds: ['routine-day'],
     matchPatterns: [/\bfavou?rite part of the day\b/i]
+  },
+  // Dec 2026 set 2 (Drive "Part 2 - Cue cards", "Set 2 - Cue card 1–7").
+  {
+    id: 'advertisement',
+    shortLabel: 'Advertisement',
+    topicLabel: 'Describe an advertisement you remember well',
+    driveFileId: '1DjNM-eTeboEUYZStwHAOjjwfZ9BiX8Ji',
+    topicIds: ['media-advert-remember'],
+    matchPatterns: [/\badvertisement (?:that )?you remember\b/i]
+  },
+  {
+    id: 'help-environment',
+    shortLabel: 'Helping the environment',
+    topicLabel: 'Describe something you did to help the environment',
+    driveFileId: '1GIiFZQDdTXIoYf-jKxVihT1AOMfxtc3A',
+    topicIds: ['env-helped'],
+    matchPatterns: [/\bsomething (?:that )?you did to help the environment\b/i]
+  },
+  {
+    id: 'long-time-friend',
+    shortLabel: 'Old friend',
+    topicLabel: 'Describe a friend you have known for a long time',
+    driveFileId: '1nsx6XPOSCYsq7Aw7WyC5Kdec1nzPwmwS',
+    topicIds: ['person-friend-long'],
+    matchPatterns: [/\bfriend (?:that |who )?you have known for a long time\b/i]
+  },
+  {
+    id: 'city-to-live-in',
+    shortLabel: 'City to live in',
+    topicLabel: 'Describe a city you would like to live in',
+    driveFileId: '1is3nOY1_LA16e0S_ecdQhoq-w0PJIUhn',
+    topicIds: ['place-city-live'],
+    matchPatterns: [/\bcity (?:that )?you would like to live in\b/i]
+  },
+  {
+    id: 'helpful-teacher',
+    shortLabel: 'Teacher',
+    topicLabel: 'Describe a teacher who helped you a lot',
+    driveFileId: '175W62c8LwYMU5EM4mB-O_dSCf1x_bkbW',
+    topicIds: ['person-teacher-helped'],
+    matchPatterns: [/\bteacher (?:who|that) helped you\b/i]
+  },
+  {
+    id: 'older-person-admire',
+    shortLabel: 'Older person',
+    topicLabel: 'Describe an older person you admire',
+    driveFileId: '1o_vr2RVqMr-CwqUfmyOlAHdG7vPmUgwk',
+    topicIds: ['person-older-admire'],
+    matchPatterns: [/\bolder person (?:that |who )?you admire\b/i]
+  },
+  {
+    id: 'healthy-habit',
+    shortLabel: 'Healthy habit',
+    topicLabel: 'Describe a healthy habit you have',
+    driveFileId: '1pgPNwvYH9JUUxa7xgq0hOJzGO250LFl7',
+    topicIds: ['health-habit'],
+    matchPatterns: [/\bhealthy habit (?:that )?you have\b/i]
   }
 ]
 
