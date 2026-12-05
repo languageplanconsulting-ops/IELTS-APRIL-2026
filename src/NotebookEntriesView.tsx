@@ -106,7 +106,7 @@ export function NotebookEntriesView({
             const label = entry.section === 'custom' ? entry.customSectionName || 'Custom' : entry.section
             const tone = sectionTone(String(label))
             const hasReport = Boolean(entry.savedReportSnapshot)
-            // A whole Speaking answer from "คำตอบของน้อง": every mistake crossed out, the fix beside it.
+            // A whole Speaking answer from "คำตอบของนักเรียน": every mistake crossed out, the fix beside it.
             const answerNote = !hasReport && entry.speakingAnswer?.parts?.length ? entry.speakingAnswer : null
             if (answerNote) {
               return (

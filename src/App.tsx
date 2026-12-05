@@ -31701,7 +31701,7 @@ function App() {
                                 ))}
                               </div>
                             ) : (
-                              <p className="v2Muted">ฝึกครบ 2 ครั้ง แล้วระบบจะบอกเรื่องที่น้องพลาดซ้ำ</p>
+                              <p className="v2Muted">ฝึกครบ 2 ครั้ง แล้วระบบจะบอกเรื่องที่นักเรียนพลาดซ้ำ</p>
                             )}
                           </div>
                           <div className="v2Box">
@@ -32094,7 +32094,7 @@ function App() {
                       ))}
                     </div>
                   ) : (
-                    <p className="v2WatchEmpty">หัวข้อนี้ยังไม่มีวิดีโอของพี่ดอย · ดูทริกสำหรับเป้าของน้องด้านล่าง แล้วใช้คำศัพท์แนะนำ</p>
+                    <p className="v2WatchEmpty">หัวข้อนี้ยังไม่มีวิดีโอของพี่ดอย · ดูทริกสำหรับเป้าของนักเรียนด้านล่าง แล้วใช้คำศัพท์แนะนำ</p>
                   )}
                   <V2BandTips targetId={selectedExpectedScore} />
                   <div className="v2NoteTip">
@@ -32120,7 +32120,7 @@ function App() {
                     </button>
                   </div>
                   <button type="button" className="v2StartBtn" onClick={() => void skipPreparation()}>
-                    ถึงตาน้อง · เริ่มพูด →
+                    ถึงตานักเรียน · เริ่มพูด →
                   </button>
                 </section>
               ) : null}
@@ -32512,7 +32512,7 @@ function App() {
                   </div>
                   <div className="controls prepControls">
                     <button type="button" className="primaryReadyBtn" onClick={() => void skipPreparation()}>
-                      {isTrialSpeakingFlow ? 'ฉันพร้อมแล้ว เริ่ม Trial ตอนนี้' : isSpeakingV2 ? 'ถึงตาน้อง · เริ่มพูด →' : "I'm ready"}
+                      {isTrialSpeakingFlow ? 'ฉันพร้อมแล้ว เริ่ม Trial ตอนนี้' : isSpeakingV2 ? 'ถึงตานักเรียน · เริ่มพูด →' : "I'm ready"}
                     </button>
                     <button type="button" className="secondary cancelBtn" onClick={() => window.history.back()}>
                       {isTrialSpeakingFlow ? 'ยกเลิก' : 'Cancel'}
@@ -33249,7 +33249,7 @@ function App() {
                                 })
                               : null
                           const retryReportKey = reportKeyFromAnswers(retryAnswerTexts)
-                          // "คำตอบของน้อง": each answer, marks and all, can go to the notebook as one note.
+                          // "คำตอบของนักเรียน": each answer, marks and all, can go to the notebook as one note.
                           const answerSegmentsList = retryAnswerTexts.map((text) =>
                             segmentAnswerWithMistakes(text, markableMistakes)
                           )
@@ -33257,7 +33257,7 @@ function App() {
                             const note = buildSpeakingAnswerNote(answerSegmentsList[idx])
                             if (!note) return null
                             const payload: NotebookSavePayload = {
-                              criterion: `คำตอบของน้อง · แก้ ${countSpeakingAnswerFixes(note)} จุด`,
+                              criterion: `คำตอบของนักเรียน · แก้ ${countSpeakingAnswerFixes(note)} จุด`,
                               preferredSection: 'speaking',
                               topicTitle: reportTopicTitle || undefined,
                               quote: speakingAnswerNoteText(note, 'said'),
@@ -33478,7 +33478,7 @@ function App() {
                               {useStudentLayout && answerItems.length > 0 && (
                                 <section className="rptAnswer">
                                   <header className="rptSectionHeader">
-                                    <h4>🗣️ คำตอบของน้อง</h4>
+                                    <h4>🗣️ คำตอบของนักเรียน</h4>
                                     <span>ขีดเส้นใต้ = จุดที่ต้องแก้</span>
                                     {answerNoteSaves.filter(Boolean).length > 1 && unsavedAnswerNotes.length > 0 ? (
                                       <button
@@ -33535,7 +33535,7 @@ function App() {
                               )}
                               {useStudentLayout && isSpeakingV2 && v2SampleItems.length > 0 && (
                                 <details className="v2SampleAgain">
-                                  <summary>▶ ดูพี่ดอยตอบอีกครั้ง แล้วเทียบกับคำตอบของน้อง</summary>
+                                  <summary>▶ ดูพี่ดอยตอบอีกครั้ง แล้วเทียบกับคำตอบของนักเรียน</summary>
                                   <div className="v2WatchVideos">
                                     {v2SampleItems.map((item) => (
                                       <SpeakingPart2SamplePanel key={`v2-again-${item.id}`} sample={item.sample} />
@@ -34413,7 +34413,7 @@ function App() {
           <div className="loadingModalOverlay v2LoadingOverlay" role="status" aria-live="polite">
             <div className="v2LoadingCard">
               <p className="v2LoadingEyebrow">ส่งตรวจแล้ว</p>
-              <h3>กำลังตรวจคำตอบของน้อง</h3>
+              <h3>กำลังตรวจคำตอบของนักเรียน</h3>
               <div className="v2LoadingRow">
                 <b className="v2LoadingPercent">{roundedAssessmentProgress}%</b>
                 <span className="v2LoadingEta">

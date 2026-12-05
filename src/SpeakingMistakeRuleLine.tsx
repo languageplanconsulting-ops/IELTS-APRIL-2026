@@ -15,7 +15,7 @@ export function MistakeRepeatBar({ repeat }: { repeat?: ReportMistakeRepeat }) {
       <p className="rptAgainBar">⚠ ผิดซ้ำ ครั้งที่ {repeat.times} · กฎเดิม!</p>
       {repeat.lastOriginal ? (
         <p className="rptAgainBefore">
-          ครั้งที่แล้ว{when ? ` (${when})` : ''} น้องพูดว่า: <b>“{repeat.lastOriginal}”</b>
+          ครั้งที่แล้ว{when ? ` (${when})` : ''} นักเรียนพูดว่า: <b>“{repeat.lastOriginal}”</b>
         </p>
       ) : null}
     </>

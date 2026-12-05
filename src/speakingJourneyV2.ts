@@ -111,7 +111,7 @@ export const buildFirstTestHabits = (groups: MistakeGroup[], max = 3): SpeakingH
       return {
         type: group.type,
         label: group.label,
-        ruleTh: drill.reasonThai || example.reasonThai || 'ดูตัวอย่างด้านล่าง แล้วพิมพ์ประโยคของน้องใหม่ให้ถูก',
+        ruleTh: drill.reasonThai || example.reasonThai || 'ดูตัวอย่างด้านล่าง แล้วพิมพ์ประโยคของนักเรียนใหม่ให้ถูก',
         exampleWrong: example.originalText,
         exampleRight: example.correctedText,
         seenInReports: group.items.length,

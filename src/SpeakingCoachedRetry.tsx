@@ -161,7 +161,7 @@ export function SpeakingCoachedRetry({
             <section>
               <h2 className="crH">รอบนี้แก้เรื่องเดียว</h2>
               <p className="crLead">
-                แก้ทีละเรื่องได้ผลกว่าแก้ทุกอย่างพร้อมกัน เราเลือกเรื่องที่น้องพลาดบ่อยที่สุดให้แล้ว เปลี่ยนได้
+                แก้ทีละเรื่องได้ผลกว่าแก้ทุกอย่างพร้อมกัน เราเลือกเรื่องที่นักเรียนพลาดบ่อยที่สุดให้แล้ว เปลี่ยนได้
               </p>
               <div className="crTypes" role="radiogroup" aria-label="เรื่องที่จะแก้">
                 {groups.map((group) => (
@@ -200,7 +200,7 @@ export function SpeakingCoachedRetry({
               <h2 className="crH">
                 แก้เอง: {shortLabel(focus.label)} <span className="crCount">แก้แล้ว {doneCount} / {focus.items.length}</span>
               </h2>
-              <p className="crLead">แก้คำที่ขีดเส้นใต้ในช่องด้านล่าง แล้วกด ตรวจ · เฉลยจะขึ้นหลังจากน้องลองเองก่อน</p>
+              <p className="crLead">แก้คำที่ขีดเส้นใต้ในช่องด้านล่าง แล้วกด ตรวจ · เฉลยจะขึ้นหลังจากนักเรียนลองเองก่อน</p>
               <div className="crFixList">
                 {focus.items.map((mistake, index) => {
                   const state = fixOf(mistake)
@@ -210,7 +210,7 @@ export function SpeakingCoachedRetry({
                     <article key={fixKey(mistake)} className={`crFix is-${state.status}`}>
                       <p className="crFixNo">ข้อ {index + 1}</p>
                       <p className="crSentence">
-                        <span className="crTag">น้องพูดว่า</span>
+                        <span className="crTag">นักเรียนพูดว่า</span>
                         {parts.before}
                         {parts.mark ? <u>{parts.mark}</u> : null}
                         {parts.after}
@@ -285,7 +285,7 @@ export function SpeakingCoachedRetry({
             <section>
               <h2 className="crH">ซ้อมช้า ๆ ไม่จับเวลา</h2>
               <p className="crLead">
-                นี่คือคำตอบของน้องเอง ที่แก้ทุกจุดแล้ว (สีเขียว) อ่านออกเสียงช้า ๆ ให้ปากชินกับแบบที่ถูก
+                นี่คือคำตอบของนักเรียนเอง ที่แก้ทุกจุดแล้ว (สีเขียว) อ่านออกเสียงช้า ๆ ให้ปากชินกับแบบที่ถูก
               </p>
               <div className="crRoundTabs" role="tablist">
                 <button type="button" role="tab" aria-selected={round === 1} className={round === 1 ? 'is-on' : ''} onClick={() => setRound(1)}>

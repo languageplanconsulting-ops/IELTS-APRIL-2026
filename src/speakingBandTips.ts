@@ -23,7 +23,7 @@ export const SPEAKING_BAND_TIPS: Record<string, BandTipGroup[]> = {
     {
       skill: 'Vocabulary',
       title: 'ใช้คำง่ายให้ถูกที่',
-      points: ['ใช้คำที่น้องรู้จักดี เช่น free time, go to work, my hometown', 'พลาดบ้างได้ แต่คนฟังต้องยังเข้าใจ'],
+      points: ['ใช้คำที่นักเรียนรู้จักดี เช่น free time, go to work, my hometown', 'พลาดบ้างได้ แต่คนฟังต้องยังเข้าใจ'],
       examples: [{ en: 'In my free time, I usually watch movies at home.' }]
     },
     {

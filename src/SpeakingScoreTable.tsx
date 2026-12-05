@@ -57,7 +57,7 @@ export function SpeakingScoreTable({
             ⭐ แก้ประโยคเดียว ได้ {multiFix.skills.length} ด้าน <SentenceTags skills={multiFix.skills} />
           </p>
           <p className="stbLine">
-            <small>น้องพูดว่า</small>
+            <small>นักเรียนพูดว่า</small>
             <s>{multiFix.said}</s>
           </p>
           <p className="stbLine">
@@ -149,7 +149,7 @@ export function SpeakingScoreTable({
       {sentences.length ? (
         <div className="stbSentences">
           <h4>พูดใหม่ {sentences.length} ประโยคนี้ แล้วคะแนนจะขึ้น</h4>
-          <p className="stbSub">ประโยคของน้องเอง แก้ให้แล้ว · ประโยคที่แก้ได้หลายด้านอยู่บนสุด</p>
+          <p className="stbSub">ประโยคของนักเรียนเอง แก้ให้แล้ว · ประโยคที่แก้ได้หลายด้านอยู่บนสุด</p>
           <ol>
             {sentences.map((sentence, index) => (
               <li key={sentence.said} className={sentence.skills.length >= 2 ? 'is-multi' : ''}>
@@ -157,7 +157,7 @@ export function SpeakingScoreTable({
                 <div>
                   <SentenceTags skills={sentence.skills} />
                   <p className="stbLine">
-                    <small>น้องพูดว่า</small>
+                    <small>นักเรียนพูดว่า</small>
                     <s>{sentence.said}</s>
                   </p>
                   <p className="stbLine">

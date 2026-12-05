@@ -3289,7 +3289,7 @@
   text-decoration: none !important;
 }
 
-/* "คำตอบของน้อง": save the whole marked answer to the notebook. */
+/* "คำตอบของนักเรียน": save the whole marked answer to the notebook. */
 .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptAnswerSave {
   display: flex !important;
   justify-content: flex-end !important;

@@ -606,7 +606,7 @@ Rules:
 - explanationThai must be Thai (technical terms can be English)
 - plusOnePlan.fix must be Thai coaching language (quote may keep original learner wording as evidence)
 - Use the polite Thai register with "ครับ" and never "ค่ะ".
-- In Thai text, call the learner "นักเรียน" (never "คุณ").
+- In Thai text, call the learner "นักเรียน" (never "คุณ" or "น้อง").
 - requiredTicks must reflect that band's bucket logic
 - requiredTicks[].evidence must list EVERY item from the submitted text that satisfies that requirement (up to 10), not just one example — e.g. for a collocation tick, list all the collocations found; for a linking-words tick, list every linker used
 - plusOnePlan should include as many actionable quote+fix items as possible (prefer 12-20 when evidence supports it)
@@ -908,7 +908,7 @@ Return only valid JSON with this schema:
 Rules for the JSON:
 - Scores must be 4.0 to 9.0
 - explanationThai must be Thai, concise, practical, and use "ครับ" not "ค่ะ"
-- In Thai text, call the learner "นักเรียน" (never "คุณ").
+- In Thai text, call the learner "นักเรียน" (never "คุณ" or "น้อง").
 - requiredTicks must show ONLY the checklist for the achieved band
 - requiredTicks.evidence must contain 0-10 short direct quotes from the submitted text, only when relevant
 - If a checklist item is satisfied, give direct quotes proving it
@@ -1065,7 +1065,7 @@ Rules:
 - Do NOT calculate or mention a band score.
 - The tone should match English Plan coaching in Thai.
 - Use the polite Thai register with "ครับ" and never "ค่ะ".
-- In Thai text, call the learner "นักเรียน" (never "คุณ").
+- In Thai text, call the learner "นักเรียน" (never "คุณ" or "น้อง").
 - Keep introThai short and clear: explain that Part 1 mostly shows the student's language foundation.
 - analysisThai should explain what the mistakes suggest about the student's grammar foundation.
 - mistakes should contain concrete Evidence -> Suggestion items.
@@ -1111,7 +1111,7 @@ Rules:
 - level should be one of: A2, B1, B2, C1, C2.
 - thaiMeaning and reasonThai must be Thai.
 - Use the polite Thai register with "ครับ" and never "ค่ะ".
-- In Thai text, call the learner "นักเรียน" (never "คุณ").
+- In Thai text, call the learner "นักเรียน" (never "คุณ" or "น้อง").
 - Avoid repeating the same replacement idea.
 - In reasonThai, explain why the original is WRONG, not why another phrase sounds nicer.
 - If there is no wrong vocabulary, return an empty suggestions array. Do not invent style upgrades.
@@ -1158,7 +1158,7 @@ Rules:
 - errorType MUST be exactly one of: ${SPEAKING_MISTAKE_TYPE_KEYS.join(', ')}. Pick the ONE main problem. "missing-word" = a missing "be", subject or object (e.g. "it"). "verb-pattern" = -ing vs to + verb, modal, passive. "sentence-structure" = joining clauses, lists, "which".
 - reasonThai explains in Thai why the original is wrong and what rule applies, in one or two sentences.
 - Use the polite Thai register with "ครับ" and never "ค่ะ".
-- In Thai text, call the learner "นักเรียน" (never "คุณ").
+- In Thai text, call the learner "นักเรียน" (never "คุณ" or "น้อง").
 - If the same mistake pattern repeats, list each occurrence separately with its own quote.
 - Return an empty array when there is genuinely no clear grammar mistake.
 
@@ -1209,7 +1209,7 @@ Rules:
 - "requirement" is a SHORT Thai label (a few words) naming what this fix improves, e.g. "ใช้ complex sentence", "เพิ่มคำเชื่อม", "ยกระดับคำศัพท์".
 - reasonThai explains in Thai what changed and why it earns the higher band, in one or two sentences.
 - Use the polite Thai register with "ครับ" and never "ค่ะ".
-- In Thai text, call the learner "นักเรียน" (never "คุณ").
+- In Thai text, call the learner "นักเรียน" (never "คุณ" or "น้อง").
 
 Test mode: ${testMode}
 Full punctuated transcript:
@@ -1256,7 +1256,7 @@ Rules:
 - label should be short, such as "Need example", "Awkward wording", "Weak reason", "Grammar slip".
 - commentThai must be short, practical Thai coaching.
 - Use the polite Thai register with "ครับ" and never "ค่ะ".
-- In Thai text, call the learner "นักเรียน" (never "คุณ").
+- In Thai text, call the learner "นักเรียน" (never "คุณ" or "น้อง").
 - Add 0-3 annotations per answer.
 - If there is a clear grammar problem, prioritize at least one grammar annotation with the exact wrong phrase.
 - If an answer lacks explanation or example, prefer issueType "explanation" or "example" over generic fluency.
@@ -3730,7 +3730,7 @@ const sanitizeNotebookParaphrase = (value) => {
   }
 }
 
-// A whole Speaking answer saved from "คำตอบของน้อง": plain pieces, and marked pieces with their fix.
+// A whole Speaking answer saved from "คำตอบของนักเรียน": plain pieces, and marked pieces with their fix.
 const sanitizeNotebookSpeakingAnswer = (value) => {
   if (!value || typeof value !== 'object' || !Array.isArray(value.parts)) return null
   const parts = value.parts

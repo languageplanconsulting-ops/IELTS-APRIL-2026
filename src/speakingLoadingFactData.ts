@@ -3,7 +3,7 @@
 // 50 short facts in everyday Thai, the way พี่ดอย talks to a student — no grammar jargon:
 // - 10 "data" facts: the most common mistakes and what Band 7 answers do, ordered by the
 //   1 Dec 2026 count of the saved Speaking reports. The teacher's wording for the source is
-//   "น้อง ๆ English Plan กว่า 400 คน ตั้งแต่ปี 2020". No exact percentages on purpose: the exact
+//   "นักเรียน English Plan กว่า 400 คน ตั้งแต่ปี 2020". No exact percentages on purpose: the exact
 //   numbers come from the smaller saved-report sample.
 // - 40 rubric facts, 10 for each of the 4 things IELTS Speaking is marked on (public band
 //   descriptors): fluency, vocabulary, grammar, pronunciation.
@@ -14,7 +14,7 @@
 export type LoadingFactArea = 'data' | 'fluency' | 'vocabulary' | 'grammar' | 'pronunciation'
 export type LoadingFact = { area: LoadingFactArea; th: string; en: string }
 
-const SOURCE = 'จากน้อง ๆ English Plan กว่า 400 คน ตั้งแต่ปี 2020'
+const SOURCE = 'จากนักเรียน English Plan กว่า 400 คน ตั้งแต่ปี 2020'
 const fact = (area: LoadingFactArea, th: string, en: string): LoadingFact => ({ area, th: `รู้ไหม? ${th}`, en })
 
 export const SPEAKING_LOADING_FACTS: LoadingFact[] = [
