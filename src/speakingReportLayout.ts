@@ -6,12 +6,28 @@
 // student's own mistakes as proof. These helpers let the report show each mistake once,
 // lead with the top 3, and keep every count and tick consistent.
 
+export type ReportMistakeRepeat = {
+  /** This test included: 2 = the second test with this rule. */
+  times: number
+  lastAt?: string
+  lastOriginal?: string
+  lastCorrected?: string
+}
+
 export type ReportMistake = {
   originalText: string
   correctedText: string
   errorType?: string
   errorTypeThai?: string
   reasonThai?: string
+  /** Fine-grained pattern from server/speakingMistakePatterns.mjs. */
+  pattern?: string
+  /** One short rule from server/speakingMistakeRules.mjs ("because + ประโยค · because of + คำนาม"). */
+  ruleId?: string
+  ruleTh?: string
+  ruleExample?: string
+  /** The student broke the same rule in an earlier test (stamped by the server at grading). */
+  repeat?: ReportMistakeRepeat
 }
 
 export type ReportVocabSuggestion = {

@@ -1,6 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import './SpeakingHabitDrills.css'
 import { normalizeDrillAnswer, type SpeakingHabit, type SpeakingHabitDrill } from './speakingHabitTypes'
+import { MistakeRuleBox } from './SpeakingMistakeRuleLine'
+import { withMistakeRule } from './speakingMistakeRuleFill'
+import type { ReportMistake } from './speakingReportLayout'
 
 // "Mistake habits" — grammar mistake types a student keeps making across speaking reports.
 // The server (server/speakingHabits.mjs) attaches them to a new report as `habitDrills`; this
@@ -26,11 +29,14 @@ const writeDone = (key: string, ids: string[]) => {
 function DrillBox({
   drill,
   done,
-  onDone
+  onDone,
+  rule = null
 }: {
   drill: SpeakingHabitDrill
   done: boolean
   onDone: () => void
+  /** The exact rule for this sentence (speakingMistakeRules feature), shown as the hint. */
+  rule?: ReportMistake | null
 }) {
   const [value, setValue] = useState('')
   const [tries, setTries] = useState(0)
@@ -47,6 +53,7 @@ function DrillBox({
           <span className="habitDrillTag is-good">✓ แก้แล้ว</span>
           <strong>{drill.correctedText}</strong>
         </p>
+        {rule ? <MistakeRuleBox mistake={rule} /> : null}
       </div>
     )
   }
@@ -95,16 +102,25 @@ function DrillBox({
       </label>
       {wrong ? (
         <p className="habitDrillWrong" role="status">
-          {tries >= 2 ? 'ยังไม่ถูก — ดูคำตอบด้านล่าง แล้วพิมพ์ตามให้ถูกเพื่อไปต่อ' : 'ยังไม่ถูก ลองอ่านกฎด้านบนอีกครั้ง แล้วแก้ใหม่'}
+          {tries >= 2
+            ? 'ยังไม่ถูก — ดูคำตอบด้านล่าง แล้วพิมพ์ตามให้ถูกเพื่อไปต่อ'
+            : rule
+              ? 'ยังไม่ถูก ลองอ่านกฎนี้ แล้วแก้ใหม่'
+              : 'ยังไม่ถูก ลองอ่านกฎด้านบนอีกครั้ง แล้วแก้ใหม่'}
         </p>
       ) : null}
+      {wrong && tries < 2 && rule ? <MistakeRuleBox mistake={rule} label="คำใบ้" /> : null}
       {tries >= 2 ? (
         <div className="habitDrillAnswer">
           <p className="habitDrillLine">
             <span className="habitDrillTag is-good">คำตอบ</span>
             <strong>{drill.correctedText}</strong>
           </p>
-          {drill.reasonThai ? <p className="habitDrillReason">{drill.reasonThai}</p> : null}
+          {rule ? (
+            <MistakeRuleBox mistake={rule} />
+          ) : drill.reasonThai ? (
+            <p className="habitDrillReason">{drill.reasonThai}</p>
+          ) : null}
         </div>
       ) : null}
     </div>
@@ -122,6 +138,7 @@ export function SpeakingHabitGate({
   bypass = false,
   firstTest = false,
   adminSkip = false,
+  showRules = false,
   children
 }: {
   habits: SpeakingHabit[] | undefined
@@ -131,6 +148,8 @@ export function SpeakingHabitGate({
   firstTest?: boolean
   /** Admin testing the student flow: a button to see the score without fixing. */
   adminSkip?: boolean
+  /** One exact rule per sentence (speakingMistakeRules feature). */
+  showRules?: boolean
   children: ReactNode
 }) {
   const valid = (Array.isArray(habits) ? habits : []).filter((habit) => Array.isArray(habit?.drills) && habit.drills.length)
@@ -200,7 +219,21 @@ export function SpeakingHabitGate({
               </div>
               {habit.drills.map((drill) => {
                 const id = `${habit.type}:${drill.id}`
-                return <DrillBox key={id} drill={drill} done={done.includes(id)} onDone={() => markDone(id)} />
+                const rule = showRules
+                  ? withMistakeRule<ReportMistake>(
+                      { originalText: drill.originalText, correctedText: drill.correctedText, errorType: habit.type },
+                      true
+                    )
+                  : null
+                return (
+                  <DrillBox
+                    key={id}
+                    drill={drill}
+                    done={done.includes(id)}
+                    onDone={() => markDone(id)}
+                    rule={rule && rule.ruleTh ? rule : null}
+                  />
+                )
               })}
             </li>
           ))}

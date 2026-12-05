@@ -1,0 +1,137 @@
+/* One rule line on each Speaking mistake + the red "ผิดซ้ำ" warning (SpeakingMistakeRuleLine.tsx).
+   Doubled selectors + !important: the Speaking theme layers (SpeakingConsole.css, SpeakingJourneyV2.css)
+   reset paragraphs and cards with 3-class selectors and !important. */
+
+:is(.rptRuleBox.rptRuleBox.rptRuleBox, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptRuleBox) {
+  display: block !important;
+  margin: 4px 0 0 !important;
+  padding: 8px 12px !important;
+  border: 1px solid #b38f00 !important;
+  border-left: 8px solid #ffcc00 !important;
+  border-radius: 0 !important;
+  background: #fff8d6 !important;
+  color: #222 !important;
+  text-align: left !important;
+}
+
+:is(.rptRuleText.rptRuleText.rptRuleText, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptRuleText) {
+  margin: 0 !important;
+  color: #222 !important;
+  font-size: 1.02rem !important;
+  font-weight: 800 !important;
+  line-height: 1.45 !important;
+}
+
+:is(.rptRuleLabel.rptRuleLabel.rptRuleLabel, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptRuleLabel) {
+  margin-right: 6px !important;
+  color: #444 !important;
+  font-size: 0.85rem !important;
+  font-weight: 800 !important;
+}
+
+:is(.rptRuleExample.rptRuleExample.rptRuleExample, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptRuleExample) {
+  margin: 2px 0 0 !important;
+  color: #333 !important;
+  font-size: 0.92rem !important;
+  font-weight: 400 !important;
+  line-height: 1.45 !important;
+}
+
+/* A mistake whose rule the student already broke in an earlier test. */
+:is(.rptMistake.is-again.is-again, .mistakeItem.is-again.is-again, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme :is(.rptMistake, .mistakeItem).is-again) {
+  border: 2px solid #c9302c !important;
+  overflow: hidden !important;
+}
+
+:is(.rptAgainBar.rptAgainBar.rptAgainBar, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptAgainBar) {
+  margin: 0 !important;
+  padding: 6px 12px !important;
+  border-radius: 0 !important;
+  background: #c9302c !important;
+  color: #fff !important;
+  font-size: 1.02rem !important;
+  font-weight: 800 !important;
+  line-height: 1.4 !important;
+}
+
+:is(.rptAgainBefore.rptAgainBefore.rptAgainBefore, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptAgainBefore) {
+  margin: 0 !important;
+  padding: 6px 10px !important;
+  border-left: 4px solid #c9302c !important;
+  background: #fdecea !important;
+  color: #222 !important;
+  font-size: 0.93rem !important;
+  line-height: 1.45 !important;
+}
+
+:is(.rptAgainBefore.rptAgainBefore.rptAgainBefore, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptAgainBefore) b {
+  color: #c9302c !important;
+}
+
+:is(.rptMistake.is-again, .mistakeItem.is-again) :is(.rptRuleBox.rptRuleBox.rptRuleBox, .rptRuleBox) {
+  border-color: #c9302c !important;
+  border-left-color: #c9302c !important;
+  background: #fff4f3 !important;
+}
+
+/* Before-test card: "รอบนี้ระวัง 3 กฎนี้" (SpeakingMistakeReminder.tsx). */
+:is(.mrRules.mrRules, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .mrRules) {
+  display: grid !important;
+  gap: 0 !important;
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+
+:is(.mrRuleItem.mrRuleItem, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .mrRuleItem) {
+  display: grid !important;
+  gap: 4px !important;
+  padding: 10px 0 !important;
+  border-top: 1px solid #d0d0d0 !important;
+}
+
+:is(.mrRuleItem.mrRuleItem, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .mrRuleItem):first-child {
+  border-top: 0 !important;
+}
+
+:is(.mrRuleLine.mrRuleLine, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .mrRuleLine) {
+  margin: 0 !important;
+  color: #222 !important;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  line-height: 1.45 !important;
+}
+
+:is(.mrRuleCount.mrRuleCount, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .mrRuleCount) {
+  display: inline-block !important;
+  margin-left: 6px !important;
+  padding: 0 8px !important;
+  border-radius: 0 !important;
+  background: #c9302c !important;
+  color: #fff !important;
+  font-size: 0.8rem !important;
+  font-weight: 800 !important;
+  vertical-align: middle !important;
+}
+
+:is(.mrRuleExample.mrRuleExample, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .mrRuleExample) {
+  margin: 0 !important;
+  color: #444 !important;
+  font-size: 0.92rem !important;
+  line-height: 1.45 !important;
+}
+
+:is(.mrRuleSaid.mrRuleSaid, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .mrRuleSaid) {
+  margin: 0 !important;
+  color: #222 !important;
+  font-size: 0.93rem !important;
+  line-height: 1.5 !important;
+}
+
+:is(.mrRuleSaid.mrRuleSaid, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .mrRuleSaid) s {
+  color: #c9302c !important;
+}
+
+:is(.mrRuleSaid.mrRuleSaid, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .mrRuleSaid) strong {
+  color: #1f7a3a !important;
+}

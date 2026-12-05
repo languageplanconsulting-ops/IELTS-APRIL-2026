@@ -63,6 +63,7 @@ import {
   segmentAnswerWithMistakes,
   speakingAnswerNoteText,
   type ReportMistake,
+  type ReportMistakeRepeat,
   type SpeakingAnswerNote
 } from './speakingReportLayout'
 import { LockedModuleNotice } from './LockedModuleNotice'
@@ -111,6 +112,10 @@ import { ListeningSectionExamView, type ListeningNotebookSavePayload } from './L
 import { NotebookEntriesView } from './NotebookEntriesView'
 import { SpeakingHabitGate } from './SpeakingHabitDrills'
 import { SpeakingMistakeReminder, type SpeakingMistakeReminderData } from './SpeakingMistakeReminder'
+import { MistakeRepeatBar, MistakeRuleBox } from './SpeakingMistakeRuleLine'
+import { orderRepeatsFirst, withMistakeRule } from './speakingMistakeRuleFill'
+import { SpeakingScoreTable } from './SpeakingScoreTable'
+import { buildScoreTable } from './speakingScoreTableData'
 import { mixLoadingMessages, pickLoadingFacts } from './speakingLoadingFactData'
 import { habitStorageKey, type SpeakingHabit } from './speakingHabitTypes'
 import {
@@ -1331,6 +1336,13 @@ type ComponentReport = {
     errorType?: string
     errorTypeThai?: string
     reasonThai?: string
+    pattern?: string
+    /** One short rule (server/speakingMistakeRules.mjs), stamped at grading. */
+    ruleId?: string
+    ruleTh?: string
+    ruleExample?: string
+    /** Same rule broken in an earlier test. */
+    repeat?: ReportMistakeRepeat
   }>
 }
 
@@ -2946,8 +2958,13 @@ const renderBandLadder = (
     mistakes?: ReportMistake[]
     /** Shared across Grammar / Vocabulary / Fluency so a +1 rewrite isn't repeated. */
     dedupeChecklist?: <T extends { originalText?: string; quote?: string }>(items: T[]) => T[]
+    /** One rule line on each mistake + red "ผิดซ้ำ" (speakingMistakeRules feature). */
+    showRules?: boolean
   } = {}
 ) => {
+  const ladderMistakes = orderRepeatsFirst(
+    (report.grammarMistakes || []).map((mistake) => withMistakeRule(mistake, Boolean(options.showRules)))
+  )
   const metTicks = (report.requiredTicks || []).filter(
     (tick) => tick.isMet && !(options.mistakes && isErrorAllowanceTick(tick.requirement))
   )
@@ -2981,8 +2998,12 @@ const renderBandLadder = (
                 ข้อผิดพลาดทางไวยากรณ์ทั้งหมด ({(report.grammarMistakes || []).length} จุด)
               </p>
               <ol className="mistakeListItems">
-                {(report.grammarMistakes || []).map((mistake, idx) => (
-                  <li key={`${keyPrefix}-gm-${idx}`} className="mistakeItem">
+                {ladderMistakes.map((mistake, idx) => (
+                  <li
+                    key={`${keyPrefix}-gm-${idx}`}
+                    className={`mistakeItem ${mistake.repeat && mistake.repeat.times >= 2 ? 'is-again' : ''}`.trim()}
+                  >
+                    <MistakeRepeatBar repeat={mistake.repeat} />
                     {mistake.errorTypeThai && <span className="mistakeType">{mistake.errorTypeThai}</span>}
                     <p className="mistakeFrom">
                       <span className="ladderStepTag">คุณพูดว่า</span>
@@ -2992,7 +3013,11 @@ const renderBandLadder = (
                       <span className="ladderStepTag is-good">ที่ถูกต้อง</span>
                       {stripOuterQuotes(mistake.correctedText)}
                     </p>
-                    {mistake.reasonThai && <p className="mistakeWhy">{mistake.reasonThai}</p>}
+                    {mistake.ruleTh ? (
+                      <MistakeRuleBox mistake={mistake} />
+                    ) : (
+                      mistake.reasonThai && <p className="mistakeWhy">{mistake.reasonThai}</p>
+                    )}
                     <button
                       type="button"
                       className="ladderSaveBtn"
@@ -7500,11 +7525,11 @@ const buildAdminFullMockSampleText = (topic: SpeakingTopic) => {
 }
 
 // New Speaking journey: the per-skill score details fold away; every mistake stays open above.
-function V2Fold({ enabled, children }: { enabled: boolean; children: ReactNode }) {
+function V2Fold({ enabled, summary, children }: { enabled: boolean; summary?: string; children: ReactNode }) {
   if (!enabled) return <>{children}</>
   return (
     <details className="v2WhyBand">
-      <summary>ทำไมได้ band นี้ · รายละเอียดคะแนนแต่ละด้าน</summary>
+      <summary>{summary || 'ทำไมได้ band นี้ · รายละเอียดคะแนนแต่ละด้าน'}</summary>
       <div className="v2WhyBandBody">{children}</div>
     </details>
   )
@@ -7548,6 +7573,8 @@ function App() {
   const [authSession, setAuthSession] = useState<AuthSession | null>(null)
   // New Speaking journey (Dec 2026): admins only until the owner releases it in src/featureFlags.ts.
   const isSpeakingV2 = canUseFeature('speakingJourneyV2', authSession?.role)
+  // One rule line on each mistake + red "ผิดซ้ำ" warning (admin-only until the owner approves).
+  const canSeeMistakeRules = canUseFeature('speakingMistakeRules', authSession?.role)
   const [writingAnalyticsContext, setWritingAnalyticsContext] = useState<EngagementContext | null>(null)
   const [isAuthLoading, setIsAuthLoading] = useState(true)
   // False until the saved sign-in has been checked once on page load.
@@ -31611,6 +31638,8 @@ function App() {
                     const recent = recentBands(bandPoints)
                     const streak = practiceStreak(bandPoints.map((point) => point.createdAt))
                     const reminderTop = speakingMistakeReminder?.top || []
+                    // With the rules feature: the exact rules ("because + ประโยค …") instead of broad types.
+                    const reminderRules = canSeeMistakeRules ? speakingMistakeReminder?.rules || [] : []
                     return (
                       <section className="v2Today" aria-label="ฝึกวันนี้">
                         <header className="v2TodayHead">
@@ -31653,7 +31682,17 @@ function App() {
                         <div className="v2TodayGrid">
                           <div className="v2Box">
                             <h4>รอบนี้ระวัง</h4>
-                            {reminderTop.length ? (
+                            {reminderRules.length ? (
+                              <ol className="mrRules">
+                                {reminderRules.slice(0, 3).map((rule) => (
+                                  <li key={rule.id} className="mrRuleItem">
+                                    <p className="mrRuleLine">
+                                      📌 {rule.ruleTh} <span className="mrRuleCount">พลาด {rule.tests} ครั้ง</span>
+                                    </p>
+                                  </li>
+                                ))}
+                              </ol>
+                            ) : reminderTop.length ? (
                               <div className="v2Chips">
                                 {reminderTop.slice(0, 3).map((item) => (
                                   <span key={item.type} className="v2Chip">
@@ -32036,7 +32075,7 @@ function App() {
               </div>
 
               {attemptStage === 'prep' && !isTrialSpeakingFlow && speakingMistakeReminder ? (
-                <SpeakingMistakeReminder data={speakingMistakeReminder} />
+                <SpeakingMistakeReminder data={speakingMistakeReminder} showRules={canSeeMistakeRules} />
               ) : null}
 
               {attemptStage === 'prep' && isSpeakingV2 && !isTrialSpeakingFlow && !isFullExamMode ? (
@@ -33053,15 +33092,27 @@ function App() {
                           // Student layout (Part 1 / 2 / 3): every mistake once, the top 3 first, the
                           // answer shown with its mistakes marked. Full mocks keep their own sections.
                           const useStudentLayout = !isMockFullReport
-                          const allGrammarMistakes: ReportMistake[] = (
-                            activeReport.componentReports?.grammar?.grammarMistakes || []
-                          ).map((mistake) => ({
-                            originalText: stripOuterQuotes(mistake.originalText),
-                            correctedText: stripOuterQuotes(mistake.correctedText),
-                            errorType: mistake.errorType,
-                            errorTypeThai: mistake.errorTypeThai,
-                            reasonThai: mistake.reasonThai
-                          }))
+                          // Each mistake carries its rule (and "ผิดซ้ำ" info) only where the feature is on;
+                          // repeated rules go first so the top fixes show them.
+                          const allGrammarMistakes: ReportMistake[] = orderRepeatsFirst(
+                            (activeReport.componentReports?.grammar?.grammarMistakes || []).map((mistake) =>
+                              withMistakeRule(
+                                {
+                                  originalText: stripOuterQuotes(mistake.originalText),
+                                  correctedText: stripOuterQuotes(mistake.correctedText),
+                                  errorType: mistake.errorType,
+                                  errorTypeThai: mistake.errorTypeThai,
+                                  reasonThai: mistake.reasonThai,
+                                  pattern: mistake.pattern,
+                                  ruleId: mistake.ruleId,
+                                  ruleTh: mistake.ruleTh,
+                                  ruleExample: mistake.ruleExample,
+                                  repeat: mistake.repeat
+                                },
+                                canSeeMistakeRules
+                              )
+                            )
+                          )
                           const mistakeGroups = groupMistakes(allGrammarMistakes)
                           const allVocabSuggestions = activeReport.vocabularyLevelUpSuggestions || []
                           // The grader often files one slip twice (as grammar and as vocabulary).
@@ -33108,8 +33159,15 @@ function App() {
                           const renderMistakeCard = (mistake: ReportMistake, key: string, typeLabel?: string) => {
                             const flagKey = `${mistake.originalText}→${mistake.correctedText}`
                             const flagged = reportedMishearings.has(flagKey)
+                            const isAgain = Boolean(mistake.repeat && mistake.repeat.times >= 2)
                             return (
-                              <article key={key} className={`rptMistake ${flagged ? 'is-flagged' : ''}`.trim()}>
+                              <article
+                                key={key}
+                                className={['rptMistake', flagged ? 'is-flagged' : '', isAgain ? 'is-again' : '']
+                                  .filter(Boolean)
+                                  .join(' ')}
+                              >
+                                <MistakeRepeatBar repeat={mistake.repeat} />
                                 {typeLabel ? <span className="rptMistakeType">{typeLabel}</span> : null}
                                 <p className="ladderStepFrom">
                                   <span className="ladderStepTag">คุณพูดว่า</span>
@@ -33119,7 +33177,12 @@ function App() {
                                   <span className="ladderStepTag is-good">พูดแบบนี้แทน</span>
                                   <span className="ladderStepToFixed">{mistake.correctedText}</span>
                                 </p>
-                                {mistake.reasonThai ? <p className="ladderStepWhy">{mistake.reasonThai}</p> : null}
+                                {/* The rule replaces the grader's reason; no rule → the reason, like before. */}
+                                {mistake.ruleTh ? (
+                                  <MistakeRuleBox mistake={mistake} />
+                                ) : mistake.reasonThai ? (
+                                  <p className="ladderStepWhy">{mistake.reasonThai}</p>
+                                ) : null}
                                 <div className="rptMistakeActions">
                                   <button
                                     type="button"
@@ -33172,6 +33235,19 @@ function App() {
                           const v2MistakeGroups = isSpeakingV2 ? orderGroupsRepeatFirst(mistakeGroups, v2RepeatTypes) : []
                           const reportTopicTitle = reportViewSnapshot?.topicTitle || activeTopic?.title || ''
                           const retryAnswerTexts = answerItems.map((item) => item.punctuatedTranscript || item.rawTranscript || '')
+                          // New journey: "ทำไมได้ band นี้" as one table + the sentences to say again.
+                          const scoreTable =
+                            isSpeakingV2 && useStudentLayout && activeReport.componentReports
+                              ? buildScoreTable({
+                                  componentReports: activeReport.componentReports,
+                                  overallBand,
+                                  nextBand: computeTargetBand(overallBand),
+                                  grammarMistakes: allGrammarMistakes,
+                                  vocabSuggestions: uniqueVocabSuggestions,
+                                  answers: retryAnswerTexts,
+                                  rawAnswers: answerItems.map((item) => item.rawTranscript || '')
+                                })
+                              : null
                           const retryReportKey = reportKeyFromAnswers(retryAnswerTexts)
                           // "คำตอบของน้อง": each answer, marks and all, can go to the notebook as one note.
                           const answerSegmentsList = retryAnswerTexts.map((text) =>
@@ -33230,6 +33306,7 @@ function App() {
                               bypass={authSession?.role === 'admin' && !isSpeakingV2}
                               firstTest={habitDrills.length === 0 && v2FirstTestHabits.length > 0}
                               adminSkip={authSession?.role === 'admin' && isSpeakingV2}
+                              showRules={canSeeMistakeRules}
                             >
                             <>
                               <div className="reportV2">
@@ -33802,7 +33879,26 @@ function App() {
                                 </>
                               ) : (
                                 activeReport.componentReports && (
-                                  <V2Fold enabled={isSpeakingV2}>
+                                  <>
+                                  {scoreTable ? (
+                                    <SpeakingScoreTable
+                                      table={scoreTable}
+                                      targetText={targetInfo.text}
+                                      targetReached={targetInfo.reached}
+                                      onSaveSentence={(sentence) =>
+                                        savePlanToNotebook({
+                                          criterion: sentence.skills.join(' + '),
+                                          preferredSection: 'speaking',
+                                          quote: sentence.said,
+                                          fix: sentence.say
+                                        })
+                                      }
+                                    />
+                                  ) : null}
+                                  <V2Fold
+                                    enabled={isSpeakingV2}
+                                    summary={scoreTable ? 'ดูคำอธิบายเต็มจากผู้ตรวจ แต่ละด้าน' : undefined}
+                                  >
                                     {(() => {
                                       const ladderItems = (
                                         [
@@ -33896,7 +33992,7 @@ function App() {
                                                           mistakes: markableMistakes,
                                                           dedupeChecklist: ladderChecklistDeduper
                                                         }
-                                                      : {}
+                                                      : { showRules: canSeeMistakeRules }
                                                   )}
                                                 </div>
                                               </section>
@@ -33906,6 +34002,7 @@ function App() {
                                       )
                                     })()}
                                   </V2Fold>
+                                  </>
                                 )
                               )}
                               {vocabSuggestions.length > 0 && (

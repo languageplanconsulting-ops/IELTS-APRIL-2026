@@ -9,14 +9,19 @@
 
 import { SPEAKING_MISTAKE_PATTERNS, SPEAKING_REMINDER_TYPES, tagSpeakingMistakePattern } from './speakingMistakePatterns.mjs'
 import { cleanSpeechTranscript } from './speakingMistakeQuality.mjs'
+import { matchSpeakingMistakeRule, speakingMistakeRuleById } from './speakingMistakeRules.mjs'
 
-/** Bump when the pattern tagger changes, so stored profiles are rebuilt from the reports. */
-export const MISTAKE_PROFILE_VERSION = 1
+/**
+ * Bump when the pattern tagger or the rules change, so stored profiles are rebuilt from the reports.
+ * 2 (Dec 2026): each report line also keeps its rules ("because-of", "pair:famous-for" …).
+ */
+export const MISTAKE_PROFILE_VERSION = 2
 /** Profile keeps this many reports (newest first). */
 export const MISTAKE_PROFILE_MAX_REPORTS = 40
 /** Only the newest reports keep example sentences; older ones keep counts only. */
 export const MISTAKE_PROFILE_EXAMPLE_REPORTS = 10
 const EXAMPLES_PER_REPORT = 6
+const RULE_EXAMPLES_PER_REPORT = 10
 const MAX_EXAMPLE_LENGTH = 120
 
 /** The reminder looks at this many recent tests. */
@@ -47,7 +52,20 @@ export const buildProfileEntry = ({ id, createdAt, testMode, topicTitle, mistake
   const patterns = {}
   const examples = []
   const seenExample = new Set()
+  const rules = {}
+  const ruleExamples = new Map()
   for (const mistake of Array.isArray(mistakes) ? mistakes : []) {
+    // Rules are found from the words again (not the saved ruleId), so old reports count too.
+    const rule = matchSpeakingMistakeRule(mistake || {})
+    if (rule) {
+      rules[rule.id] = (rules[rule.id] || 0) + 1
+      const ruleOriginal = clip(mistake?.originalText)
+      const ruleCorrected = clip(mistake?.correctedText)
+      const current = ruleExamples.get(rule.id)
+      if (ruleOriginal && ruleCorrected && (!current || ruleOriginal.length < current.originalText.length)) {
+        ruleExamples.set(rule.id, { rule: rule.id, originalText: ruleOriginal, correctedText: ruleCorrected })
+      }
+    }
     const pattern =
       mistake?.pattern && SPEAKING_MISTAKE_PATTERNS[mistake.pattern]
         ? mistake.pattern
@@ -77,6 +95,10 @@ export const buildProfileEntry = ({ id, createdAt, testMode, topicTitle, mistake
     topicTitle: String(topicTitle || '').slice(0, 120),
     patterns,
     examples: picked,
+    rules,
+    ruleExamples: [...ruleExamples.values()]
+      .sort((a, b) => (rules[b.rule] || 0) - (rules[a.rule] || 0) || a.originalText.length - b.originalText.length)
+      .slice(0, RULE_EXAMPLES_PER_REPORT),
     // Same answer saved twice (double submit) must count once.
     fingerprint: Object.keys(patterns).length
       ? examples.map((example) => example.originalText.toLowerCase()).sort().join('|').slice(0, 400)
@@ -108,8 +130,35 @@ export const mergeProfileEntries = (profile, entries) => {
   return {
     version: MISTAKE_PROFILE_VERSION,
     updatedAt: new Date().toISOString(),
-    reports: reports.map((entry, index) => (index < MISTAKE_PROFILE_EXAMPLE_REPORTS ? entry : { ...entry, examples: [] }))
+    reports: reports.map((entry, index) => (index < MISTAKE_PROFILE_EXAMPLE_REPORTS ? entry : { ...entry, examples: [], ruleExamples: [] }))
   }
+}
+
+/**
+ * "You made this mistake before": for each rule in the new report, the earlier tests that broke
+ * the same rule. `profile` must not contain the new report yet (pass its id as `excludeId` to be safe).
+ * Returns { [ruleId]: { times, lastAt, lastOriginal, lastCorrected } } — times counts this test too.
+ */
+export const findRuleRepeats = (profile, ruleIds, { excludeId = '', before = '' } = {}) => {
+  const out = {}
+  if (!isCurrentProfile(profile)) return out
+  const cutoff = before ? new Date(before).getTime() : Infinity
+  const earlier = profile.reports.filter(
+    (entry) => entry.id !== excludeId && !(new Date(entry.createdAt || 0).getTime() >= cutoff)
+  )
+  for (const id of new Set((Array.isArray(ruleIds) ? ruleIds : []).filter(Boolean))) {
+    const hits = earlier.filter((entry) => entry.rules && entry.rules[id])
+    if (!hits.length) continue
+    const newest = hits[0]
+    const example = hits.map((entry) => (entry.ruleExamples || []).find((item) => item.rule === id)).find(Boolean)
+    out[id] = {
+      times: hits.length + 1,
+      lastAt: newest.createdAt || '',
+      lastOriginal: example ? example.originalText : '',
+      lastCorrected: example ? example.correctedText : ''
+    }
+  }
+  return out
 }
 
 export const isCurrentProfile = (profile) =>
@@ -224,9 +273,38 @@ export const buildMistakeReminder = (profile) => {
     }))
   const lastTotal = Object.values(last.patterns || {}).reduce((sum, count) => sum + Number(count || 0), 0)
 
+  // The exact rules broken in 2+ of the recent tests ("because + ประโยค · because of + คำนาม"),
+  // most tests first, each with the student's own newest sentence.
+  const ruleTests = {}
+  const ruleTimes = {}
+  for (const entry of recent) {
+    for (const [id, count] of Object.entries(entry.rules || {})) {
+      ruleTests[id] = (ruleTests[id] || 0) + 1
+      ruleTimes[id] = (ruleTimes[id] || 0) + Number(count || 0)
+    }
+  }
+  const rules = Object.keys(ruleTests)
+    .filter((id) => ruleTests[id] >= REMINDER_MIN_TESTS && speakingMistakeRuleById(id))
+    .sort((a, b) => ruleTests[b] - ruleTests[a] || ruleTimes[b] - ruleTimes[a])
+    .slice(0, REMINDER_MAX_TOP)
+    .map((id) => {
+      const rule = speakingMistakeRuleById(id)
+      const own = recent.map((entry) => (entry.ruleExamples || []).find((item) => item.rule === id)).find(Boolean)
+      return {
+        id,
+        ruleTh: rule.ruleTh,
+        example: rule.example,
+        tests: ruleTests[id],
+        times: ruleTimes[id],
+        inLastTest: Boolean(last.rules && last.rules[id]),
+        own: own ? { originalText: own.originalText, correctedText: own.correctedText } : null
+      }
+    })
+
   return {
     testsCounted: recent.length,
     top,
+    rules,
     lastTest: {
       createdAt: last.createdAt,
       testMode: last.testMode,

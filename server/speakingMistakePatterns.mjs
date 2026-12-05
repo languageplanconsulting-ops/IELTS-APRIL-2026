@@ -267,7 +267,7 @@ const QUANTITY = new Set(
   `many few several various some lots lot these those all both kinds kind types type number numbers couple multiple different
   two three four five six seven eight nine ten twenty hundred hundreds thousand thousands million millions`.split(/\s+/)
 )
-const UNCOUNTABLE = new Set(
+export const UNCOUNTABLE = new Set(
   `information advice music homework equipment furniture luggage baggage news knowledge research evidence feedback traffic
   pollution work time money food art architecture entertainment scenery stuff weather health transportation society
   experience education software hardware fun progress jewelry jewellery clothing`.split(/\s+/)
@@ -301,7 +301,7 @@ const IRREGULAR_PLURAL = new Map([
 
 // ── small word helpers ───────────────────────────────────────────────────────────────────
 
-const words = (value) =>
+export const words = (value) =>
   cleanSpeechTranscript(String(value || ''))
     .toLowerCase()
     .replace(/[‘’]/g, "'")
@@ -310,7 +310,7 @@ const words = (value) =>
     .filter(Boolean)
 
 /** "picture" → "pictures", "city" → "cities", "person" → "people". */
-const isPluralOf = (plural, singular) => {
+export const isPluralOf = (plural, singular) => {
   if (!plural || !singular || plural === singular) return false
   if (IRREGULAR_PLURAL.get(singular) === plural) return true
   if (plural === `${singular}s` || plural === `${singular}es`) return true
@@ -318,7 +318,7 @@ const isPluralOf = (plural, singular) => {
   return false
 }
 
-const isPastOf = (past, base) => {
+export const isPastOf = (past, base) => {
   if (!past || !base || past === base) return false
   const bare = base.replace(/(es|s)$/, '')
   if (IRREGULAR_PAST.get(base) === past || IRREGULAR_PAST.get(bare) === past) return true
@@ -331,7 +331,7 @@ const isPastOf = (past, base) => {
 }
 
 const looksPast = (word) => PAST_FORMS.has(word) || /[^e]ed$|[^aeiou]ied$/.test(word) || /^(used|liked|loved|lived|moved|changed|decided|tried|played|stayed)$/.test(word)
-const looksParticiple = (word) => PARTICIPLES.has(word) || /ed$/.test(word)
+export const looksParticiple = (word) => PARTICIPLES.has(word) || /ed$/.test(word)
 
 /** Pairs of (removed, added) words where one is the other with an ending changed. */
 const morphPairs = (removed, added, test) => {

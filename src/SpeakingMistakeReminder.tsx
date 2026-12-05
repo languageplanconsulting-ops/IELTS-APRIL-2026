@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './SpeakingMistakeReminder.css'
+import './SpeakingMistakeRuleLine.css'
 
 // "Before you start" card on the Speaking preparation screen: the mistakes this student keeps
 // repeating (from their last 10 reports) and what they got wrong last time. Built by the server
@@ -39,9 +40,24 @@ export type MistakeReminderLastItem = {
   isRepeat: boolean
 }
 
+/** One exact rule broken in 2+ recent tests ("because + ประโยค · because of + คำนาม"). */
+export type MistakeReminderRule = {
+  id: string
+  ruleTh: string
+  example: string
+  /** Tests (of the last 10) with this rule broken. */
+  tests: number
+  times: number
+  inLastTest: boolean
+  /** The student's own newest sentence for this rule. */
+  own: { originalText: string; correctedText: string } | null
+}
+
 export type SpeakingMistakeReminderData = {
   testsCounted: number
   top: MistakeReminderTopItem[]
+  /** Sent by the server since Dec 2026; shown only where the speakingMistakeRules feature is on. */
+  rules?: MistakeReminderRule[]
   lastTest: {
     createdAt: string
     testMode: string
@@ -75,7 +91,9 @@ export const describeDaysAgo = (iso: string, now = Date.now()) => {
 
 /** True when the card has something worth showing. */
 export const hasMistakeReminderContent = (data: SpeakingMistakeReminderData | null | undefined) =>
-  Boolean(data && (data.top.length || data.lastTest.items.length || data.lastTest.mistakeCount === 0))
+  Boolean(
+    data && (data.top.length || data.rules?.length || data.lastTest.items.length || data.lastTest.mistakeCount === 0)
+  )
 
 function Pair({ wrong, right }: { wrong: string; right: string }) {
   return (
@@ -92,11 +110,23 @@ function Pair({ wrong, right }: { wrong: string; right: string }) {
   )
 }
 
-export function SpeakingMistakeReminder({ data }: { data: SpeakingMistakeReminderData }) {
+export function SpeakingMistakeReminder({
+  data,
+  showRules = false
+}: {
+  data: SpeakingMistakeReminderData
+  /** Name the exact rules (speakingMistakeRules feature) instead of the broad mistake types. */
+  showRules?: boolean
+}) {
   const [collapsed, setCollapsed] = useState(false)
-  if (!hasMistakeReminderContent(data)) return null
+  const rules = showRules ? (Array.isArray(data?.rules) ? data.rules : []).filter((rule) => rule?.ruleTh) : []
+  if (!hasMistakeReminderContent(showRules ? data : data && { ...data, rules: [] })) return null
 
   const { top, lastTest, testsCounted } = data
+  // The rules say exactly what to watch, so they take the place of the broad types; sentences
+  // already shown with a rule are not repeated in "last time".
+  const ruleQuotes = new Set(rules.map((rule) => rule.own?.originalText).filter(Boolean))
+  const lastItems = rules.length ? lastTest.items.filter((item) => !ruleQuotes.has(item.originalText)) : lastTest.items
   const cues = [...new Set([...top.map((item) => item.cue), ...lastTest.items.map((item) => item.cue)])].slice(0, 3)
   const lastWhen = [MODE_LABELS[lastTest.testMode] || 'Speaking', describeDaysAgo(lastTest.createdAt)].filter(Boolean).join(' · ')
 
@@ -131,7 +161,30 @@ export function SpeakingMistakeReminder({ data }: { data: SpeakingMistakeReminde
         </button>
       </div>
 
-      {top.length ? (
+      {rules.length ? (
+        <>
+          <p className="mrTitle">รอบนี้ระวัง {rules.length} กฎนี้</p>
+          <p className="mrLead">จากที่น้องเคยพูดผิดใน Speaking {testsCounted} ครั้งล่าสุด</p>
+          <ol className="mrRules">
+            {rules.map((rule) => (
+              <li key={rule.id} className="mrRuleItem">
+                <p className="mrRuleLine">
+                  📌 {rule.ruleTh} <span className="mrRuleCount">พลาด {rule.tests} ครั้ง</span>
+                </p>
+                {rule.own ? (
+                  <p className="mrRuleSaid">
+                    {rule.inLastTest ? 'ครั้งที่แล้วน้องพูดว่า' : 'น้องเคยพูดว่า'} <s>{rule.own.originalText}</s> →{' '}
+                    <strong>{rule.own.correctedText}</strong>
+                  </p>
+                ) : (
+                  <p className="mrRuleExample">ตัวอย่าง: {rule.example}</p>
+                )}
+                {!rule.inLastTest ? <p className="mrWin">ครั้งล่าสุดน้องไม่พลาดกฎนี้แล้ว — รักษาไว้นะ</p> : null}
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : top.length ? (
         <>
           <p className="mrTitle">รอบนี้ระวัง {top.length} เรื่องนี้ — น้องพลาดซ้ำมาหลายครั้งแล้ว</p>
           <p className="mrLead">นับจาก {testsCounted} ครั้งล่าสุดที่น้องสอบ Speaking</p>
@@ -167,15 +220,18 @@ export function SpeakingMistakeReminder({ data }: { data: SpeakingMistakeReminde
       <div className="mrLast">
         {lastTest.mistakeCount === 0 ? (
           <p className="mrLastTitle">ครั้งที่แล้ว ({lastWhen}) ไม่พบจุดผิดไวยากรณ์เลย เก่งมาก — รอบนี้ทำให้ได้อีก</p>
-        ) : !lastTest.items.length ? (
-          <p className="mrLastTitle">ครั้งที่แล้ว ({lastWhen}) พลาดทั้งหมด {lastTest.mistakeCount} จุด — ดูข้อที่มีป้าย “ครั้งที่แล้วก็พลาด” ด้านบน</p>
+        ) : !lastItems.length ? (
+          <p className="mrLastTitle">
+            ครั้งที่แล้ว ({lastWhen}) พลาดทั้งหมด {lastTest.mistakeCount} จุด —{' '}
+            {rules.length ? 'กฎที่ต้องระวังอยู่ด้านบนแล้ว' : 'ดูข้อที่มีป้าย “ครั้งที่แล้วก็พลาด” ด้านบน'}
+          </p>
         ) : (
           <>
             <p className="mrLastTitle">
-              {top.length ? `จุดอื่นที่พลาดครั้งที่แล้ว (${lastWhen})` : `ครั้งที่แล้ว (${lastWhen}) น้องพูดผิดตรงนี้`} — รอบนี้อย่าให้ซ้ำ
+              {rules.length || top.length ? `จุดอื่นที่พลาดครั้งที่แล้ว (${lastWhen})` : `ครั้งที่แล้ว (${lastWhen}) น้องพูดผิดตรงนี้`} — รอบนี้อย่าให้ซ้ำ
             </p>
             <ul className="mrLastList">
-              {lastTest.items.map((item) => (
+              {lastItems.map((item) => (
                 <li key={`${item.pattern}-${item.originalText}`}>
                   <span className="mrLastLabel">
                     {item.label}

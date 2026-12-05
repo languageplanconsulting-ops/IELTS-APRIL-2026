@@ -24,9 +24,11 @@ import {
   MISTAKE_PROFILE_MAX_REPORTS,
   buildMistakeReminder,
   buildProfileEntry,
+  findRuleRepeats,
   isCurrentProfile,
   mergeProfileEntries
 } from './speakingMistakeReminder.mjs'
+import { matchSpeakingMistakeRule, speakingMistakeRuleById } from './speakingMistakeRules.mjs'
 import {
   ENROLLMENT_RECORDS_PATH,
   appendEnrollmentEvent,
@@ -3195,6 +3197,41 @@ const recordMistakeProfileEntry = async ({ userId, summary, payload }) => {
     )
   } catch (error) {
     console.error('Could not update the speaking mistake profile:', error)
+  }
+}
+
+/**
+ * Adds `repeat` ("ผิดซ้ำ ครั้งที่ 2 · กฎเดิม") to each grammar mistake whose rule the student
+ * already broke in an earlier test. Runs before the new report is saved, so the profile holds
+ * only older tests. Never blocks or fails grading: a slow read or any error means no notes.
+ */
+const attachRuleRepeats = async ({ userId, result }) => {
+  const normalizedUserId = normalizeOptionalUuid(userId)
+  const lists = [result, ...Object.values(result?.comparisons || {})]
+    .map((report) => report?.componentReports?.grammar?.grammarMistakes)
+    .filter(Array.isArray)
+  const ruleIds = lists.flat().map((mistake) => mistake?.ruleId).filter(Boolean)
+  if (!normalizedUserId || !ruleIds.length) return
+  try {
+    const profile = await withTimeout(
+      (async () => {
+        const existing = await loadMistakeProfile(normalizedUserId)
+        if (isCurrentProfile(existing)) return existing
+        // First test after the rules arrived (or no profile yet): build it from the old reports.
+        const rebuilt = await buildMistakeProfileFromHistory(normalizedUserId)
+        if (rebuilt.complete) await saveMistakeProfile(normalizedUserId, rebuilt.profile)
+        return rebuilt.profile
+      })(),
+      7000
+    )
+    if (!isCurrentProfile(profile)) return
+    const repeats = findRuleRepeats(profile, ruleIds, { excludeId: String(result?.id || '') })
+    for (const mistake of lists.flat()) {
+      const hit = mistake?.ruleId ? repeats[mistake.ruleId] : null
+      if (hit) mistake.repeat = hit
+    }
+  } catch (error) {
+    console.error('Could not mark repeated speaking mistakes:', error)
   }
 }
 
@@ -8312,6 +8349,29 @@ const normalizeThaiRegisterDeep = (value) => {
   return value
 }
 
+/** Keeps a mistake's rule line and "made this before" note, only when the rule id is a real one. */
+const sanitizeMistakeRule = (item) => {
+  const known = item?.ruleId ? speakingMistakeRuleById(String(item.ruleId)) : null
+  if (!known) return {}
+  const repeat = item?.repeat
+  const times = Math.round(Number(repeat?.times || 0))
+  return {
+    ruleId: known.id,
+    ruleTh: String(item?.ruleTh || known.ruleTh).slice(0, 200),
+    ruleExample: String(item?.ruleExample || known.example).slice(0, 200),
+    ...(times >= 2
+      ? {
+          repeat: {
+            times: Math.min(times, 99),
+            lastAt: String(repeat?.lastAt || '').slice(0, 40),
+            lastOriginal: String(repeat?.lastOriginal || '').slice(0, 200),
+            lastCorrected: String(repeat?.lastCorrected || '').slice(0, 200)
+          }
+        }
+      : {})
+  }
+}
+
 const normalizeComponentReport = (report, fallbackBand) => ({
   // Keep the same ceiling across all report components so the UI can safely render
   // up to 10 checklist items, evidence quotes, and suggestions per subscore.
@@ -8356,6 +8416,7 @@ const normalizeComponentReport = (report, fallbackBand) => ({
           ? String(item.errorType)
           : normalizeMistakeType(item?.errorTypeThai || ''),
         ...(SPEAKING_MISTAKE_PATTERNS[item?.pattern] ? { pattern: String(item.pattern) } : {}),
+        ...sanitizeMistakeRule(item),
         errorTypeThai: normalizeThaiRegisterText(item?.errorTypeThai || ''),
         reasonThai: normalizeThaiRegisterText(item?.reasonThai || '')
       }))
@@ -10333,13 +10394,18 @@ const buildGrammarMistakes = async ({ testMode, punctuatedTranscript, questionBr
       })
       if (!errorType) continue
       seen.add(comparable)
+      const pattern = tagSpeakingMistakePattern({ errorType, originalText, correctedText }) || undefined
+      // The one short rule for this exact slip ("because + ประโยค · because of + คำนาม"); none
+      // when the grader's own reason explains it better (word choice, word order …).
+      const rule = matchSpeakingMistakeRule({ errorType, originalText, correctedText, pattern })
       mistakes.push({
         originalText,
         correctedText,
         errorType,
         // One of the 25 fixed patterns (free: worked out from the wrong/right words), so the
         // "before your next test" reminder can count the same mistake across tests.
-        pattern: tagSpeakingMistakePattern({ errorType, originalText, correctedText }) || undefined,
+        pattern,
+        ...(rule ? { ruleId: rule.id, ruleTh: rule.ruleTh, ruleExample: rule.example } : {}),
         errorTypeThai: SPEAKING_MISTAKE_TYPES[errorType],
         reasonThai: normalizeThaiRegisterText(String(row?.reasonThai || '').trim())
       })
@@ -16984,6 +17050,7 @@ app.post('/api/assess', requireAuth, async (req, res) => {
       throw new Error('Refusing to return a fallback speaking score. A real scoring model is required.')
     }
     await attachHabitDrills({ userId: req.auth.user.id, result })
+    await attachRuleRepeats({ userId: req.auth.user.id, result })
     try {
       await persistAssessmentReportForUser({
         userId: req.auth.user.id,
@@ -17050,6 +17117,7 @@ app.post('/api/assess/start', requireAuth, async (req, res) => {
         throw new Error('Refusing to return a fallback speaking score. A real scoring model is required.')
       }
       await attachHabitDrills({ userId: req.auth.user.id, result })
+      await attachRuleRepeats({ userId: req.auth.user.id, result })
       try {
         await persistAssessmentReportForUser({
           userId: req.auth.user.id,

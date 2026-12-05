@@ -1,0 +1,424 @@
+/* "ทำไมได้ band นี้" table (SpeakingScoreTable.tsx), from the approved real-report preview.
+   `.stb.stb.stb.stb` beats the Speaking theme's 3-class + !important resets. */
+
+.stb.stb.stb.stb {
+  display: block !important;
+  margin: 0 !important;
+  padding: 18px 18px 20px !important;
+  border: 1px solid #999 !important;
+  border-top: 6px solid #004aad !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  color: #222 !important;
+  font-size: 1rem !important;
+  line-height: 1.55 !important;
+  text-align: left !important;
+  /* The table turns into one card per skill when its own box is narrow (phone, or a narrow report column). */
+  container-type: inline-size !important;
+}
+
+.stb.stb.stb.stb :is(p, ul, ol, h4) {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.stb.stb.stb.stb .stbLabel {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: space-between !important;
+  align-items: baseline !important;
+  gap: 10px !important;
+  margin-bottom: 14px !important;
+  padding-bottom: 8px !important;
+  border-bottom: 1px solid #d0d0d0 !important;
+}
+
+.stb.stb.stb.stb .stbLabel span {
+  padding: 2px 10px !important;
+  background: #004aad !important;
+  color: #fff !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+}
+
+.stb.stb.stb.stb .stbLabel em {
+  color: #666 !important;
+  font-size: 0.92rem !important;
+  font-style: normal !important;
+}
+
+.stb.stb.stb.stb .stbTop {
+  display: grid !important;
+  grid-template-columns: auto 1fr auto !important;
+  gap: 16px !important;
+  align-items: center !important;
+  margin-bottom: 14px !important;
+}
+
+.stb.stb.stb.stb .stbBand {
+  padding: 6px 18px !important;
+  border: 2px solid #222 !important;
+  text-align: center !important;
+}
+
+.stb.stb.stb.stb .stbBand small {
+  display: block !important;
+  color: #666 !important;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+}
+
+.stb.stb.stb.stb .stbBand b {
+  display: block !important;
+  color: #004aad !important;
+  font-size: 2.6rem !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+}
+
+.stb.stb.stb.stb .stbEq {
+  font-size: 1rem !important;
+}
+
+.stb.stb.stb.stb .stbTarget {
+  padding: 8px 14px !important;
+  border: 2px solid #222 !important;
+  border-left: 10px solid #ffcc00 !important;
+  background: #fff8d6 !important;
+  font-weight: 700 !important;
+}
+
+.stb.stb.stb.stb .stbTarget.is-met {
+  border-left-color: #1f7a3a !important;
+  background: #e6f4ea !important;
+}
+
+/* "แก้ประโยคเดียว ได้ 3 ด้าน" */
+.stb.stb.stb.stb .stbStar {
+  display: grid !important;
+  gap: 4px !important;
+  margin-bottom: 14px !important;
+  padding: 10px 14px !important;
+  border: 2px solid #222 !important;
+  border-left: 10px solid #222 !important;
+  background: #fffbe6 !important;
+}
+
+.stb.stb.stb.stb .stbStarHead {
+  font-size: 1.08rem !important;
+  font-weight: 800 !important;
+}
+
+.stb.stb.stb.stb .stbTags {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  margin: 0 0 4px 4px !important;
+  vertical-align: middle !important;
+}
+
+.stb.stb.stb.stb .stbTags span {
+  padding: 0 6px !important;
+  border: 1px solid #222 !important;
+  background: #fff !important;
+  color: #222 !important;
+  font-size: 0.76rem !important;
+  font-weight: 800 !important;
+}
+
+.stb.stb.stb.stb .stbTags span.is-all {
+  background: #222 !important;
+  color: #fff !important;
+}
+
+.stb.stb.stb.stb .stbLine {
+  display: grid !important;
+  grid-template-columns: 82px 1fr !important;
+  gap: 0 6px !important;
+  font-size: 0.98rem !important;
+}
+
+.stb.stb.stb.stb .stbLine small {
+  padding-top: 1px !important;
+  color: #666 !important;
+  font-size: 0.82rem !important;
+  font-weight: 800 !important;
+}
+
+.stb.stb.stb.stb s {
+  color: #c9302c !important;
+}
+
+.stb.stb.stb.stb .stbLine b,
+.stb.stb.stb.stb .stbEx b {
+  color: #1f7a3a !important;
+  font-weight: 700 !important;
+}
+
+/* the table */
+.stb.stb.stb.stb .stbGrid {
+  border: 1px solid #999 !important;
+}
+
+.stb.stb.stb.stb .stbRow {
+  display: grid !important;
+  grid-template-columns: 140px 1fr 1.1fr 1fr !important;
+  border-bottom: 1px solid #d0d0d0 !important;
+}
+
+.stb.stb.stb.stb .stbRow:last-child {
+  border-bottom: 0 !important;
+}
+
+.stb.stb.stb.stb .stbRow > div {
+  min-width: 0 !important;
+  padding: 10px 12px !important;
+  border-right: 1px solid #d0d0d0 !important;
+  overflow-wrap: anywhere !important;
+}
+
+.stb.stb.stb.stb .stbRow > div:last-child {
+  border-right: 0 !important;
+}
+
+.stb.stb.stb.stb .stbRow.is-head > div {
+  background: #f0f0f0 !important;
+  font-size: 0.9rem !important;
+  font-weight: 800 !important;
+}
+
+.stb.stb.stb.stb .stbRow.is-focus > div {
+  background: #fffbe6 !important;
+}
+
+.stb.stb.stb.stb .stbSkill {
+  font-size: 1.08rem !important;
+  font-weight: 800 !important;
+}
+
+.stb.stb.stb.stb .stbFocusTag {
+  display: inline-block !important;
+  margin-left: 6px !important;
+  padding: 1px 8px !important;
+  background: #ffcc00 !important;
+  color: #222 !important;
+  font-size: 0.74rem !important;
+  font-weight: 800 !important;
+  vertical-align: middle !important;
+}
+
+.stb.stb.stb.stb .stbSkillBand {
+  display: block !important;
+  color: #004aad !important;
+  font-size: 1.8rem !important;
+  line-height: 1.1 !important;
+}
+
+.stb.stb.stb.stb .stbSkillBand small {
+  color: #666 !important;
+  font-size: 0.92rem !important;
+}
+
+.stb.stb.stb.stb .stbBar {
+  position: relative !important;
+  display: block !important;
+  height: 10px !important;
+  margin-top: 6px !important;
+  background: #e6e6e6 !important;
+}
+
+.stb.stb.stb.stb .stbBar i {
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  background: #004aad !important;
+}
+
+.stb.stb.stb.stb .stbBar u {
+  position: absolute !important;
+  top: -4px !important;
+  bottom: -4px !important;
+  width: 3px !important;
+  background: #222 !important;
+}
+
+.stb.stb.stb.stb .stbRow ul {
+  list-style: none !important;
+}
+
+.stb.stb.stb.stb .stbRow li {
+  position: relative !important;
+  margin: 0 0 6px !important;
+  padding-left: 22px !important;
+  font-size: 0.97rem !important;
+}
+
+.stb.stb.stb.stb .stbRow li::before {
+  position: absolute !important;
+  left: 0 !important;
+  font-weight: 800 !important;
+}
+
+.stb.stb.stb.stb .stbOk li::before {
+  content: '✓' !important;
+  color: #1f7a3a !important;
+}
+
+.stb.stb.stb.stb .stbNo li::before {
+  content: '✗' !important;
+  color: #c9302c !important;
+}
+
+.stb.stb.stb.stb .stbNone {
+  color: #666 !important;
+  font-size: 0.95rem !important;
+}
+
+.stb.stb.stb.stb .stbQ {
+  color: #1d3a6b !important;
+  font-weight: 600 !important;
+}
+
+.stb.stb.stb.stb .stbChips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  margin: 2px 0 6px !important;
+}
+
+.stb.stb.stb.stb .stbChip {
+  padding: 0 7px !important;
+  border: 1px solid #e0b4b0 !important;
+  background: #fdecea !important;
+  font-size: 0.85rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+
+.stb.stb.stb.stb .stbChip b {
+  color: #c9302c !important;
+}
+
+.stb.stb.stb.stb .stbEx {
+  font-size: 0.94rem !important;
+}
+
+.stb.stb.stb.stb .stbNext {
+  font-size: 0.97rem !important;
+}
+
+.stb.stb.stb.stb .stbNext b,
+.stb.stb.stb.stb .stbNext span {
+  display: block !important;
+}
+
+.stb.stb.stb.stb .stbFoot {
+  margin-top: 10px !important;
+  color: #444 !important;
+  font-size: 0.92rem !important;
+}
+
+/* sentences to say again */
+.stb.stb.stb.stb .stbSentences {
+  margin-top: 18px !important;
+}
+
+.stb.stb.stb.stb .stbSentences h4 {
+  margin-bottom: 4px !important;
+  color: #222 !important;
+  font-size: 1.15rem !important;
+  font-weight: 800 !important;
+}
+
+.stb.stb.stb.stb .stbSub {
+  margin-bottom: 10px !important;
+  color: #444 !important;
+  font-size: 0.95rem !important;
+}
+
+.stb.stb.stb.stb .stbSentences ol {
+  list-style: none !important;
+}
+
+.stb.stb.stb.stb .stbSentences li {
+  display: grid !important;
+  grid-template-columns: 34px 1fr !important;
+  gap: 10px !important;
+  padding: 10px 12px !important;
+  border: 1px solid #999 !important;
+  border-bottom: 0 !important;
+  background: #fff !important;
+}
+
+.stb.stb.stb.stb .stbSentences li:last-child {
+  border-bottom: 1px solid #999 !important;
+}
+
+.stb.stb.stb.stb .stbSentences li.is-multi {
+  background: #fffbe6 !important;
+}
+
+.stb.stb.stb.stb .stbNum {
+  display: grid !important;
+  place-items: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  background: #004aad !important;
+  color: #fff !important;
+  font-weight: 800 !important;
+}
+
+.stb.stb.stb.stb .stbSentences .ladderSaveBtn {
+  margin-top: 6px !important;
+}
+
+@media (max-width: 800px) {
+  .stb.stb.stb.stb {
+    padding: 14px 12px 16px !important;
+  }
+}
+
+@container (max-width: 720px) {
+  .stb.stb.stb.stb .stbTop {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .stb.stb.stb.stb .stbEq:empty {
+    display: none !important;
+  }
+
+  .stb.stb.stb.stb .stbRow {
+    grid-template-columns: 1fr !important;
+    border-bottom: 3px solid #999 !important;
+  }
+
+  .stb.stb.stb.stb .stbRow.is-head {
+    display: none !important;
+  }
+
+  .stb.stb.stb.stb .stbRow > div {
+    border-right: 0 !important;
+    border-bottom: 1px solid #d0d0d0 !important;
+  }
+
+  .stb.stb.stb.stb .stbRow > div[data-h]::before {
+    content: attr(data-h) !important;
+    display: block !important;
+    margin-bottom: 2px !important;
+    color: #666 !important;
+    font-size: 0.8rem !important;
+    font-weight: 800 !important;
+  }
+
+  .stb.stb.stb.stb .stbLine {
+    grid-template-columns: 1fr !important;
+  }
+
+  .stb.stb.stb.stb .stbSentences li {
+    grid-template-columns: 1fr !important;
+    gap: 4px !important;
+  }
+}

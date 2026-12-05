@@ -10,13 +10,15 @@
 
 export type FeatureAudience = 'off' | 'admin' | 'everyone'
 
-export type FeatureName = 'speakingCoachedRetry' | 'speakingJourneyV2'
+export type FeatureName = 'speakingCoachedRetry' | 'speakingJourneyV2' | 'speakingMistakeRules'
 
 export const FEATURE_AUDIENCE: Record<FeatureName, FeatureAudience> = {
   /** ซ้อมแก้: coached second try after a Speaking report (Dec 2026). */
   speakingCoachedRetry: 'admin',
   /** The new Speaking journey: วันนี้ → ดูพี่ดอย → พูด → แก้ → รายงาน, plain look (Dec 2026). */
-  speakingJourneyV2: 'admin'
+  speakingJourneyV2: 'admin',
+  /** One yellow rule line on each mistake + red "ผิดซ้ำ" warning + rules on the before-test card (Dec 2026). */
+  speakingMistakeRules: 'admin'
 }
 
 export const canUseFeature = (feature: FeatureName, role: string | null | undefined) => {

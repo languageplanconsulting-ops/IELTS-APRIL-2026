@@ -13,6 +13,7 @@ import {
   targetLabel
 } from '../src/speakingJourneyV2'
 import { SPEAKING_BAND_TIPS, bandTipsFor } from '../src/speakingBandTips'
+import { bandTipKey, buildScoreTable, findRepeats, roundBand, shortPair, shortQuote } from '../src/speakingScoreTableData'
 
 // ── the switch: admins only until the owner releases it ────────────────────────────────────
 assert.equal(canUseFeature('speakingJourneyV2', 'admin'), true)
@@ -123,6 +124,110 @@ assert.equal(Object.keys(SPEAKING_BAND_TIPS).length, 8)
 // Part 3 passive is part of the Band 7+ rule, so each of those bands shows one.
 for (const id of ['band7', 'band75', 'band8', 'band85']) {
   assert.ok(bandTipsFor(id)[0].examples.some((example) => /passive/.test(example.note || '')), `${id}: a Part 3 passive example`)
+}
+
+// ── "ทำไมได้ band นี้" table: real counts, each sentence once ──────────────────────────────
+assert.equal(bandTipKey(7), 'band7')
+assert.equal(bandTipKey(6.5), 'band65')
+assert.equal(roundBand(19 / 3), 6.5)
+assert.equal(roundBand(6.25), 6.5)
+assert.equal(roundBand(6.75), 7)
+assert.equal(roundBand(6.1), 6)
+assert.equal(shortQuote('one two three four five six seven eight nine ten'), 'one two three four five six seven eight …')
+{
+  const pair = shortPair(
+    'Uh there are a lot of things that change over the years and my hometown is famous in elephant and many people go there',
+    'Uh there are a lot of things that change over the years and my hometown is famous for elephants and many people go there'
+  )
+  assert.ok(pair.said.includes('famous in elephant') && pair.say.includes('famous for elephants'), 'Long pairs are cut around the change.')
+  assert.ok(pair.said.split(' ').length <= 14, pair.said)
+}
+{
+  const repeats = findRepeats(['during during the festival, near nearby my house', 'it is very very good and it it\'s fine'])
+  assert.equal(repeats.count, 2, 'during during + near nearby; "very very" and "it it\'s" are fine.')
+  assert.deepEqual(repeats.quotes, ['during during', 'near nearby'])
+  assert.equal(findRepeats(['uh uh I think um um so']).count, 0, 'Fillers are not counted as repeats.')
+}
+{
+  const componentReports = {
+    grammar: {
+      band: 6.5,
+      requiredTicks: [
+        { requirement: 'เชื่อมประโยคด้วย because / which', isMet: true, evidence: ['because my province is famous', 'famous in elephant'] },
+        { requirement: 'มี grammar error 4-5 ครั้ง แต่ยังเข้าใจได้', isMet: true, evidence: [] },
+        { requirement: 'ใช้ passive ได้ถูก', isMet: false, evidence: [] }
+      ],
+      plusOneChecklist: [
+        { originalText: 'my hometown is famous in elephant', improvedText: 'my hometown is famous for elephants', isPersonalized: true },
+        { originalText: 'generic advice', improvedText: 'better generic advice', isPersonalized: false }
+      ]
+    },
+    lexical: {
+      band: 6.5,
+      requiredTicks: [{ requirement: 'คำคู่ที่คนพูดจริง', isMet: true, evidence: ['learn the culture'] }],
+      plusOneChecklist: [
+        { originalText: 'My hometown is famous in elephant.', improvedText: 'my hometown is famous for elephants', isPersonalized: true },
+        { originalText: 'the right band of the cities', improvedText: 'the right balance of the city', isPersonalized: true }
+      ]
+    },
+    fluency: {
+      band: 6,
+      requiredTicks: [
+        { requirement: 'พูดได้ 180-199 words', isMet: true, evidence: [] },
+        { requirement: 'ชี้กลับด้วย this / it', isMet: true, evidence: ['this event'] }
+      ],
+      plusOnePlan: [{ quote: 'my hometown is famous in elephant', fix: 'my hometown is famous for elephants' }]
+    }
+  }
+  const table = buildScoreTable({
+    componentReports,
+    overallBand: 6.5,
+    nextBand: 7,
+    grammarMistakes: [
+      { originalText: 'famous in elephant', correctedText: 'famous for elephants', errorType: 'preposition' },
+      { originalText: 'the citizen', correctedText: 'the citizens', errorType: 'plural' },
+      { originalText: 'many tourist', correctedText: 'many tourists', errorType: 'plural' },
+      { originalText: 'the right band', correctedText: 'the right balance', errorType: 'word-choice' }
+    ],
+    vocabSuggestions: [{ sourcePhrase: 'good', replacement: 'pleasant' }],
+    answers: ['My hometown is famous for its elephant festival.', 'It is near nearby the sea.'],
+    rawAnswers: ['uh my hometown is is famous for its elephant festival', 'it is near nearby the sea']
+  })
+  assert.ok(table)
+  assert.equal(table.equation, 'Grammar 6.5 + Vocabulary 6.5 + Fluency 6 = 19 ÷ 3 = 6.33 → ปัดเป็น 6.5')
+  const [grammar, lexical, fluency] = table.rows
+  assert.equal(grammar.down.lines[0], 'ผิด 3 จุด', 'Word-choice mistakes count under Vocabulary, not Grammar.')
+  assert.deepEqual(grammar.down.chips[0], { label: '-s', count: 2 })
+  assert.ok(grammar.down.lines.includes('ยังไม่ถึง: ใช้ passive ได้ถูก'))
+  assert.equal(grammar.done.length, 1, 'The "4-5 errors" tick is never shown as done.')
+  assert.equal(grammar.done[0].quote, 'because my province is famous', 'Evidence that is a mistake is never quoted as proof.')
+  assert.equal(lexical.down.lines[0], 'เลือกคำผิด 1 จุด')
+  assert.equal(lexical.down.lines[1], 'คำที่ควรเปลี่ยนให้ดีขึ้น 1 คำ')
+  assert.equal(fluency.focus, true, 'The lowest skill is the focus.')
+  assert.equal(grammar.focus, false)
+  assert.equal(fluency.done[0].text, 'ตอบ 2 ข้อ · ยาว 14 คำ', 'Our own word count, not the grader\'s "180-199 words".')
+  assert.ok(!fluency.done.some((item) => /180/.test(item.text)))
+  assert.equal(fluency.down.lines[0], 'พูดซ้ำ / พูดติด 2 จุด')
+  assert.equal(grammar.next?.title, SPEAKING_BAND_TIPS.band7.find((group) => group.skill === 'Grammar')?.title)
+  assert.equal(table.sentences.length, 2, 'Each sentence once; generic advice left out.')
+  assert.deepEqual(table.sentences[0].skills, ['Grammar', 'Vocabulary', 'Fluency'], 'Fixed by all 3 skills → first.')
+  assert.equal(table.multiFix?.say, 'my hometown is famous for elephants')
+  assert.equal(
+    buildScoreTable({ componentReports: {}, overallBand: 6, nextBand: 7, grammarMistakes: [], vocabSuggestions: [], answers: [] }),
+    null
+  )
+  const flat = buildScoreTable({
+    componentReports: { grammar: { band: 6 }, lexical: { band: 6 }, fluency: { band: 6 } },
+    overallBand: 6,
+    nextBand: 7,
+    grammarMistakes: [],
+    vocabSuggestions: [],
+    answers: ['I like it.']
+  })
+  assert.equal(flat?.equation, 'Grammar 6 + Vocabulary 6 + Fluency 6 = 18 ÷ 3 = 6')
+  assert.equal(flat?.rows.some((row) => row.focus), false, 'All equal → no focus tag.')
+  assert.equal(flat?.rows[0].down.lines[0], 'ไม่พบจุดผิดไวยากรณ์')
+  assert.equal(flat?.multiFix, null)
 }
 
 console.log('speaking journey v2 checks passed')

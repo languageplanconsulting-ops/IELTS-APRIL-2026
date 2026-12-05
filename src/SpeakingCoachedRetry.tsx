@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import './SpeakingCoachedRetry.css'
 import type { ReportMistake } from './speakingReportLayout'
+import { MistakeRuleBox } from './SpeakingMistakeRuleLine'
 import {
   buildCoachedRetryContext,
   buildCorrectedAnswer,
@@ -237,7 +238,11 @@ export function SpeakingCoachedRetry({
                           {state.tries > 0 ? (
                             <div className="crHint">
                               <b>ยังไม่ใช่ ลองอีกครั้ง</b>
-                              {mistake.reasonThai ? <span>คำใบ้: {mistake.reasonThai}</span> : null}
+                              {mistake.ruleTh ? (
+                                <span>คำใบ้: 📌 {mistake.ruleTh}</span>
+                              ) : mistake.reasonThai ? (
+                                <span>คำใบ้: {mistake.reasonThai}</span>
+                              ) : null}
                               {state.tries >= 2 ? (
                                 <button type="button" className="crLink" onClick={() => setFix(mistake, { status: 'shown' })}>
                                   ดูเฉลย
@@ -254,7 +259,11 @@ export function SpeakingCoachedRetry({
                             </span>
                             <strong>{mistake.correctedText}</strong>
                           </p>
-                          {mistake.reasonThai ? <p className="crWhy">{mistake.reasonThai}</p> : null}
+                          {mistake.ruleTh ? (
+                            <MistakeRuleBox mistake={mistake} />
+                          ) : mistake.reasonThai ? (
+                            <p className="crWhy">{mistake.reasonThai}</p>
+                          ) : null}
                         </div>
                       )}
                     </article>
