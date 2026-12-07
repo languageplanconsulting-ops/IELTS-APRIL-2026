@@ -251,7 +251,7 @@ export function SpeakingPart2SamplePanel({ sample, className = '' }: SpeakingPar
       onContextMenu={(event) => event.preventDefault()}
     >
       <div className="speakingP2SamplePanelHeader">
-        <span className="speakingP2SampleKicker">{sample.sourceLabel || 'พี่ดอย · P&apos;Doy'}</span>
+        <span className="speakingP2SampleKicker">{sample.sourceLabel || "พี่ดอย · P'Doy"}</span>
         <span className="speakingP2SampleTopicPill">{sample.shortLabel}</span>
       </div>
       <h4 className="speakingP2SampleTitle">{sample.topicLabel}</h4>

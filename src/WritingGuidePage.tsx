@@ -45,7 +45,7 @@ import { WritingTask2VocabQuiz } from './VocabUsageQuiz'
 import { hardenAcademicTask2Exercise } from './writingTask2Harden'
 import { hardenTask1Exercise, getTask1BlankExplain } from './writingTask1Harden'
 import { LetterHintBlankInput, isLetterHintBlank } from './LetterHintBlankInput'
-import { resolveThaiMeaning } from './writingLetterHint'
+import { matchesLetterHintAnswer, resolveThaiMeaning } from './writingLetterHint'
 import { VocabMeaningButton } from './VocabMeaningButton'
 import { countTask1Paragraphs } from './writingTask1WordCount'
 import type { EngagementContext } from './engagementTracking'
@@ -548,6 +548,7 @@ function WritingGuidedBuilder({
     const value = values[blank.id]
     if (value == null || value.trim() === '') return false
     if (blank.kind === 'select') return value === blank.answer
+    if (isLetterHintBlank(blank)) return matchesLetterHintAnswer(value, blank.answers)
     return blank.answers.some((answer) => wgbNormalize(answer) === wgbNormalize(value))
   }
 

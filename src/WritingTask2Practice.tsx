@@ -23,7 +23,7 @@ import { VocabHighlightText } from './VocabHighlightText'
 import { COUNTABILITY_LABEL_TH, getCountability } from './nounCountability'
 import { typeBlankPlaceholder } from './writingTask2Harden'
 import { LetterHintBlankInput, isLetterHintBlank } from './LetterHintBlankInput'
-import { resolveThaiMeaning } from './writingLetterHint'
+import { matchesLetterHintAnswer, resolveThaiMeaning } from './writingLetterHint'
 import { VocabMeaningButton } from './VocabMeaningButton'
 import { WriteOutDrill } from './WriteOutDrill'
 import {
@@ -197,6 +197,7 @@ export function WritingTask2Practice({
       return (blank.acceptedAnswers ?? [blank.answer]).includes(value)
     }
     if (blank.kind === 'punct') return value === blank.answer
+    if (isLetterHintBlank(blank)) return matchesLetterHintAnswer(value, blank.answers)
     return blank.answers.some((answer) => wgb2Normalize(answer) === wgb2Normalize(value))
   }
 

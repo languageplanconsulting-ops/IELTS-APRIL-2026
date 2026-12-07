@@ -48,11 +48,15 @@ export const isLetterHintBlank = (blank: { kind?: string; focus?: string; base?:
   return false
 }
 
-/** Normalize learner input against a letter-hint answer (full word expected). */
+/**
+ * Grade a letter-hint blank on letters only. The mask drops hyphens, spaces and
+ * apostrophes, so "in-person" shows as "inp _ _ _ _ _" and the learner types "erson".
+ * Comparing with the hyphen kept would mark it wrong every time.
+ */
 export const matchesLetterHintAnswer = (value: string, answers: string[]): boolean => {
-  const normalize = (s: string) => s.trim().replace(/\s+/g, '').toLowerCase()
-  const given = normalize(value)
-  return answers.some((answer) => normalize(answer) === given)
+  const given = lettersOnly(value).toLowerCase()
+  if (!given) return false
+  return answers.some((answer) => lettersOnly(answer).toLowerCase() === given)
 }
 
 /** Generic Task 2 vocab-MCQ filler — not a real meaning, so keep looking past it. */

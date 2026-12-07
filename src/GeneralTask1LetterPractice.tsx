@@ -8,7 +8,7 @@ import {
   type WritingRecallCheck
 } from './writingParagraphRecall'
 import { LetterHintBlankInput } from './LetterHintBlankInput'
-import { buildLetterHintMask, resolveThaiMeaning } from './writingLetterHint'
+import { buildLetterHintMask, matchesLetterHintAnswer, resolveThaiMeaning } from './writingLetterHint'
 import { VocabMeaningButton } from './VocabMeaningButton'
 import {
   buildSentenceSegments,
@@ -254,7 +254,7 @@ export function GeneralTask1LetterPractice({ prompt, onSaveVocab, onSaveModelLet
   const isBlankCorrect = (blank: PracticeBlank) => {
     const given = (values[blank.id] || '').trim()
     if (blank.kind === 'letter-hint') {
-      return given.replace(/\s+/g, '').toLowerCase() === blank.answer.replace(/\s+/g, '').toLowerCase()
+      return matchesLetterHintAnswer(given, [blank.answer])
     }
     return given === blank.answer
   }
