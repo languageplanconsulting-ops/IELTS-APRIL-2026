@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คู่มือการใช้งาน · ผู้ช่วยฝึก IELTS สำหรับนักเรียน English Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{scroll-padding-top:78px}
+body{margin:0;background:#fafaf7;color:#222;font:400 19px/1.65 "Sarabun",Tahoma,Arial,sans-serif}
+a{color:#004aad}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px}
+.preview{background:#fcf8e3;border-bottom:1px solid #faebcc;color:#8a6d3b;text-align:center;font-size:14px;padding:5px 10px}
+.navbar{position:sticky;top:0;z-index:20;background:#004aad;border-bottom:5px solid #ffcc00}
+.navbar .wrap{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}
+.brand{color:#fff;font-weight:800;font-size:22px;letter-spacing:1px;line-height:1.2}
+.brand small{color:#ffcc00;font-weight:600;font-size:15px;letter-spacing:0}
+.navLogin{margin-left:auto;background:#ffcc00;color:#111;font-weight:800;font-size:16px;text-decoration:none;padding:6px 16px;border:2px solid #111;box-shadow:3px 3px 0 #111;white-space:nowrap}
+
+/* ---- login buttons ---- */
+.login{display:inline-block;background:#ffcc00;color:#111;font-weight:800;font-size:21px;text-decoration:none;padding:11px 26px;border:3px solid #111;box-shadow:5px 5px 0 #111}
+.login:hover,.navLogin:hover{background:#ffe066}
+.login:active,.navLogin:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #111}
+.login.blue{background:#004aad;color:#fff}
+.login.blue:hover{background:#0b5cc9}
+.cardCta{text-align:center;padding:4px 0 20px}
+.cardCta .login{font-size:18px;padding:8px 20px}
+
+.hero{text-align:center;padding:38px 0 18px}
+.hero h1{font-size:40px;line-height:1.3;margin:0 0 8px;color:#1d2b4f}
+.hero p{margin:0 0 20px;font-size:21px;color:#555}
+.tapHint{display:block;width:max-content;margin:18px auto 0;background:#fff;color:#111;font-weight:800;font-size:16px;padding:3px 14px;border:2px solid #111}
+
+/* ---- highlight: P'Doy sample videos ---- */
+.hl{margin:22px 0 30px;background:#fff;border:4px solid #111;box-shadow:8px 8px 0 #ffcc00,8px 8px 0 3px #111;padding:22px 24px 24px}
+.hlTag{display:inline-block;background:#ffcc00;color:#111;font-weight:800;font-size:16px;padding:2px 12px;border:2px solid #111}
+.hl h2{font-size:31px;line-height:1.3;margin:12px 0 6px;color:#111}
+.hl h2 em{font-style:normal;color:#004aad;white-space:nowrap}
+.hlNums{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:10px;margin:16px 0}
+.hlNums div{border:3px solid #111;background:#edf3fc;text-align:center;padding:8px 4px;line-height:1.2}
+.hlNums div:first-child{background:#004aad;color:#fff}
+.hlNums b{display:block;font-size:34px;font-weight:800}
+.hlNums span{font-size:15px;font-weight:700}
+.hlLearn{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hlLearn li{border-left:6px solid #ffcc00;background:#fafaf7;padding:6px 12px;font-size:17px;line-height:1.45}
+.hlLearn b{display:block;font-size:19px;color:#111}
+.video{position:relative;padding-top:56.25%;border:3px solid #111;background:#111}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.hl .cap{margin:10px 0 4px}
+.hl .demo{border-top:2px solid #111;border-bottom:2px solid #111;margin:16px 0 18px}
+.hl .demo .stepBody{padding:0 0 16px}
+.hl .cardCta{padding:0}
+
+/* ---- skill cards (closed first) ---- */
+details{margin:0}
+summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+summary::-webkit-details-marker{display:none}
+.skill{--c:#004aad;--bg:#edf3fc;margin:18px 0;background:#fff;border:3px solid #111;box-shadow:6px 6px 0 #111;scroll-margin-top:78px}
+.skill.rd{--c:#14805a;--bg:#e9f6ef}
+.skill.wr{--c:#6f3fb0;--bg:#f2ecfa}
+.skill.nb{--c:#b07800;--bg:#fff6dc}
+.skillHead{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:16px;padding:16px 20px;background:var(--bg)}
+.skillNum{width:62px;height:62px;display:grid;place-items:center;background:var(--c);color:#fff;font-size:30px;font-weight:800;border:3px solid #111}
+.skillName{font-size:30px;font-weight:800;line-height:1.15;color:#111}
+.skillLine{display:block;font-size:19px;font-weight:600;color:#444}
+.chev{font-size:15px;font-weight:800;color:#111;background:#fff;border:2px solid #111;padding:4px 12px;white-space:nowrap}
+.chev::after{content:"ดู ▼"}
+.skill[open]>.skillHead{border-bottom:3px solid #111}
+.skill[open]>.skillHead .chev::after{content:"ปิด ▲"}
+
+/* ---- steps inside a skill ---- */
+.steps{padding:6px 18px 6px}
+.step{border-bottom:1px solid #d9d9d9}
+.steps .step:last-child{border-bottom:0}
+.stepHead{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:12px;padding:13px 2px}
+.stepNum{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--c,#004aad);color:#fff;font-weight:800;font-size:18px}
+.stepTitle{font-size:21px;font-weight:700;color:#111;line-height:1.35}
+.star{display:inline-block;margin-left:6px;background:#ffcc00;color:#111;font-size:13px;font-weight:800;padding:0 8px;border:2px solid #111;vertical-align:middle}
+.play{font-size:14px;font-weight:800;color:var(--c,#004aad);border:2px solid var(--c,#004aad);padding:2px 10px;white-space:nowrap;background:#fff}
+.play::after{content:"▶ ดูสาธิตการใช้"}
+.step[open] .play::after{content:"ปิด"}
+.step[open] .stepHead .stepTitle{color:var(--c,#004aad)}
+.stepBody{padding:0 0 18px 50px}
+.shot{border:3px solid #111;background:#eee;line-height:0}
+.shot img{width:100%;height:auto;display:block}
+.cap{margin:10px 0 0;font-size:18px;color:#333}
+.cap b{color:#111}
+
+/* ---- courses (50 Speaking checks) ---- */
+.courses{margin:34px 0 10px;background:#004aad;color:#fff;border:3px solid #111;box-shadow:6px 6px 0 #111;padding:22px 24px}
+.courses h2{font-size:27px;line-height:1.3;margin:0 0 6px}
+.courses p{margin:0 0 14px}
+.courses p b{color:#ffcc00}
+.courseGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.course{display:block;background:#fff;color:#111;text-decoration:none;border:3px solid #111;padding:14px 16px;box-shadow:4px 4px 0 #ffcc00}
+.course b{display:block;font-size:22px;line-height:1.25}
+.course span{display:block;font-size:17px;color:#444;margin:4px 0 8px}
+.course em{font-style:normal;font-weight:800;color:#004aad}
+.course:hover em{text-decoration:underline}
+.courses .already{margin:16px 0 0;text-align:center}
+.courses .already .login{font-size:18px;padding:8px 20px}
+
+/* ---- FAQ ---- */
+.faq{margin:34px 0 10px}
+.faq h2{font-size:26px;margin:0 0 8px}
+.faq details{border-top:2px solid #111}
+.faq details:last-child{border-bottom:2px solid #111}
+.faq summary{padding:12px 4px;font-weight:700;font-size:20px}
+.faq summary::before{content:"＋ ";color:#004aad}
+.faq details[open] summary::before{content:"－ "}
+.faq p{margin:0 0 14px 28px;color:#333}
+.endCta{text-align:center;margin:34px 0 0}
+.endCta p{margin:0 0 12px;font-size:21px;font-weight:700}
+footer{text-align:center;color:#888;font-size:14px;padding:30px 0 40px}
+
+@media (max-width:640px){
+  html{scroll-padding-top:64px}
+  body{font-size:17px}
+  .brand{font-size:18px}.brand small{font-size:13px}
+  .navLogin{font-size:14px;padding:4px 10px}
+  .hero h1{font-size:28px}.hero p{font-size:18px}
+  .login{font-size:18px;padding:9px 18px}
+  .hl{padding:16px 14px 18px;box-shadow:6px 6px 0 #ffcc00,6px 6px 0 3px #111}
+  .hl h2{font-size:24px}
+  .hlNums{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .hlNums div:first-child{grid-column:1/-1}
+  .hlNums b{font-size:28px}
+  .hlLearn{grid-template-columns:1fr}
+  .skill{scroll-margin-top:64px}
+  .skillHead{grid-template-columns:46px 1fr auto;gap:12px;padding:14px}
+  .skillNum{width:46px;height:46px;font-size:22px}
+  .skillName{font-size:24px}.skillLine{font-size:16px}
+  .chev{font-size:13px;padding:2px 8px}
+  .steps{padding:4px 10px 4px}
+  .stepHead{grid-template-columns:32px 1fr auto;gap:10px}
+  .stepNum{width:32px;height:32px;font-size:16px}
+  .stepTitle{font-size:18px}
+  .play{font-size:12px;padding:1px 6px}
+  .stepBody{padding:0 0 14px}
+  .courses{padding:18px 14px}
+  .courses h2{font-size:23px}
+  .courseGrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="preview">ภาพจากระบบจริง · ใช้บัญชีตัวอย่างและคำตอบสมมติ</div>
+<div class="navbar"><div class="wrap"><div class="brand">ENGLISH PLAN <small>คู่มือการใช้งาน</small></div><a class="navLogin" href="/">เข้าสู่ระบบ</a></div></div>
+
+<header class="hero"><div class="wrap">
+  <h1>ผู้ช่วยฝึก IELTS<br>สำหรับนักเรียน English Plan</h1>
+  <p>ดูว่าแต่ละส่วนช่วยนักเรียนยังไง</p>
+  <a class="login" href="/">เข้าสู่ระบบ เริ่มฝึก →</a>
+  <span class="tapHint">👇 กดหัวข้อเพื่อเปิดดู</span>
+</div></header>
+
+<main class="wrap">
+
+<!-- ================= HIGHLIGHT: P'DOY SAMPLE VIDEOS ================= -->
+<section class="hl" id="samples">
+  <span class="hlTag">★ จุดเด่นของระบบ</span>
+  <h2>คลิปตัวอย่างจากพี่ดอย <em>ระดับ Band 7</em><br>141 ข้อ ครบ Part 1 · 2 · 3</h2>
+  <div class="hlNums">
+    <div><b>141</b><span>ข้อที่มีคลิปพี่ดอย</span></div>
+    <div><b>42</b><span>Part 1</span></div>
+    <div><b>16</b><span>Part 2 (การ์ด)</span></div>
+    <div><b>83</b><span>Part 3</span></div>
+  </div>
+  <ul class="hlLearn">
+    <li><b>คำศัพท์</b>คำที่ใช้ได้จริงในข้อนั้น</li>
+    <li><b>โครงสร้าง</b>ประโยคแบบ Band 7</li>
+    <li><b>การเชื่อมประโยค</b>พูดต่อเนื่อง ไม่ติดขัด</li>
+  </ul>
+  <div class="video"><iframe src="https://drive.google.com/file/d/175W62c8LwYMU5EM4mB-O_dSCf1x_bkbW/preview" title="คลิปตัวอย่างจากพี่ดอย" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+  <p class="cap">คลิปล่าสุด · Part 2 “Describe a teacher who helped you a lot.” · คำศัพท์และโครงสร้างไฮไลต์บนจอ</p>
+  <details class="step demo" name="hl"><summary class="stepHead"><span class="stepNum">▶</span><span class="stepTitle">ดูว่าคลิปอยู่ตรงไหนในระบบ</span><span class="play"></span></summary>
+    <div class="stepBody"><div class="shot"><img data-g="sp-sample.gif" alt="เปิดคลิปพี่ดอยในหน้าเตรียมตัว"></div><p class="cap">ก่อนพูดทุกข้อที่มี 🎬 กด <b>Play speaking sample</b> ดูพี่ดอยตอบ แล้วค่อยพูดตาม</p></div></details>
+  <div class="cardCta"><a class="login blue" href="/">เข้าสู่ระบบ ดูคลิปพี่ดอย →</a></div>
+</section>
+
+<!-- ================= SPEAKING ================= -->
+<details class="skill sp" name="skill" id="speaking">
+  <summary class="skillHead"><span class="skillNum">1</span><span><span class="skillName">Speaking</span><span class="skillLine">ดูตัวอย่าง Band 7 · เลิกพลาดเรื่องเดิมซ้ำ ๆ</span></span><span class="chev"></span></summary>
+  <div class="steps">
+    <details class="step" name="sp"><summary class="stepHead"><span class="stepNum">1</span><span class="stepTitle">เลือก band ที่อยากได้</span><span class="play"></span></summary>
+      <div class="stepBody"><div class="shot"><img data-g="sp-band.gif" alt="เลือก band ที่อยากได้"></div><p class="cap">ทางขวาบอกทันทีว่า band นั้นต้องพูดแบบไหน</p></div></details>
+    <details class="step" name="sp"><summary class="stepHead"><span class="stepNum">2</span><span class="stepTitle">ก่อนเริ่ม: เตือน 3 กฎที่เคยพลาด</span><span class="play"></span></summary>
+      <div class="stepBody"><div class="shot"><img data-g="sp-reminder.gif" alt="เตือน 3 กฎก่อนเริ่ม"></div><p class="cap">ใช้ประโยคที่นักเรียนเคยพูดผิดจริง</p></div></details>
+    <details class="step" name="sp"><summary class="stepHead"><span class="stepNum">3</span><span class="stepTitle">ดูคลิปพี่ดอยตอบข้อเดียวกัน<span class="star">★ จุดเด่น</span></span><span class="play"></span></summary>
+      <div class="stepBody"><div class="shot"><img data-g="sp-sample.gif" alt="คลิปตัวอย่างจากพี่ดอย"></div><p class="cap">ดูคำศัพท์ โครงสร้าง และการเชื่อมประโยคแบบ Band 7 ก่อนพูดเอง</p></div></details>
+    <details class="step" name="sp"><summary class="stepHead"><span class="stepNum">4</span><span class="stepTitle">ดูคำศัพท์แนะนำของแต่ละข้อ</span><span class="play"></span></summary>
+      <div class="stepBody"><div class="shot"><img data-g="sp-vocab.gif" alt="คำศัพท์แนะนำ"></div><p class="cap">มีระดับ B1–C1 และบอกว่าช่วยได้ถึง band ไหน</p></div></details>
+    <details class="step" name="sp"><summary class="stepHead"><span class="stepNum">5</span><span class="stepTitle">แก้จุดที่พลาดซ้ำ ก่อนดูคะแนน<span class="star">★ จุดเด่น</span></span><span class="play"></span></summary>
+      <div class="stepBody"><div class="shot"><img data-g="sp-fix.gif" alt="แก้จุดที่พลาดซ้ำก่อนดูคะแนน"></div><p class="cap">พิมพ์ประโยคใหม่ให้ถูก แล้วคะแนนจะเปิด</p></div></details>
+    <details class="step" name="sp"><summary class="stepHead"><span class="stepNum">6</span><span class="stepTitle">ดูคะแนน + 3 จุดที่ควรแก้ก่อน</span><span class="play"></span></summary>
+      <div class="stepBody"><div class="shot"><img data-g="sp-report.gif" alt="คะแนนและจุดที่ควรแก้"></div><p class="cap">ทุกจุดมีกฎสั้น ๆ 📌 · ถ้าผิดซ้ำจะขึ้นแถบสีแดง</p></div></details>
+    <details class="step" name="sp"><summary class="stepHead"><span class="stepNum">7</span><span class="stepTitle">ดูคำตอบที่ขีดแก้ให้</span><span class="play"></span></summary>
+      <div class="stepBody"><div class="shot"><img data-g="sp-answer.gif" alt="คำตอบที่ขีดแก้"></div><p class="cap"><b>แดงขีดฆ่า</b> = ที่พูด · <b>เขียว</b> = แบบที่ถูก</p></div></details>
+    <details class="step" name="sp"><summary class="stepHead"><span class="stepNum">8</span><span class="stepTitle">บันทึกจุดที่พลาดลง Notebook ไว้ทบทวน</span><span class="play"></span></summary>
+      <div class="stepBody"><div class="shot"><img data-g="sp-save.gif" alt="บันทึกจุดที่พลาดลง Notebook"></div><p class="cap">กด <b>＋ บันทึกลง Notebook</b> ใต้จุดที่พลาด · ประโยคที่ผิดและแบบที่ถูกไปอยู่ใน Notebook ให้ทบทวนก่อนพูดครั้งต่อไป</p></div></details>
+    <details class="step" name="sp"><summary class="stepHead"><span class="stepNum">9</span><span class="stepTitle">ฟังเสียงตัวเอง / ส่งให้พี่ดอย</span><span class="play"></span></summary>
+      <div class="stepBody"><div class="shot"><img data-g="sp-audio.webp" alt="ไฟล์เสียง"></div><p class="cap">Report บันทึกให้อัตโนมัติ · ดาวน์โหลดเสียงส่งให้พี่ดอยได้</p></div></details>
+  </div>
+  <div class="cardCta"><a class="login" href="/">เข้าสู่ระบบ ฝึก Speaking →</a></div>
+</details>
+
+<!-- ================= READING ================= -->
+<details class="skill rd" name="skill" id="reading">
+  <summary class="skillHead"><span class="skillNum">2</span><span><span class="skillName">Reading</span><span class="skillLine">รู้ว่าต้องอ่านตรงไหน</span></span><span class="chev"></span></summary>
+  <div class="steps">
+    <details class="step" name="rd"><summary class="stepHead"><span class="stepNum">1</span><span class="stepTitle">เลือกระดับ แล้วฝึกเป็นด่าน</span><span class="play"></span></summary>
+      <div class="stepBody"><div class="shot"><img data-g="rd-levels.gif" alt="เลือกระดับ Reading"></div><p class="cap">ได้ 80% ขึ้นไป ด่านถัดไปจึงเปิด</p></div></details>
+    <details class="step" name="rd"><summary class="stepHead"><span class="stepNum">2</span><span class="stepTitle">ดูคำใบ้ แล้วตรวจทีละข้อ</span><span class="play"></span></summary>
+      <div class="stepBody"><div class="shot"><img data-g="rd-hint.gif" alt="คำใบ้และตรวจทีละข้อ"></div><p class="cap">ประโยคที่มีคำตอบจะไฮไลต์สีเหลือง · คำอธิบายเทคนิคของพี่ดอยเปิดให้นักเรียนในคอร์ส</p></div></details>
+    <details class="step" name="rd"><summary class="stepHead"><span class="stepNum">3</span><span class="stepTitle">กดคำศัพท์ที่ไม่รู้</span><span class="play"></span></summary>
+      <div class="stepBody"><div class="shot"><img data-g="rd-vocab.gif" alt="คำศัพท์ใน Reading"></div><p class="cap">ดูความหมายไทย แล้วเก็บลง Notebook</p></div></details>
+  </div>
+  <div class="cardCta"><a class="login" href="/">เข้าสู่ระบบ ฝึก Reading →</a></div>
+</details>
+
+<!-- ================= WRITING ================= -->
+<details class="skill wr" name="skill" id="writing">
+  <summary class="skillHead"><span class="skillNum">3</span><span><span class="skillName">Writing</span><span class="skillLine">ฝึก pattern จากคลาสจนจำได้</span></span><span class="chev"></span></summary>
+  <div class="steps">
+    <details class="step" name="wr"><summary class="stepHead"><span class="stepNum">1</span><span class="stepTitle">เติมคำตาม pattern ทีละย่อหน้า</span><span class="play"></span></summary>
+      <div class="stepBody"><div class="shot"><img data-g="wr-fill.gif" alt="เติมคำตาม pattern"></div><p class="cap">มีตัวอักษรแรกช่วย · กด คำใบ้ เพื่อดูความหมายไทย</p></div></details>
+    <details class="step" name="wr"><summary class="stepHead"><span class="stepNum">2</span><span class="stepTitle">กดตรวจ รู้ทันทีว่าผิดตรงไหน</span><span class="play"></span></summary>
+      <div class="stepBody"><div class="shot"><img data-g="wr-check.gif" alt="ตรวจคำตอบ Writing"></div><p class="cap">ช่องที่ผิดเป็นสีชมพู พร้อมเหตุผลภาษาไทย</p></div></details>
+  </div>
+  <div class="cardCta"><a class="login" href="/">เข้าสู่ระบบ ฝึก Writing →</a></div>
+</details>
+
+<!-- ================= NOTEBOOK ================= -->
+<details class="skill nb" name="skill" id="notebook">
+  <summary class="skillHead"><span class="skillNum">4</span><span><span class="skillName">Notebook</span><span class="skillLine">ทุกจุดที่ต้องจำ อยู่ที่เดียว</span></span><span class="chev"></span></summary>
+  <div class="steps">
+    <details class="step" name="nb"><summary class="stepHead"><span class="stepNum">1</span><span class="stepTitle">ทบทวน แยกตามทักษะ</span><span class="play"></span></summary>
+      <div class="stepBody"><div class="shot"><img data-g="nb.gif" alt="Notebook"></div><p class="cap">กด บันทึก จากทุกหน้า แล้วมาทบทวนที่นี่ก่อนสอบ</p></div></details>
+  </div>
+  <div class="cardCta"><a class="login" href="/">เข้าสู่ระบบ เปิด Notebook →</a></div>
+</details>
+
+<!-- ================= COURSES ================= -->
+<section class="courses" id="courses">
+  <h2>ตรวจ Speaking ได้ 50 ครั้ง</h2>
+  <p>สำหรับนักเรียนคอร์ส <b>Speaking Intensive</b> และ <b>IELTS All Skills</b> · ดูคลิปพี่ดอยก่อนพูด แล้วให้ระบบตรวจได้ 50 ครั้ง</p>
+  <div class="courseGrid">
+    <a class="course" href="https://www.language-plan.com/courses/0-day-speaking-challenge-for-ielts"><b>คอร์ส Speaking Intensive</b><span>เน้น Speaking · ตรวจ Speaking 50 ครั้ง</span><em>ดูรายละเอียดคอร์ส →</em></a>
+    <a class="course" href="https://www.language-plan.com/pages/ielts-all-skills"><b>IELTS All Skills</b><span>ครบ 4 ทักษะ · ตรวจ Speaking 50 ครั้ง</span><em>ดูรายละเอียดคอร์ส →</em></a>
+  </div>
+  <p class="already">เป็นนักเรียนอยู่แล้ว?<br><a class="login" href="/">เข้าสู่ระบบ →</a></p>
+</section>
+
+<section class="faq">
+  <h2>คำถามที่พบบ่อย</h2>
+  <details name="faq"><summary>เริ่มใช้ยังไง</summary><p><a href="/">เข้าสู่ระบบ</a>ด้วยบัญชี English Plan → เลือกทักษะ → ฝึก แล้วดูผลทันที</p></details>
+  <details name="faq"><summary>ใช้บนมือถือได้ไหม</summary><p>ได้ เปิดผ่านเบราว์เซอร์ในมือถือได้เลย</p></details>
+  <details name="faq"><summary>ตรวจ Speaking ได้กี่ครั้ง</summary><p>นักเรียนคอร์ส <a href="https://www.language-plan.com/courses/0-day-speaking-challenge-for-ielts">Speaking Intensive</a> และ <a href="https://www.language-plan.com/pages/ielts-all-skills">IELTS All Skills</a> ตรวจได้ 50 ครั้ง · ก่อนเริ่มสอบทุกครั้งจะเห็นจำนวนสิทธิ์ที่เหลือ</p></details>
+  <details name="faq"><summary>คลิปพี่ดอยมีกี่ข้อ</summary><p>141 ข้อ · Part 1 42 ข้อ · Part 2 16 การ์ด · Part 3 83 ข้อ · ข้อที่มีคลิปจะมีเครื่องหมาย 🎬</p></details>
+  <details name="faq"><summary>เจอปัญหาระหว่างใช้งาน</summary><p>กดปุ่ม “รายงานปัญหา” มุมขวาล่างของทุกหน้า</p></details>
+</section>
+
+<div class="endCta"><p>พร้อมฝึกแล้ว?</p><a class="login" href="/">เข้าสู่ระบบ เริ่มฝึก →</a></div>
+</main>
+
+<footer>© English Plan · ผู้ช่วยฝึก IELTS สำหรับนักเรียน English Plan</footer>
+
+<script>
+var G = {
+ "nb.gif": "/guide/nb.gif",
+ "rd-hint.gif": "/guide/rd-hint.gif",
+ "rd-levels.gif": "/guide/rd-levels.gif",
+ "rd-vocab.gif": "/guide/rd-vocab.gif",
+ "sp-answer.gif": "/guide/sp-answer.gif",
+ "sp-audio.webp": "/guide/sp-audio.webp",
+ "sp-band.gif": "/guide/sp-band.gif",
+ "sp-fix.gif": "/guide/sp-fix.gif",
+ "sp-reminder.gif": "/guide/sp-reminder.gif",
+ "sp-report.gif": "/guide/sp-report.gif",
+ "sp-sample.gif": "/guide/sp-sample.gif",
+ "sp-save.gif": "/guide/sp-save.gif",
+ "sp-vocab.gif": "/guide/sp-vocab.gif",
+ "wr-check.gif": "/guide/wr-check.gif",
+ "wr-fill.gif": "/guide/wr-fill.gif"
+};
+// A picture loads when its row opens, so each GIF starts from the beginning.
+document.querySelectorAll('details.step').forEach(function (d) {
+  d.addEventListener('toggle', function () {
+    var img = d.querySelector('img[data-g]');
+    if (!img) return;
+    if (d.open) { img.src = G[img.getAttribute('data-g')]; }
+    else { img.removeAttribute('src'); }
+  });
+});
+// Opening a skill scrolls it to the top so its list is in view.
+document.querySelectorAll('details.skill').forEach(function (d) {
+  d.addEventListener('toggle', function () { if (d.open) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+});
+// /guide/#speaking (from the app's Home) opens that skill.
+(function () {
+  var id = (location.hash || '').slice(1);
+  var d = id && document.getElementById(id);
+  if (d && d.tagName === 'DETAILS') { d.open = true; }
+})();
+</script>
+</body>
+</html>

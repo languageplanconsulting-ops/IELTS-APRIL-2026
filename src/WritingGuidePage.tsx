@@ -50,6 +50,13 @@ import { VocabMeaningButton } from './VocabMeaningButton'
 import { countTask1Paragraphs } from './writingTask1WordCount'
 import type { EngagementContext } from './engagementTracking'
 import {
+  writingProgressKey,
+  type WritingDrillSnapshot,
+  type WritingPromptProgress,
+  type WritingResumeFlow
+} from './studyProgress'
+import { restoredChecked, restoredStepIndex, useWritingDrillProgress } from './useWritingDrillProgress'
+import {
   GENERAL_TASK1_PROMPTS_BY_REGISTER,
   findGeneralTask1Prompt,
   type GeneralTask1Register
@@ -74,6 +81,11 @@ type WritingGuidePageProps = {
     questionText?: string
   }) => void
   onAnalyticsContextChange?: (context: EngagementContext) => void
+  /** Open straight into a screen (Home's "ทำต่อ" or a เส้นทาง step). Ignored for free-trial accounts. */
+  initialFlow?: WritingEntryFlow | null
+  /** Saved drill progress, keyed by writingProgressKey(flow). */
+  writingProgress?: Record<string, WritingPromptProgress>
+  onWritingProgress?: (flow: WritingResumeFlow, title: string, snapshot: WritingDrillSnapshot) => void
   /**
    * Free trial: decides whether an exercise may open (1 Task 1 + 1 Task 2 per trial account).
    * Returns false when it is locked; the caller shows the "register for the course" message.
@@ -96,6 +108,17 @@ type WritingFlow =
   | { step: 'task2-questions'; typeId: WritingTask2TypeId; track?: WritingTask2Track }
   | { step: 'task2-drill'; typeId: WritingTask2TypeId; promptId: string; track?: WritingTask2Track }
   | { step: 'gt-task2-vocab'; typeId: WritingTask2TypeId; promptId: string; track?: WritingTask2Track }
+
+/** The Writing screens Home can open directly. */
+export type WritingEntryFlow =
+  | WritingResumeFlow
+  | { step: 'task1-categories' }
+  | { step: 'task1-questions'; categoryId: string }
+  | { step: 'task2-types'; track?: WritingTask2Track }
+  | { step: 'task2-questions'; typeId: WritingTask2TypeId; track?: WritingTask2Track }
+  | { step: 'gt-home' }
+  | { step: 'gt-task1-questions'; register: GeneralTask1Register }
+  | { step: 'latest'; filter: 'all' | 'task1' | 'task2' }
 
 // Chart / diagram renderers now live in ./writingTask1Charts (renderPromptChart).
 // The old free-text "answer sheet" exam paper has been removed — clicking a question now
@@ -518,17 +541,31 @@ function WritingGuidedBuilder({
   prompt,
   exercise,
   onSaveEssay,
-  onSaveVocab
+  onSaveVocab,
+  savedProgress,
+  onProgress
 }: {
   prompt: WritingTask1PracticePrompt
   exercise: WgbExercise
   onSaveEssay?: (data: { paragraphs: WritingReportParagraph[]; score: { correct: number; total: number } }) => void
   onSaveVocab?: (payload: { word: string; thaiMeaning: string }) => void
+  savedProgress?: WritingDrillSnapshot | null
+  onProgress?: (snapshot: WritingDrillSnapshot) => void
 }) {
   const steps = exercise.steps
-  const [stepIndex, setStepIndex] = useState(0)
-  const [values, setValues] = useState<Record<string, string>>({})
-  const [checkedSteps, setCheckedSteps] = useState<Set<string>>(() => new Set())
+  const [stepIndex, setStepIndex] = useState(() => restoredStepIndex(savedProgress, steps.length))
+  const [values, setValues] = useState<Record<string, string>>(() => ({ ...(savedProgress?.values || {}) }))
+  const [checkedSteps, setCheckedSteps] = useState<Set<string>>(() =>
+    restoredChecked(
+      savedProgress,
+      steps.map((item) => item.id)
+    )
+  )
+  useWritingDrillProgress(
+    { stepIndex, values, checked: [...checkedSteps], totalSteps: steps.length },
+    Boolean(savedProgress),
+    onProgress
+  )
   /** Steps whose optional write-from-memory check has been passed 100%. */
   const [, setMasteredSteps] = useState<Set<string>>(() => new Set())
   const [recallOpenSteps, setRecallOpenSteps] = useState<Set<string>>(() => new Set())
@@ -1288,9 +1325,18 @@ export function WritingGuidePage({
   onSaveTask2EssayToNotebook,
   onSaveVocabToNotebook,
   onAnalyticsContextChange,
-  trialExerciseGate
+  trialExerciseGate,
+  initialFlow,
+  writingProgress,
+  onWritingProgress
 }: WritingGuidePageProps) {
-  const [flow, setFlowState] = useState<WritingFlow>({ step: 'hub' })
+  const [flow, setFlowState] = useState<WritingFlow>(() =>
+    initialFlow && !trialExerciseGate ? initialFlow : { step: 'hub' }
+  )
+  const drillProgressProps = (drill: WritingResumeFlow, title: string) => ({
+    savedProgress: writingProgress?.[writingProgressKey(drill)] ?? null,
+    onProgress: onWritingProgress ? (snapshot: WritingDrillSnapshot) => onWritingProgress(drill, title, snapshot) : undefined
+  })
   // Every exercise opens through here, so the free-trial limit is checked in one place.
   const setFlow = (next: WritingFlow) => {
     if (trialExerciseGate && 'promptId' in next) {
@@ -1763,6 +1809,10 @@ export function WritingGuidePage({
             <GeneralTask1LetterPractice
               key={activeGeneralTask1Prompt.id}
               prompt={activeGeneralTask1Prompt}
+              {...drillProgressProps(
+                { step: 'gt-task1-drill', register: activeGeneralTask1Prompt.register, promptId: activeGeneralTask1Prompt.id },
+                `General Task 1 · Letter ข้อ ${activeGeneralTask1Prompt.number} · ${activeGeneralTask1Prompt.title}`
+              )}
               onSaveModelLetter={
                 onSaveVocabToNotebook
                   ? ({ letter, title, register }) =>
@@ -1952,6 +2002,10 @@ export function WritingGuidePage({
                     key={exercise.id}
                     prompt={prompt}
                     exercise={exercise}
+                    {...drillProgressProps(
+                      { step: 'task1-drill', categoryId: category.id, promptId: prompt.id },
+                      `Task 1 · ${prompt.chartTypeLabel} · ข้อ ${prompt.number}`
+                    )}
                     onSaveVocab={
                       onSaveVocabToNotebook
                         ? ({ word, thaiMeaning }) =>
@@ -2223,6 +2277,10 @@ export function WritingGuidePage({
                     key={exercise.id}
                     prompt={prompt}
                     exercise={exercise}
+                    {...drillProgressProps(
+                      { step: 'task2-drill', typeId: prompt.typeId, promptId: prompt.id, track: prompt.track },
+                      `Task 2 · ${typeTitle} · ข้อ ${prompt.number}`
+                    )}
                     onSaveVocab={
                       onSaveVocabToNotebook
                         ? (vocab) =>

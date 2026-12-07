@@ -69,6 +69,13 @@ export const foundationCategoryForSkillTrack = (
   return 'advanced'
 }
 
+/** The other way round: which skill track a foundation set belongs to. */
+export const skillTrackForFoundationCategory = (category: ListeningFoundationCategory): ListeningSkillTrack => {
+  if (category === 'part1-detail') return 'part1-detail'
+  if (category === 'essential') return 'part2-mc'
+  return 'part34-advanced'
+}
+
 export const filterFoundationSetsForSkillTrack = (
   sets: ListeningFoundationSet[],
   track: ListeningSkillTrack

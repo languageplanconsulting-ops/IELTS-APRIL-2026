@@ -68,7 +68,10 @@ import {
 } from './speakingReportLayout'
 import { LockedModuleNotice } from './LockedModuleNotice'
 import {
+  ALL_SKILLS_BUNDLE_URL,
   DEFAULT_ENABLED_MODULES,
+  MODULE_COURSE,
+  enrolledModuleLabels,
   hasModuleAccess as resolveModuleAccess,
   lockedModuleAriaLabel,
   SKILL_MODULES,
@@ -189,6 +192,7 @@ import {
   LISTENING_SKILL_TRACK_LABELS,
   countFoundationSetsForTrack,
   filterFoundationSetsForSkillTrack,
+  skillTrackForFoundationCategory,
   foundationCategoryForSkillTrack,
   type ListeningSkillTrack
 } from './listeningJourney'
@@ -306,6 +310,26 @@ import { READING_DOY_EXPLANATIONS } from './readingDoyExplanations'
 import { highlightPhrasesInText } from './PastelHighlight'
 import { getReadingPassageVocab, type ReadingPassageVocabItem } from './readingPassageVocab'
 import { canUseFeature, isAdminPreviewFeature } from './featureFlags'
+import {
+  STUDY_PROGRESS_STORAGE_KEY,
+  emptyStudyProgress,
+  formatWhenThai,
+  latestResume,
+  mergeStudyProgress,
+  sanitizeStudyProgress,
+  withResume,
+  withWritingProgress,
+  writingStats,
+  type ResumeItem,
+  type ResumeTarget,
+  type SpeakingPracticeMode,
+  type StudyProgressDoc,
+  type StudySkill,
+  type WritingDrillSnapshot,
+  type WritingResumeFlow
+} from './studyProgress'
+import { StudyHome, type StudyHomeCard, type StudyHomeResume, type StudyHomeStep } from './StudyHome'
+import type { WritingEntryFlow } from './WritingGuidePage'
 import { accessEndedMessage, isRejectedSignIn } from './authRestore'
 import {
   SPEAKING_TARGET_STORAGE_KEY,
@@ -7575,6 +7599,11 @@ function App() {
   const isSpeakingV2 = canUseFeature('speakingJourneyV2', authSession?.role)
   // One rule line on each mistake + red "ผิดซ้ำ" warning (admin-only until the owner approves).
   const canSeeMistakeRules = canUseFeature('speakingMistakeRules', authSession?.role)
+  // New logged-in home "วันนี้อยากฝึกอะไรครับ?" (students + admins; trial accounts keep their own home).
+  const isStudyHomeOn =
+    Boolean(authSession) && authSession?.role !== 'trial' && canUseFeature('studyHome', authSession?.role)
+  // The sign-in screen in the same look, with a link to the guide (released with the new home).
+  const isLoginV2 = !authSession && canUseFeature('studyHome', null)
   const [writingAnalyticsContext, setWritingAnalyticsContext] = useState<EngagementContext | null>(null)
   const [isAuthLoading, setIsAuthLoading] = useState(true)
   // False until the saved sign-in has been checked once on page load.
@@ -7862,6 +7891,21 @@ function App() {
   const [creditProfile, setCreditProfile] = useState<CreditProfile>(defaultCreditProfile())
   const [creditWarning, setCreditWarning] = useState<{ title: string; message: string } | null>(null)
   const [latestScoresByTest, setLatestScoresByTest] = useState<Record<string, number>>({})
+  // Home's "ทำต่อจากครั้งที่แล้ว": last place per skill + Writing drill progress (src/studyProgress.ts).
+  const [studyProgress, setStudyProgress] = useState<StudyProgressDoc>(emptyStudyProgress)
+  const studyProgressLoadedRef = useRef(false)
+  const studyProgressSyncedRef = useRef('')
+  /** False when the account copy could not be read this session: then only this device saves. */
+  const studyProgressRemoteOkRef = useRef(false)
+  /** Writing screen to open on the next visit (from Home); read once when the Writing page mounts. */
+  const [writingEntryFlow, setWritingEntryFlow] = useState<WritingEntryFlow | null>(null)
+  /** Speaking topic to open once the chosen Part's topic list is on screen (null topicId = today's pick). */
+  const [pendingSpeakingResume, setPendingSpeakingResume] = useState<{
+    mode: SpeakingPracticeMode
+    topicId: string | null
+  } | null>(null)
+  /** The Speaking attempt in progress, so its report can be recorded as "done" on Home. */
+  const speakingAttemptRecordRef = useRef<{ title: string; target: ResumeTarget } | null>(null)
   const [notebookEntries, setNotebookEntries] = useState<NotebookEntry[]>([])
   const [customSections, setCustomSections] = useState<string[]>([])
   const [isNotebookHydrating, setIsNotebookHydrating] = useState(false)
@@ -9081,6 +9125,14 @@ function App() {
     )
     const scopedReadingPdoyProgressKey = makeScopedStorageKey(READING_PDOY_PROGRESS_KEY, session.email)
     const scopedReadingJourneyProgressKey = makeScopedStorageKey(READING_JOURNEY_PROGRESS_KEY, session.email)
+    const scopedStudyProgressKey = makeScopedStorageKey(STUDY_PROGRESS_STORAGE_KEY, session.email)
+    const localStudyProgress = (() => {
+      try {
+        return sanitizeStudyProgress(JSON.parse(localStorage.getItem(scopedStudyProgressKey) || 'null'))
+      } catch {
+        return emptyStudyProgress()
+      }
+    })()
 
     const localEntries = parseStoredNotebookEntries(localStorage.getItem(scopedEntriesKey))
     const localSections = parseStoredCustomSections(localStorage.getItem(scopedSectionsKey))
@@ -9118,6 +9170,9 @@ function App() {
     setReadingJourneyProgress(localReadingJourneyProgress)
     setListeningAttemptHistory(localListeningAttempts)
     setListeningFoundationAnswerState(localListeningFoundationProgress)
+    studyProgressLoadedRef.current = false
+    studyProgressSyncedRef.current = ''
+    setStudyProgress(localStudyProgress)
     setListeningMistakeQueue(
       parseStoredListeningMistakeQueue(
         localStorage.getItem(makeScopedStorageKey(LISTENING_MISTAKE_QUEUE_KEY, session.email))
@@ -9183,6 +9238,28 @@ function App() {
         readingJourneyProgressSyncedSignatureRef.current = ''
       }
     }
+    const hydrateStudyProgressFromRemote = async () => {
+      studyProgressRemoteOkRef.current = false
+      if (!canSyncNotebookToAccount(session)) return
+      try {
+        const payload = await fetchJson<{ progress: unknown; updatedAt: string | null }>('/api/me/study-progress', {
+          headers: { Authorization: `Bearer ${session.accessToken}` }
+        })
+        const remote = sanitizeStudyProgress(payload?.progress)
+        setStudyProgress((current) => mergeStudyProgress(current, remote))
+        // Two device-only stores travel inside the record; add what another device saved.
+        if (Object.keys(remote.listeningFoundation).length) {
+          setListeningFoundationAnswerState((current) => ({ ...remote.listeningFoundation, ...current }))
+        }
+        if (Object.keys(remote.speakingLatest).length) {
+          setLatestScoresByTest((current) => ({ ...remote.speakingLatest, ...current }))
+        }
+        studyProgressSyncedRef.current = payload?.progress ? JSON.stringify(remote) : ''
+        studyProgressRemoteOkRef.current = true
+      } catch {
+        studyProgressSyncedRef.current = ''
+      }
+    }
     setIsNotebookHydrating(true)
     setNotebookSyncError('')
     notebookLoadedRef.current = false
@@ -9242,11 +9319,13 @@ function App() {
       await Promise.all([
         hydrateReadingAttemptsFromRemote(),
         hydrateListeningAttemptsFromRemote(),
-        hydrateReadingJourneyProgressFromRemote()
+        hydrateReadingJourneyProgressFromRemote(),
+        hydrateStudyProgressFromRemote()
       ])
       setSelectedNotebookSection('speaking')
       setIsNotebookHydrating(false)
       notebookLoadedRef.current = true
+      studyProgressLoadedRef.current = true
     }
   }
 
@@ -9261,6 +9340,10 @@ function App() {
     readingJourneyProgressSyncedSignatureRef.current = ''
     setListeningAttemptHistory({})
     setListeningFoundationAnswerState({})
+    studyProgressLoadedRef.current = false
+    studyProgressSyncedRef.current = ''
+    setStudyProgress(emptyStudyProgress())
+    setWritingEntryFlow(null)
     setListeningMistakeQueue([])
     setListeningMistakesOpen(false)
     setListeningFoundationAudioPlayed(false)
@@ -11645,7 +11728,9 @@ function App() {
   useEffect(() => {
     // The new journey also shows the repeat-mistake chips on its วันนี้ screen.
     const onNewHub = isSpeakingV2 && attemptStage === 'idle' && activePage === 'workspace'
-    if ((attemptStage !== 'prep' && !onNewHub) || isTrialSpeakingFlow || !authSession?.accessToken) return
+    // Home's Speaking card shows the top repeat-mistake rules too.
+    const onStudyHome = isStudyHomeOn && activePage === 'home' && hasModuleAccess('speaking')
+    if ((attemptStage !== 'prep' && !onNewHub && !onStudyHome) || isTrialSpeakingFlow || !authSession?.accessToken) return
     let cancelled = false
     setSpeakingMistakeReminder(null)
     fetch('/api/me/speaking-mistake-reminder', {
@@ -11663,7 +11748,7 @@ function App() {
     }
     // Only when a new preparation screen opens, not on every token refresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attemptStage, isTrialSpeakingFlow, isSpeakingV2, activePage])
+  }, [attemptStage, isTrialSpeakingFlow, isSpeakingV2, activePage, isStudyHomeOn])
   const fullExamPlan = useMemo(() => {
     return buildFullExamPlanFromPromptAndCues(activeTopic?.prompt || '', activeTopic?.cues || [])
   }, [activeTopic])
@@ -20245,6 +20330,7 @@ function App() {
   }
 
   const openWritingLanding = () => {
+    setWritingEntryFlow(null)
     setActivePage('writing')
   }
 
@@ -23255,9 +23341,835 @@ function App() {
     [adminUserNotebook, adminUserNotebookSectionTabs]
   )
 
+  // ── Home "วันนี้อยากฝึกอะไรครับ?" ─────────────────────────────────────────────────────
+  // Every skill records where the student stopped (studyProgress.last) and Home opens it
+  // again with one tap. Trial accounts keep their own home and record nothing.
+  const canRecordStudy = Boolean(authSession) && authSession?.role !== 'trial'
+  const recordStudyResume = (item: Omit<ResumeItem, 'at'>) => {
+    if (!canRecordStudy) return
+    setStudyProgress((current) => withResume(current, { ...item, at: new Date().toISOString() }))
+  }
+  const handleWritingDrillProgress = (flow: WritingResumeFlow, title: string, snapshot: WritingDrillSnapshot) => {
+    if (!canRecordStudy) return
+    setStudyProgress((current) => withWritingProgress(current, flow, title, snapshot))
+  }
+
+  // Save on this device straight away, and to the account a moment later.
+  useEffect(() => {
+    if (!authSession?.email || isNotebookHydrating || !studyProgressLoadedRef.current) return
+    try {
+      localStorage.setItem(
+        makeScopedStorageKey(STUDY_PROGRESS_STORAGE_KEY, authSession.email),
+        JSON.stringify(studyProgress)
+      )
+    } catch {
+      // Storage full or blocked: the account copy below still saves.
+    }
+    if (!authSession.accessToken || !canSyncNotebookToAccount(authSession) || !studyProgressRemoteOkRef.current) return
+    const isEmpty =
+      !Object.keys(studyProgress.last).length &&
+      !Object.keys(studyProgress.writing).length &&
+      !Object.keys(studyProgress.listeningFoundation).length &&
+      !Object.keys(studyProgress.speakingLatest).length
+    if (isEmpty) return
+    const signature = JSON.stringify(studyProgress)
+    if (signature === studyProgressSyncedRef.current) return
+    const token = authSession.accessToken
+    const timer = window.setTimeout(() => {
+      void fetchJson<{ ok: boolean }>('/api/me/study-progress', {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ progress: studyProgress })
+      })
+        .then(() => {
+          studyProgressSyncedRef.current = signature
+        })
+        .catch(() => {
+          // Kept on this device; the next change tries again.
+        })
+    }, 1500)
+    return () => window.clearTimeout(timer)
+  }, [authSession, isNotebookHydrating, studyProgress])
+
+  // Listening ticks and Speaking scores live on the device only; carry a copy in the record
+  // so another device shows the same numbers.
+  useEffect(() => {
+    if (!canRecordStudy || isNotebookHydrating || !studyProgressLoadedRef.current) return
+    setStudyProgress((current) => {
+      const sameListening = JSON.stringify(current.listeningFoundation) === JSON.stringify(listeningFoundationAnswerState)
+      const sameSpeaking = JSON.stringify(current.speakingLatest) === JSON.stringify(latestScoresByTest)
+      if (sameListening && sameSpeaking) return current
+      return {
+        ...current,
+        listeningFoundation: { ...listeningFoundationAnswerState },
+        speakingLatest: { ...latestScoresByTest }
+      }
+    })
+  }, [canRecordStudy, isNotebookHydrating, listeningFoundationAnswerState, latestScoresByTest])
+
+  // Speaking: a test that reached its preparation screen is "started"; its report makes it "done".
+  useEffect(() => {
+    if (!canRecordStudy || activePage !== 'workspace' || !activeTopic) return
+    if (attemptStage !== 'prep' && attemptStage !== 'speaking') return
+    const target: ResumeTarget =
+      selectedTestMode === 'full'
+        ? { kind: 'speaking-full' }
+        : { kind: 'speaking-topic', mode: selectedTestMode, topicId: activeTopic.id }
+    const title = `${SPEAKING_MODE_LABELS[selectedTestMode]} · ${activeTopic.title}`
+    speakingAttemptRecordRef.current = { title, target }
+    recordStudyResume({ skill: 'speaking', title, detail: 'เริ่มแล้ว · ยังไม่ได้ส่งตรวจ', done: false, target })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canRecordStudy, activePage, attemptStage, activeTopic?.id, selectedTestMode])
+
+  useEffect(() => {
+    const attempt = speakingAttemptRecordRef.current
+    if (!assessmentResult || !attempt) return
+    speakingAttemptRecordRef.current = null
+    const band = Number(assessmentResult.totalScore ?? assessmentResult.overallBand)
+    recordStudyResume({
+      skill: 'speaking',
+      title: attempt.title,
+      detail: Number.isFinite(band) && band > 0 ? `ส่งตรวจแล้ว · Band ${band.toFixed(1)}` : 'ส่งตรวจแล้ว',
+      done: true,
+      target: attempt.target
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assessmentResult])
+
+  // Reading: answers so far while the test is open (also copied to the account, so another
+  // device can continue), the score once it is sent.
+  const readingQuestionTotal = activeReadingPassages.reduce((sum, passage) => sum + (passage.questions?.length || 0), 0)
+  useEffect(() => {
+    if (!canRecordStudy || activePage !== 'reading' || !activeReadingExam) return
+    if (readingWorkspaceMode === 'pdoy' || readingPdoySessionActive) return
+    const examId = activeReadingExam.id
+    const stage = isReadingJourneyExamId(examId) ? parseReadingJourneyStageNumber(examId) : null
+    const title = stage ? `การอ่านพื้นฐาน ด่าน ${stage}` : activeReadingExam.title
+    const target: ResumeTarget = { kind: 'reading-exam', examId, ...(stage ? { journeyStage: stage } : {}) }
+    if (readingAttemptStage === 'exam') {
+      const answers = Object.fromEntries(
+        Object.entries(readingAnswers)
+          .filter(([, value]) => String(value || '').trim())
+          .map(([key, value]) => [key, String(value)])
+      )
+      const answered = Object.keys(answers).length
+      recordStudyResume({
+        skill: 'reading',
+        title,
+        detail: answered
+          ? `ตอบไปแล้ว ${answered} จาก ${readingQuestionTotal} ข้อ`
+          : `เปิดไว้ ยังไม่ได้ตอบ · ${readingQuestionTotal} ข้อ`,
+        done: false,
+        target,
+        answers
+      })
+    } else if (readingAttemptStage === 'report') {
+      const summary = readingAttemptHistory[examId]
+      if (!summary) return
+      recordStudyResume({
+        skill: 'reading',
+        title,
+        detail: `ส่งแล้ว · ได้ ${summary.correctCount}/${summary.totalQuestions} ข้อ`,
+        done: true,
+        target
+      })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    canRecordStudy,
+    activePage,
+    activeReadingExam?.id,
+    readingWorkspaceMode,
+    readingPdoySessionActive,
+    readingAttemptStage,
+    readingAnswers,
+    readingAttemptHistory,
+    readingQuestionTotal
+  ])
+
+  // Listening: each foundation set (how many questions are right so far) and each Full Test
+  // (which section they reached, with the scores so far, so it reopens at that section).
+  const listeningSetLabel = (set: (typeof ALL_LISTENING_FOUNDATION_SETS)[number]) => {
+    const meta = parseListeningFoundationSetMeta(set)
+    return meta.book ? `Cambridge ${meta.book} ${meta.cardTitle}` : meta.cardTitle
+  }
+  const isListeningSetComplete = (set: (typeof ALL_LISTENING_FOUNDATION_SETS)[number]) =>
+    set.questions.length > 0 && set.questions.every((question) => listeningFoundationAnswerState[question.id] === 'correct')
+  useEffect(() => {
+    if (!canRecordStudy || activePage !== 'listening_foundation_exam' || !activeListeningFoundationSet) return
+    const set = activeListeningFoundationSet
+    const track = skillTrackForFoundationCategory(set.category)
+    const total = set.questions.length
+    const correct = set.questions.filter((question) => listeningFoundationAnswerState[question.id] === 'correct').length
+    const done = total > 0 && correct >= total
+    recordStudyResume({
+      skill: 'listening',
+      title: `${LISTENING_SKILL_TRACK_LABELS[track]} · ${listeningSetLabel(set)}`,
+      detail: done ? `ทำครบ ${total} ข้อแล้ว` : `ทำถูกแล้ว ${correct} จาก ${total} ข้อ`,
+      done,
+      target: { kind: 'listening-set', track, setId: set.id }
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canRecordStudy, activePage, activeListeningFoundationSet?.id, listeningFoundationAnswerState])
+
+  useEffect(() => {
+    if (!canRecordStudy || activePage !== 'listening_full_test_exam' || !activeListeningFullTestSpec) return
+    const spec = activeListeningFullTestSpec
+    const sections = Math.max(activeListeningFullTestSections.length, 1)
+    const done = listeningFullTestStage === 'complete'
+    const score = listeningFullTestSectionScores.reduce((sum, value) => sum + value, 0)
+    const totalQuestions = activeListeningFullTestSections.reduce((sum, set) => sum + set.questions.length, 0)
+    const index = Math.min(listeningFullTestSectionIndex, sections - 1)
+    recordStudyResume({
+      skill: 'listening',
+      title: `Full Test · Cambridge ${spec.bookNumber} Test ${spec.testNumber}`,
+      detail: done
+        ? `ทำครบแล้ว · ได้ ${score}${totalQuestions ? `/${totalQuestions}` : ''} ข้อ`
+        : `ทำถึง Section ${index + 1} จาก ${sections}`,
+      done,
+      target: done
+        ? { kind: 'listening-full', specId: spec.id }
+        : {
+            kind: 'listening-full',
+            specId: spec.id,
+            ...(index > 0 ? { sectionIndex: index, sectionScores: listeningFullTestSectionScores.slice(0, index) } : {})
+          }
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    canRecordStudy,
+    activePage,
+    activeListeningFullTestSpec?.id,
+    listeningFullTestStage,
+    listeningFullTestSectionIndex,
+    listeningFullTestSectionScores
+  ])
+
+  // Writing: the drill reports through handleWritingDrillProgress. The screen Home asked for is
+  // read once when the Writing page opens, then cleared so the menu opens normally next time.
+  useEffect(() => {
+    if (activePage === 'writing' && writingEntryFlow) setWritingEntryFlow(null)
+  }, [activePage, writingEntryFlow])
+
+  // Speaking from Home: switch to the Part first, then open the topic once that Part's
+  // topic list is on screen (switching Part resets the selected topic).
+  useEffect(() => {
+    if (!pendingSpeakingResume || activePage !== 'workspace') return
+    if (selectedTestMode !== pendingSpeakingResume.mode) return
+    const { mode, topicId } = pendingSpeakingResume
+    setPendingSpeakingResume(null)
+    const topic = topicId
+      ? availableTopics.find((item) => item.id === topicId) || null
+      : pickTodayTopic(
+          availableTopics,
+          (item) => latestScoresByTest[`${mode}:${item.id}`],
+          (item) => topicHasSpeakingSampleInBank(item, mode, speakingSampleVideoAssets)
+        )
+    if (!topic) {
+      setTopicBankScrollTick((tick) => tick + 1)
+      return
+    }
+    openStartFlowForTopic(topic.id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingSpeakingResume, activePage, selectedTestMode, availableTopics])
+
+  const openSpeakingHubAt = (mode: SpeakingTestMode) => {
+    resetSession()
+    setSpeakingEntryMode(mode === 'full' ? 'full' : 'practice')
+    setSelectedTestMode(mode)
+    setTopicBankSearch('')
+    setTopicBankScrollTick((tick) => tick + 1)
+    setActivePage('workspace')
+  }
+
+  const openWritingAt = (flow: WritingEntryFlow) => {
+    setWritingEntryFlow(flow)
+    setActivePage('writing')
+  }
+
+  /**
+   * Open a place recorded on Home. `next` = the student finished it, so open what comes after
+   * (next topic, next ด่าน, next set, the same question list) instead of the same thing again.
+   */
+  const openStudyTarget = (target: ResumeTarget, next = false, answers?: Record<string, string>) => {
+    switch (target.kind) {
+      case 'speaking-topic':
+        resetSession()
+        setSpeakingEntryMode('practice')
+        setSelectedTestMode(target.mode)
+        setTopicBankSearch('')
+        setPendingSpeakingResume({ mode: target.mode, topicId: next ? null : target.topicId })
+        setActivePage('workspace')
+        return
+      case 'speaking-full':
+        openSpeakingHubAt('full')
+        return
+      case 'reading-exam':
+      case 'reading-full': {
+        const exam =
+          target.kind === 'reading-exam'
+            ? practiceReadingExams.find((item) => item.id === target.examId) || null
+            : readingFullTestExams.find((item) => item.id.includes(target.specId)) || null
+        if (!exam) {
+          openReadingLanding()
+          return
+        }
+        if (next) {
+          const nextStage = readingJourneyStageDefinitions.find(
+            (stage) => stage.stageNumber === readingJourneyGameStats.activeMission
+          )
+          if (isReadingJourneyExamId(exam.id) && nextStage && nextStage.id !== exam.id) {
+            startReadingExam(nextStage.id)
+            return
+          }
+          openReadingLanding()
+          returnToReadingBank(exam)
+          return
+        }
+        // Answers from another device: put them where the test restores from, unless this
+        // device already has its own.
+        if (answers && Object.keys(answers).length && authSession?.email) {
+          try {
+            const key = makeScopedStorageKey(`ielts-reading-progress:${exam.id}`, authSession.email)
+            if (!localStorage.getItem(key)) {
+              localStorage.setItem(key, JSON.stringify({ answers, highlights: [], updatedAt: Date.now() }))
+            }
+          } catch {
+            // Nothing to seed; the test opens empty.
+          }
+        }
+        startReadingExam(exam.id)
+        return
+      }
+      case 'listening-set': {
+        const sets = filterFoundationSetsForSkillTrack(ALL_LISTENING_FOUNDATION_SETS, target.track)
+        const set = next
+          ? sets.find((item) => item.id !== target.setId && !isListeningSetComplete(item)) || null
+          : sets.find((item) => item.id === target.setId) || null
+        openListeningSkillTrack(target.track)
+        if (set) openListeningFoundationSet(set.id)
+        return
+      }
+      case 'listening-full': {
+        const spec = LISTENING_FULL_TEST_SPECS.find((item) => item.id === target.specId)
+        if (next || !spec || !isFullTestComplete(spec.bookNumber, spec.testNumber)) {
+          openListeningFullTestBank()
+          return
+        }
+        startListeningFullTest(target.specId)
+        if (target.sectionIndex) {
+          setListeningFullTestSectionIndex(target.sectionIndex)
+          setListeningFullTestSectionScores(target.sectionScores || [])
+        }
+        return
+      }
+      case 'writing': {
+        const flow = target.flow
+        if (!next) {
+          openWritingAt(flow)
+          return
+        }
+        openWritingAt(
+          flow.step === 'task1-drill'
+            ? { step: 'task1-questions', categoryId: flow.categoryId }
+            : flow.step === 'task2-drill'
+              ? { step: 'task2-questions', typeId: flow.typeId, track: flow.track }
+              : { step: 'gt-task1-questions', register: flow.register }
+        )
+        return
+      }
+    }
+  }
+
+  const resumeCta = (item: ResumeItem) => {
+    if (!item.done) {
+      return item.skill === 'writing'
+        ? 'เขียนต่อ →'
+        : item.skill === 'listening'
+          ? 'ฟังต่อ →'
+          : item.skill === 'speaking'
+            ? 'เริ่มหัวข้อนี้อีกครั้ง →'
+            : 'ทำต่อ →'
+    }
+    if (item.skill === 'speaking') return 'ฝึกหัวข้อต่อไป →'
+    if (item.target.kind === 'reading-exam' && item.target.journeyStage) return 'ไปด่านต่อไป →'
+    return 'ทำข้อต่อไป →'
+  }
+
+  const renderStudyHome = () => {
+    if (!authSession) return null
+    const access: Record<StudySkill, boolean> = {
+      speaking: canAccessSpeaking,
+      reading: canAccessReading,
+      listening: canAccessListening,
+      writing: canAccessWriting
+    }
+    const skillName: Record<StudySkill, string> = {
+      speaking: 'Speaking',
+      reading: 'Reading',
+      listening: 'Listening',
+      writing: 'Writing'
+    }
+    const lockFor = (skill: StudySkill) =>
+      access[skill]
+        ? undefined
+        : { courseTitle: MODULE_COURSE[skill].title, courseUrl: MODULE_COURSE[skill].url, bundleUrl: ALL_SKILLS_BUNDLE_URL }
+    const now = new Date()
+    const toResume = (item: ResumeItem): StudyHomeResume => ({
+      skillName: skillName[item.skill],
+      title: item.title,
+      detail: item.detail,
+      when: formatWhenThai(item.at, now),
+      done: item.done,
+      cta: resumeCta(item),
+      onClick: () => openStudyTarget(item.target, item.done, item.answers)
+    })
+    // Students who used Reading before this record existed: start from their newest sent test.
+    const newestReadingAttempt = Object.values(readingAttemptHistory)
+      .filter((summary) => practiceReadingExams.some((exam) => exam.id === summary.examId))
+      .sort((left, right) => Date.parse(right.completedAt) - Date.parse(left.completedAt))[0]
+    const homeProgress: StudyProgressDoc =
+      studyProgress.last.reading || !newestReadingAttempt || Number.isNaN(Date.parse(newestReadingAttempt.completedAt))
+        ? studyProgress
+        : {
+            ...studyProgress,
+            last: {
+              ...studyProgress.last,
+              reading: (() => {
+                const stage = isReadingJourneyExamId(newestReadingAttempt.examId)
+                  ? parseReadingJourneyStageNumber(newestReadingAttempt.examId)
+                  : null
+                return {
+                  skill: 'reading' as const,
+                  title: stage ? `การอ่านพื้นฐาน ด่าน ${stage}` : newestReadingAttempt.examTitle,
+                  detail: `ส่งแล้ว · ได้ ${newestReadingAttempt.correctCount}/${newestReadingAttempt.totalQuestions} ข้อ`,
+                  done: true,
+                  at: new Date(newestReadingAttempt.completedAt).toISOString(),
+                  target: {
+                    kind: 'reading-exam' as const,
+                    examId: newestReadingAttempt.examId,
+                    ...(stage ? { journeyStage: stage } : {})
+                  }
+                }
+              })()
+            }
+          }
+    const main = latestResume(homeProgress, (skill) => access[skill])
+    const others = (Object.values(homeProgress.last) as ResumeItem[])
+      .filter((item) => item !== main && access[item.skill] && !item.done)
+      .sort((left, right) => Date.parse(right.at) - Date.parse(left.at))
+      .slice(0, 3)
+      .map(toResume)
+    const isStudent = authSession.role === 'student'
+
+    // ── Speaking ──
+    const lastSpeaking = studyProgress.last.speaking
+    const speakingMode: SpeakingPracticeMode =
+      lastSpeaking?.target.kind === 'speaking-topic' ? lastSpeaking.target.mode : 'part1'
+    const speakingBank =
+      speakingMode === 'part1' ? speakingPart1TopicBank : speakingMode === 'part3' ? speakingPart3TopicBank : part2AvailableTopics
+    const speakingPick = pickTodayTopic(
+      speakingBank,
+      (topic) => latestScoresByTest[`${speakingMode}:${topic.id}`],
+      (topic) => topicHasSpeakingSampleInBank(topic, speakingMode, speakingSampleVideoAssets)
+    )
+    const speakingPickHasSample = speakingPick
+      ? topicHasSpeakingSampleInBank(speakingPick, speakingMode, speakingSampleVideoAssets)
+      : false
+    const speakingPickLatest = speakingPick ? latestScoresByTest[`${speakingMode}:${speakingPick.id}`] : undefined
+    const speakingTopicsDone = Object.keys(latestScoresByTest).length
+    const speakingRules = (speakingMistakeReminder?.top || []).slice(0, 3).map((item) => item.cue)
+    const speakingCard: StudyHomeCard = {
+      key: 'speaking',
+      name: 'Speaking',
+      line: 'พูด → ดูคะแนน → แก้จุดที่พลาดซ้ำ',
+      locked: lockFor('speaking'),
+      chips: [
+        ...(isStudent
+          ? [
+              {
+                text: `ตรวจได้อีก ${creditProfile.feedbackRemaining} ครั้ง`,
+                hot: creditProfile.feedbackRemaining <= SPEAKING_CREDIT_LOW_AT
+              }
+            ]
+          : []),
+        { text: speakingTopicsDone ? `ฝึกแล้ว ${speakingTopicsDone} หัวข้อ` : 'ยังไม่เริ่ม' }
+      ],
+      pick:
+        lastSpeaking && !lastSpeaking.done
+          ? {
+              eyebrow: 'ทำต่อจากครั้งที่แล้ว',
+              title: lastSpeaking.title,
+              sub: lastSpeaking.detail,
+              cta: resumeCta(lastSpeaking),
+              onClick: () => openStudyTarget(lastSpeaking.target)
+            }
+          : speakingPick
+            ? {
+                eyebrow: speakingTopicsDone ? 'แนะนำวันนี้' : 'เริ่มที่นี่',
+                title: `${SPEAKING_MODE_LABELS[speakingMode]} · ${speakingPick.title}${speakingPickHasSample ? ' 🎬' : ''}`,
+                sub: [
+                  speakingPickHasSample ? 'มีคลิปพี่ดอย Band 7 ให้ดูครับ' : '',
+                  speakingPickLatest === undefined ? 'ยังไม่เคยฝึกหัวข้อนี้' : `ครั้งล่าสุด Band ${speakingPickLatest.toFixed(1)}`,
+                  speakingRules.length ? 'รอบนี้ระวัง:' : ''
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+                rules: speakingRules,
+                cta: 'เริ่ม →',
+                onClick: () => openStudyTarget({ kind: 'speaking-topic', mode: speakingMode, topicId: speakingPick.id })
+              }
+            : undefined,
+      steps: (
+        [
+          { mode: 'part1', title: 'Part 1 · คำถามสั้น', sub: 'คำถามเรื่องใกล้ตัว' },
+          { mode: 'part2', title: 'Part 2 · พูด 2 นาที', sub: 'พูดต่อเนื่องจาก cue card' },
+          { mode: 'part3', title: 'Part 3 · คำถามลึก', sub: 'คำถามต่อจาก Part 2' }
+        ] as const
+      )
+        .map((item): StudyHomeStep => {
+          const average = speakingAverageScores[item.mode]
+          return {
+            title: item.title,
+            sub: item.sub,
+            progress: average === null ? undefined : `เฉลี่ย Band ${average.toFixed(1)}`,
+            cta: 'ฝึก →',
+            onClick: () => openSpeakingHubAt(item.mode)
+          }
+        })
+        .concat({
+          title: 'Full Mock · 13–15 นาที',
+          sub: 'Part 1 → 2 → 3 เหมือนสอบจริง',
+          progress: isStudent ? `สอบได้อีก ${creditProfile.fullMockRemaining} ครั้ง` : undefined,
+          cta: 'สอบ →',
+          onClick: () => openSpeakingHubAt('full')
+        }),
+      loop: 'ทุกข้อ: พูด → ดูคะแนน + 3 จุดที่ควรแก้ก่อน → บันทึกลง Notebook',
+      guideHref: '/guide/#speaking'
+    }
+
+    // ── Reading ──
+    const lastReading = homeProgress.last.reading
+    const journey = readingJourneyGameStats
+    const nextStage = readingJourneyStageDefinitions.find((stage) => stage.stageNumber === journey.activeMission)
+    const readingSetsDone = Object.keys(readingAttemptHistory).length
+    const readingCard: StudyHomeCard = {
+      key: 'reading',
+      name: 'Reading',
+      line: 'รู้ว่าต้องอ่านตรงไหน',
+      locked: lockFor('reading'),
+      chips: [
+        ...(journey.total ? [{ text: `ผ่านแล้ว ${journey.cleared}/${journey.total} ด่าน` }] : []),
+        { text: readingSetsDone ? `ทำแล้ว ${readingSetsDone} ชุด` : 'ยังไม่เริ่ม' }
+      ],
+      pick:
+        lastReading && !lastReading.done
+          ? {
+              eyebrow: 'ทำต่อจากครั้งที่แล้ว',
+              title: lastReading.title,
+              sub: lastReading.detail,
+              cta: 'ทำต่อ →',
+              onClick: () => openStudyTarget(lastReading.target, false, lastReading.answers)
+            }
+          : nextStage
+            ? {
+                eyebrow: journey.cleared ? 'แนะนำวันนี้' : 'เริ่มที่นี่',
+                title: `การอ่านพื้นฐาน ด่าน ${nextStage.stageNumber}`,
+                sub: `ได้ ${READING_JOURNEY_UNLOCK_PERCENT}% ขึ้นไป ด่านต่อไปจะเปิดครับ`,
+                cta: 'เริ่มด่านนี้ →',
+                onClick: () => startReadingExam(nextStage.id)
+              }
+            : undefined,
+      steps: [
+        {
+          title: 'การอ่านพื้นฐาน',
+          sub: `Band 4–6.5 · ${journey.total} ด่าน`,
+          progress: journey.cleared ? `ผ่านแล้ว ${journey.cleared} ด่าน` : undefined,
+          bar: journey.total ? (journey.cleared / journey.total) * 100 : undefined,
+          done: journey.total > 0 && journey.cleared >= journey.total,
+          cta: 'ฝึก →',
+          onClick: () => {
+            openReadingLanding()
+            openReadingCategoryBank('normal')
+          }
+        },
+        {
+          title: 'Passage 3 · Band 7',
+          sub: `บทความยากที่สุด · ${readingExamCountsByCategory.find((group) => group.category === 'passage3')?.count || 0} ชุด`,
+          cta: 'ฝึก →',
+          onClick: () => {
+            openReadingLanding()
+            openReadingCategoryBank('passage3')
+          }
+        },
+        {
+          title: 'ข้อสอบเต็มชุด',
+          sub: `Cambridge 40 ข้อ · จับเวลาเหมือนสอบจริง · ${readingFullTestExams.length} ชุด`,
+          cta: 'สอบ →',
+          onClick: openReadingFullTestBank
+        },
+        {
+          title: 'General Training',
+          sub: 'สำหรับคนสอบ GT',
+          cta: 'เปิด →',
+          onClick: openGeneralTrainingReadingHub
+        }
+      ],
+      loop: 'ทุกชุด: อ่าน → ดูคำใบ้ → ตรวจทีละข้อ → กดคำศัพท์เก็บลง Notebook',
+      guideHref: '/guide/#reading'
+    }
+
+    // ── Listening ──
+    const lastListening = studyProgress.last.listening
+    const listeningTrack: ListeningSkillTrack =
+      lastListening?.target.kind === 'listening-set' ? lastListening.target.track : 'part1-detail'
+    const nextListeningSet =
+      filterFoundationSetsForSkillTrack(ALL_LISTENING_FOUNDATION_SETS, listeningTrack).find(
+        (set) => !isListeningSetComplete(set)
+      ) || null
+    const listeningCorrect = Object.keys(listeningFoundationAnswerState).length
+    const listeningCard: StudyHomeCard = {
+      key: 'listening',
+      name: 'Listening',
+      line: 'ฝึกทีละ Part ตามเป้า band',
+      locked: lockFor('listening'),
+      chips: [
+        { text: listeningCorrect ? `ทำถูกแล้ว ${listeningCorrect} ข้อ` : 'ยังไม่เริ่ม' },
+        ...(listeningMistakeQueue.length ? [{ text: `${listeningMistakeQueue.length} ข้อรอทบทวน`, hot: true }] : [])
+      ],
+      pick:
+        lastListening && !lastListening.done
+          ? {
+              eyebrow: 'ทำต่อจากครั้งที่แล้ว',
+              title: lastListening.title,
+              sub: lastListening.detail,
+              cta: 'ฟังต่อ →',
+              onClick: () => openStudyTarget(lastListening.target)
+            }
+          : nextListeningSet
+            ? {
+                eyebrow: listeningCorrect ? 'แนะนำวันนี้' : 'เริ่มที่นี่',
+                title: `${LISTENING_SKILL_TRACK_LABELS[listeningTrack]} · ${listeningSetLabel(nextListeningSet)}`,
+                sub: parseListeningFoundationSetMeta(nextListeningSet).cardSubtitle,
+                cta: 'ฟัง →',
+                onClick: () =>
+                  openStudyTarget({ kind: 'listening-set', track: listeningTrack, setId: nextListeningSet.id })
+              }
+            : undefined,
+      steps: [
+        ...LISTENING_SKILL_CARDS.map((card) => {
+          const sets = filterFoundationSetsForSkillTrack(ALL_LISTENING_FOUNDATION_SETS, card.track)
+          const complete = sets.filter((set) => isListeningSetComplete(set)).length
+          return {
+            title: card.title,
+            sub: `${sets.length} ชุด · ${card.subtitle}`,
+            progress: complete ? `ทำครบแล้ว ${complete} ชุด` : undefined,
+            bar: sets.length && complete ? (complete / sets.length) * 100 : undefined,
+            done: sets.length > 0 && complete >= sets.length,
+            cta: 'ฟัง →',
+            onClick: () => openListeningSkillTrack(card.track)
+          }
+        }),
+        {
+          title: 'Full Listening Test',
+          sub: 'Cambridge 4 sections · 40 ข้อ',
+          cta: 'สอบ →',
+          onClick: openListeningFullTestBank
+        },
+        ...(listeningMistakeQueue.length
+          ? [
+              {
+                title: 'ทบทวนข้อที่พลาด',
+                sub: 'พร้อมเฉลยและคำอธิบาย',
+                progress: `${listeningMistakeQueue.length} ข้อ`,
+                cta: 'ทบทวน →',
+                onClick: () => {
+                  openListeningJourney()
+                  setListeningMistakesOpen(true)
+                }
+              }
+            ]
+          : [])
+      ],
+      loop: 'ทุกชุด: ฟัง → ตรวจ → ดูบทพูดตรงที่พลาด → เก็บคำลง Notebook'
+    }
+
+    // ── Writing ──
+    const lastWriting = studyProgress.last.writing
+    const writing = writingStats(studyProgress)
+    const writingCard: StudyHomeCard = {
+      key: 'writing',
+      name: 'Writing',
+      line: 'ฝึก pattern จากคลาสจนจำได้',
+      locked: lockFor('writing'),
+      chips: [
+        ...(writing.done ? [{ text: `เขียนครบแล้ว ${writing.done} โจทย์` }] : []),
+        ...(writing.started - writing.done > 0 ? [{ text: `ทำค้าง ${writing.started - writing.done} โจทย์` }] : []),
+        ...(writing.started ? [] : [{ text: 'ยังไม่เริ่ม' }])
+      ],
+      pick:
+        lastWriting && !lastWriting.done
+          ? {
+              eyebrow: 'ทำต่อจากครั้งที่แล้ว',
+              title: lastWriting.title,
+              sub: lastWriting.detail,
+              cta: 'เขียนต่อ →',
+              onClick: () => openStudyTarget(lastWriting.target)
+            }
+          : lastWriting
+            ? {
+                eyebrow: 'แนะนำวันนี้',
+                title: `โจทย์ถัดไป · ${lastWriting.title.split(' · ').slice(0, 2).join(' · ')}`,
+                sub: `ครั้งที่แล้ว: ${lastWriting.title} · ${lastWriting.detail}`,
+                cta: 'เลือกโจทย์ถัดไป →',
+                onClick: () => openStudyTarget(lastWriting.target, true)
+              }
+            : {
+                eyebrow: 'เริ่มที่นี่',
+                title: 'แบบฝึกหัด Task 1',
+                sub: 'เติมคำตาม pattern ทีละย่อหน้า · ตรวจแล้วรู้ทันทีว่าผิดตรงไหนครับ',
+                cta: 'เริ่ม →',
+                onClick: () => openWritingAt({ step: 'task1-categories' })
+              },
+      steps: [
+        {
+          title: 'แบบฝึกหัด Task 1',
+          sub: 'ทีละขั้น ตามประเภทกราฟ',
+          progress: writing.task1Done ? `เขียนครบแล้ว ${writing.task1Done} โจทย์` : undefined,
+          cta: 'ฝึก →',
+          onClick: () => openWritingAt({ step: 'task1-categories' })
+        },
+        {
+          title: 'แบบฝึกหัด Task 2',
+          sub: '4 ประเภทเรียงความ · pattern ที่เรียนในคลาส',
+          progress: writing.task2Done ? `เขียนครบแล้ว ${writing.task2Done} โจทย์` : undefined,
+          cta: 'ฝึก →',
+          onClick: () => openWritingAt({ step: 'task2-types' })
+        },
+        {
+          title: 'ข้อสอบล่าสุด',
+          sub: 'โจทย์จริง Task 1 + 2',
+          cta: 'เขียน →',
+          onClick: () => openWritingAt({ step: 'latest', filter: 'all' })
+        },
+        {
+          title: 'General Training',
+          sub: 'Task 1 จดหมาย + Task 2',
+          progress: writing.gtDone ? `เขียนครบแล้ว ${writing.gtDone} ฉบับ` : undefined,
+          cta: 'เปิด →',
+          onClick: () => openWritingAt({ step: 'gt-home' })
+        }
+      ],
+      loop: 'ทุกโจทย์: เติมคำทีละย่อหน้า → ตรวจ → ดูเหตุผลภาษาไทย → เก็บคำลง Notebook',
+      guideHref: '/guide/#writing'
+    }
+
+    // ── Notebook ──
+    const notebookLatest = [...notebookEntries]
+      .sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt))
+      .slice(0, 3)
+    const shorten = (value: string, max = 110) => (value.length > max ? `${value.slice(0, max - 1)}…` : value)
+    const notebookSectionName = (section: string) =>
+      section === 'speaking'
+        ? 'Speaking'
+        : section === 'writing'
+          ? 'Writing · คำศัพท์'
+          : section === 'writing essay'
+            ? 'Writing · เรียงความ'
+            : section === 'listening'
+              ? 'Listening'
+              : section === 'reading'
+                ? 'Reading'
+                : section
+    const openNotebookAt = (section: string) => {
+      setSelectedNotebookSection(section)
+      setActivePage('notebook')
+    }
+    const notebookCard: StudyHomeCard = {
+      key: 'notebook',
+      name: 'Notebook',
+      line: 'ทบทวนจุดที่พลาด ก่อนเริ่มฝึก',
+      chips: [
+        notebookEntries.length ? { text: `${notebookEntries.length} รายการ`, hot: true } : { text: 'ยังว่าง' }
+      ],
+      pick: notebookLatest.length
+        ? {
+            eyebrow: 'แนะนำวันนี้ · 1 นาที',
+            title: `ทบทวน ${notebookLatest.length} จุดที่บันทึกล่าสุด`,
+            review: notebookLatest.map((entry) => {
+              const right = shorten(String(entry.fix || entry.quote || entry.criterion || ''))
+              const wrong =
+                entry.section === 'speaking' && entry.quote && entry.fix && entry.quote !== entry.fix
+                  ? shorten(String(entry.quote))
+                  : undefined
+              return { wrong, right }
+            }),
+            cta: 'ทบทวน →',
+            onClick: () => openNotebookAt(notebookLatest[0].customSectionName || notebookLatest[0].section)
+          }
+        : {
+            eyebrow: 'Notebook ยังว่าง',
+            title: 'กด ＋ บันทึกลง Notebook จากรายงานหรือคำศัพท์',
+            sub: 'จุดที่บันทึกจะมาอยู่ที่นี่ ให้ทบทวนก่อนฝึกครั้งต่อไปครับ'
+          },
+      pathTitle: 'ใน Notebook',
+      steps: notebookSectionTabs
+        .map((section) => ({
+          section,
+          count: notebookEntries.filter((entry) => notebookEntryMatchesSection(entry, section)).length
+        }))
+        .filter((item) => item.count > 0)
+        .map((item) => ({
+          title: notebookSectionName(item.section),
+          sub: `${item.count} รายการ`,
+          cta: 'เปิด →',
+          onClick: () => openNotebookAt(item.section)
+        }))
+    }
+
+    const hasAnyActivity =
+      Boolean(main) ||
+      notebookEntries.length > 0 ||
+      speakingTopicsDone > 0 ||
+      readingSetsDone > 0 ||
+      listeningCorrect > 0 ||
+      writing.started > 0
+    const lockedAny = (Object.keys(access) as StudySkill[]).some((skill) => !access[skill])
+    const enrolled = enrolledModuleLabels(authSession)
+    return (
+      <StudyHome
+        name={creditProfile.name || authSession.name || 'นักเรียน'}
+        resume={main ? toResume(main) : null}
+        isNew={!hasAnyActivity}
+        otherResumes={others}
+        cards={[speakingCard, readingCard, listeningCard, writingCard, notebookCard]}
+        enrolledNote={
+          authSession.role === 'admin'
+            ? 'โหมดแอดมิน · เปิดได้ทุกทักษะ'
+            : lockedAny
+              ? enrolled.length
+                ? `คอร์สของนักเรียน: ${enrolled.join(', ')}`
+                : 'บัญชีนี้ยังไม่มีคอร์สที่เปิดอยู่ครับ'
+              : undefined
+        }
+        placementHref="/placement"
+        links={[
+          {
+            title: '📰 ข้อสอบล่าสุด',
+            sub: 'โจทย์จริงจากผู้สอบ',
+            cta: 'ดู →',
+            onClick: () => setActivePage('examfeed')
+          },
+          { title: '🎯 วัดระดับฟรี', sub: '15–20 นาที ครบ 4 ทักษะ รู้ผลทันที', cta: 'เริ่ม →', href: '/placement' },
+          { title: '📘 คู่มือการใช้งาน', sub: 'ดูว่าแต่ละส่วนใช้ยังไง (มีภาพสาธิต)', cta: 'เปิด →', href: '/guide/' }
+        ]}
+      />
+    )
+  }
+
   return (
     <main className="workspace">
-      {activePage !== 'home' && <header className="topbar">
+      {(activePage !== 'home' || isStudyHomeOn) && <header className="topbar">
         <div>
           <h1>ENGLISH PLAN</h1>
           <p>Learning Space</p>
@@ -23469,8 +24381,10 @@ function App() {
 
       <TrialUpsellModal upsell={trialUpsell} onClose={() => setTrialUpsell(null)} />
 
-      {activePage === 'home' ? (
-        <section className="homePage">
+      {activePage === 'home' && isStudyHomeOn ? (
+        renderStudyHome()
+      ) : activePage === 'home' ? (
+        <section className={`homePage${isLoginV2 ? ' homePage-v2' : ''}`}>
           <div className="homeCard">
             <h1 className="homeBrandTitle">
               <span>ENGLISH PLAN</span>
@@ -23479,8 +24393,20 @@ function App() {
             <p>
               {authSession
                 ? `Welcome back, ${authSession.name}.`
-                : 'Sign in with the learner access your admin created for you.'}
+                : isLoginV2
+                  ? 'เข้าสู่ระบบด้วยบัญชีที่ได้รับจาก English Plan แล้วเริ่มฝึกได้เลยครับ'
+                  : 'Sign in with the learner access your admin created for you.'}
             </p>
+            {isLoginV2 ? (
+              <a className="homeGuideLink" href="/guide/">
+                <span aria-hidden="true">📘</span>
+                <span>
+                  <b>ยังไม่รู้ว่าใช้ยังไง? ดูคู่มือการใช้งาน</b>
+                  <small>ดูว่าแต่ละส่วนช่วยนักเรียนยังไง มีภาพสาธิตทุกขั้นครับ</small>
+                </span>
+                <em>เปิด →</em>
+              </a>
+            ) : null}
             {authSession ? (
               authSession.role === 'trial' ? (
                 <div className="trialHomeCard">
@@ -23743,9 +24669,13 @@ function App() {
                 <div className="authHub">
                   <section className="authPanel">
                     <div className="authPanelHeader">
-                      <p className="sectionLabel">Create Account</p>
+                      <p className="sectionLabel">{isLoginV2 ? 'สมัครบัญชีใหม่ · Create Account' : 'Create Account'}</p>
                     </div>
-                    <p className="meta">Create your account first. Your admin will activate your access afterwards.</p>
+                    <p className="meta">
+                      {isLoginV2
+                        ? 'ยังไม่มีบัญชี? สมัครก่อน แล้วแอดมินจะเปิดคอร์สให้ครับ'
+                        : 'Create your account first. Your admin will activate your access afterwards.'}
+                    </p>
                     <div className="authForm">
                       <label>
                         Name
@@ -23779,9 +24709,9 @@ function App() {
                       </button>
                     </div>
                   </section>
-                  <section className="authPanel">
+                  <section className="authPanel authPanelSignIn">
                     <div className="authPanelHeader">
-                      <p className="sectionLabel">Learner Access</p>
+                      <p className="sectionLabel">{isLoginV2 ? 'เข้าสู่ระบบ · Sign In' : 'Learner Access'}</p>
                     </div>
                     {resetTokenFromUrl ? (
                       <div className="authForm">
@@ -23869,7 +24799,7 @@ function App() {
                   </section>
                   <section className="authPanel authPanelAdmin">
                     <div className="authPanelHeader">
-                      <p className="sectionLabel">Admin Access</p>
+                      <p className="sectionLabel">{isLoginV2 ? 'แอดมิน · Admin' : 'Admin Access'}</p>
                     </div>
                     <div className="authForm">
                       <label>
@@ -27727,6 +28657,9 @@ function App() {
       ) : activePage === 'writing' ? (
         canAccessWriting ? (
             <WritingGuidePage
+              initialFlow={isTrialUser ? null : writingEntryFlow}
+              writingProgress={isTrialUser ? undefined : studyProgress.writing}
+              onWritingProgress={isTrialUser ? undefined : handleWritingDrillProgress}
               onBackHome={() => setActivePage('home')}
               onAnalyticsContextChange={setWritingAnalyticsContext}
               onSaveEssayToNotebook={saveWritingEssayToNotebook}

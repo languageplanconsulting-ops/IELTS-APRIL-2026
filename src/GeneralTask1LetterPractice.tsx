@@ -2,6 +2,8 @@ import { Fragment, useMemo, useState } from 'react'
 import type { GeneralTask1Prompt, GeneralTask1Register } from './writingGeneralTask1Data'
 import { assembleGeneralTask1ModelLetter, getRegisterGuidance } from './writingGeneralTask1Data'
 import { WriteOutDrill } from './WriteOutDrill'
+import type { WritingDrillSnapshot } from './studyProgress'
+import { restoredChecked, restoredStepIndex, useWritingDrillProgress } from './useWritingDrillProgress'
 import {
   buildWritingRecallFeedback,
   isWritingRecallExact,
@@ -23,6 +25,9 @@ type PracticeProps = {
   onSaveVocab?: (payload: { word: string; thaiMeaning: string }) => void
   /** Saves the whole assembled model letter as a single Notebook entry. */
   onSaveModelLetter?: (payload: { letter: string; title: string; register: string }) => void
+  /** Where the learner stopped last time (Home's "ทำต่อ"). Paragraph indexes are stored as strings. */
+  savedProgress?: WritingDrillSnapshot | null
+  onProgress?: (snapshot: WritingDrillSnapshot) => void
 }
 
 
@@ -220,16 +225,41 @@ const describeBlankReason = (blank: PracticeBlank): string => {
   return meta ? `${meta.th} — ${meta.use}` : 'คำเชื่อมต้องเลือกให้ตรงกับความสัมพันธ์ระหว่างสองใจความ'
 }
 
-export function GeneralTask1LetterPractice({ prompt, onSaveVocab, onSaveModelLetter }: PracticeProps) {
+export function GeneralTask1LetterPractice({
+  prompt,
+  onSaveVocab,
+  onSaveModelLetter,
+  savedProgress,
+  onProgress
+}: PracticeProps) {
   const guidance = getRegisterGuidance(prompt.register)
-  const [classification, setClassification] = useState<GeneralTask1Register | null>(null)
-  const [classificationPassed, setClassificationPassed] = useState(false)
-  const [started, setStarted] = useState(false)
-  const [stepIndex, setStepIndex] = useState(0)
-  const [values, setValues] = useState<Record<string, string>>({})
+  const paragraphIds = prompt.paragraphs.map((_, index) => String(index))
+  // A saved drill already passed the register question, so it reopens on the paragraph step.
+  const [classification, setClassification] = useState<GeneralTask1Register | null>(() =>
+    savedProgress ? prompt.register : null
+  )
+  const [classificationPassed, setClassificationPassed] = useState(() => Boolean(savedProgress))
+  const [started, setStarted] = useState(() => Boolean(savedProgress))
+  const [stepIndex, setStepIndex] = useState(() => restoredStepIndex(savedProgress, prompt.paragraphs.length))
+  const [values, setValues] = useState<Record<string, string>>(() => ({ ...(savedProgress?.values || {}) }))
   const [checked, setChecked] = useState(false)
-  const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set())
-  const [tutorialDismissed, setTutorialDismissed] = useState<Set<number>>(new Set())
+  const [completedSteps, setCompletedSteps] = useState<Set<number>>(
+    () => new Set([...restoredChecked(savedProgress, paragraphIds)].map(Number))
+  )
+  const [tutorialDismissed, setTutorialDismissed] = useState<Set<number>>(
+    () => new Set(savedProgress ? prompt.paragraphs.map((_, index) => index) : [])
+  )
+  useWritingDrillProgress(
+    {
+      stepIndex,
+      values,
+      checked: [...completedSteps].sort((x, y) => x - y).map(String),
+      totalSteps: prompt.paragraphs.length
+    },
+    Boolean(savedProgress),
+    // Only report once the learner is actually writing (past the register question).
+    started ? onProgress : undefined
+  )
   const [recallOpenSteps, setRecallOpenSteps] = useState<Set<number>>(new Set())
   const [recallDismissedSteps, setRecallDismissedSteps] = useState<Set<number>>(new Set())
   const [recallDrafts, setRecallDrafts] = useState<Record<number, string>>({})

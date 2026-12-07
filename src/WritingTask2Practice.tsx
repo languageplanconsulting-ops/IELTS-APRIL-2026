@@ -26,6 +26,8 @@ import { LetterHintBlankInput, isLetterHintBlank } from './LetterHintBlankInput'
 import { matchesLetterHintAnswer, resolveThaiMeaning } from './writingLetterHint'
 import { VocabMeaningButton } from './VocabMeaningButton'
 import { WriteOutDrill } from './WriteOutDrill'
+import type { WritingDrillSnapshot } from './studyProgress'
+import { restoredChecked, restoredStepIndex, useWritingDrillProgress } from './useWritingDrillProgress'
 import {
   buildWritingRecallFeedback,
   isWritingRecallExact,
@@ -159,18 +161,33 @@ export function WritingTask2Practice({
   prompt,
   exercise,
   onSaveVocab,
-  onSaveEssay
+  onSaveEssay,
+  savedProgress,
+  onProgress
 }: {
   prompt: WritingTask2Prompt
   exercise: Wgb2Exercise
   onSaveVocab?: (vocab: WritingTask2VocabItem, prompt: WritingTask2Prompt) => void
   onSaveEssay?: (data: { paragraphs: WritingTask2ReportParagraph[]; score: { correct: number; total: number } }) => void
+  /** Where the learner stopped last time (Home's "ทำต่อ"). */
+  savedProgress?: WritingDrillSnapshot | null
+  onProgress?: (snapshot: WritingDrillSnapshot) => void
 }) {
   const steps = exercise.steps
-  const [showTutorial, setShowTutorial] = useState(wgb2ShouldShowTutorial)
-  const [stepIndex, setStepIndex] = useState(0)
-  const [values, setValues] = useState<Record<string, string>>({})
-  const [checkedSteps, setCheckedSteps] = useState<Set<string>>(() => new Set())
+  const [showTutorial, setShowTutorial] = useState(() => !savedProgress && wgb2ShouldShowTutorial())
+  const [stepIndex, setStepIndex] = useState(() => restoredStepIndex(savedProgress, steps.length))
+  const [values, setValues] = useState<Record<string, string>>(() => ({ ...(savedProgress?.values || {}) }))
+  const [checkedSteps, setCheckedSteps] = useState<Set<string>>(() =>
+    restoredChecked(
+      savedProgress,
+      steps.map((item) => item.id)
+    )
+  )
+  useWritingDrillProgress(
+    { stepIndex, values, checked: [...checkedSteps], totalSteps: steps.length },
+    Boolean(savedProgress),
+    onProgress
+  )
   const [checkedNow, setCheckedNow] = useState(false)
   const [showEssay, setShowEssay] = useState(false)
   const [activeBlankId, setActiveBlankId] = useState<string | null>(null)

@@ -1,5 +1,11 @@
 import './LockedModuleNotice.css'
-import { describeLockedModule, type ModuleAccessSession, type SkillModule } from './moduleAccess'
+import {
+  ALL_SKILLS_BUNDLE_URL,
+  MODULE_COURSE,
+  describeLockedModule,
+  type ModuleAccessSession,
+  type SkillModule
+} from './moduleAccess'
 
 /** Padlock used both on the locked page and beside locked navigation entries. */
 export function ModuleLockIcon({ className }: { className?: string }) {
@@ -44,6 +50,14 @@ export function LockedModuleNotice({ module, session, onBackHome }: LockedModule
         <p className="lockedModuleMessage">{copy.message}</p>
         <p className="lockedModuleEnrolled">{copy.enrolled}</p>
         <p className="lockedModuleHelp">{copy.help}</p>
+        <div className="lockedModuleCourses">
+          <a className="lockedModuleCourse" href={MODULE_COURSE[module].url} target="_blank" rel="noopener">
+            ดูคอร์ส {MODULE_COURSE[module].title} →
+          </a>
+          <a className="lockedModuleCourse is-bundle" href={ALL_SKILLS_BUNDLE_URL} target="_blank" rel="noopener">
+            ดูแพ็กเกจ IELTS ครบ 4 ทักษะ →
+          </a>
+        </div>
         <button type="button" className="lockedModuleAction" onClick={onBackHome}>
           กลับหน้าแรก
         </button>

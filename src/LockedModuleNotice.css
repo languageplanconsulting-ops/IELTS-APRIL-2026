@@ -157,3 +157,32 @@
     height: 36px;
   }
 }
+
+/* Course links: the way in for a skill the account does not have yet. */
+.lockedModuleCourses {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.lockedModuleCourse {
+  display: block;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 2px solid #0b1530;
+  background: #ffcc00;
+  color: #0b1530;
+  font-weight: 900;
+  text-decoration: none;
+  line-height: 1.4;
+}
+
+.lockedModuleCourse.is-bundle {
+  background: #ffffff;
+}
+
+.lockedModuleCourse:hover,
+.lockedModuleCourse:focus-visible {
+  transform: translateY(-1px);
+}

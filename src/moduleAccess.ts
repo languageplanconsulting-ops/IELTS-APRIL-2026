@@ -91,6 +91,26 @@ export function describeLockedModule(
   }
 }
 
+/**
+ * Where a student can buy a locked skill. Same course pages as the placement-test
+ * recommendation (placementCourseRecommendation.ts); change both if the shop moves.
+ */
+export const MODULE_COURSE: Record<SkillModule, { title: string; url: string }> = {
+  speaking: {
+    title: 'Speaking Intensive for IELTS',
+    url: 'https://www.language-plan.com/courses/0-day-speaking-challenge-for-ielts'
+  },
+  listening: { title: 'Listening for Band 7', url: 'https://www.language-plan.com/courses/listening-for-band-7' },
+  reading: {
+    title: 'Intensive Academic Reading for IELTS',
+    url: 'https://www.language-plan.com/courses/intensive-academic-reading-for-ielts'
+  },
+  writing: { title: 'IELTS Academic Writing — Intensive', url: 'https://www.language-plan.com/courses/ielts-writing-5' }
+}
+
+/** All four skills in one package. */
+export const ALL_SKILLS_BUNDLE_URL = 'https://www.language-plan.com/pages/ielts-all-skills'
+
 /** aria-label for a locked navigation button, so the lock is not icon-only. */
 export function lockedModuleAriaLabel(moduleKey: SkillModule): string {
   return `${MODULE_LABEL[moduleKey]} — ล็อกอยู่ ยังไม่ได้เป็นนักเรียนคอร์สนี้`

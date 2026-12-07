@@ -14359,6 +14359,148 @@ app.put('/api/me/reading-journey-progress', requireAuth, async (req, res) => {
   }
 })
 
+// Study progress for the Home page ("ทำต่อจากครั้งที่แล้ว"): the last place in each skill,
+// Writing drill progress, Listening set progress and Speaking latest scores. The client
+// merges its own copy with this one before saving, so the server only checks the shape
+// and the size. Same reading-attempts bucket, study-progress/ prefix.
+const STUDY_PROGRESS_MAX_BYTES = 400_000
+const buildStudyProgressObjectPath = (userId) => `study-progress/${normalizeOptionalUuid(userId) || 'unknown'}.json`
+const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+const sanitizeStudyProgress = (raw) => {
+  if (!isPlainObject(raw)) return null
+  const doc = {
+    v: 1,
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt.slice(0, 40) : new Date().toISOString(),
+    last: isPlainObject(raw.last) ? raw.last : {},
+    writing: isPlainObject(raw.writing) ? raw.writing : {},
+    listeningFoundation: isPlainObject(raw.listeningFoundation) ? raw.listeningFoundation : {},
+    speakingLatest: isPlainObject(raw.speakingLatest) ? raw.speakingLatest : {}
+  }
+  if (JSON.stringify(doc).length > STUDY_PROGRESS_MAX_BYTES) return null
+  return doc
+}
+// Two devices can be open at once, so a save merges into the stored copy instead of replacing it:
+// per skill and per Writing prompt the newer one (by `at`) wins; Listening ticks and Speaking
+// scores are added together.
+const STUDY_SKILL_KEYS = ['speaking', 'reading', 'listening', 'writing']
+const studyAtMs = (item) => (item && typeof item.at === 'string' ? Date.parse(item.at) || 0 : 0)
+const newerStudyItem = (a, b) => {
+  if (!isPlainObject(a)) return isPlainObject(b) ? b : undefined
+  if (!isPlainObject(b)) return a
+  return studyAtMs(b) > studyAtMs(a) ? b : a
+}
+const mergeStudyProgressDocs = (stored, incoming) => {
+  if (!stored) return incoming
+  const last = {}
+  for (const skill of STUDY_SKILL_KEYS) {
+    const pick = newerStudyItem(stored.last?.[skill], incoming.last?.[skill])
+    if (pick) last[skill] = pick
+  }
+  const writing = {}
+  for (const key of new Set([...Object.keys(stored.writing || {}), ...Object.keys(incoming.writing || {})])) {
+    const pick = newerStudyItem(stored.writing?.[key], incoming.writing?.[key])
+    if (pick) writing[key] = pick
+  }
+  const newestWriting = Object.fromEntries(
+    Object.entries(writing)
+      .sort((a, b) => studyAtMs(b[1]) - studyAtMs(a[1]))
+      .slice(0, 60)
+  )
+  const storedTime = Date.parse(stored.updatedAt) || 0
+  const incomingTime = Date.parse(incoming.updatedAt) || 0
+  return {
+    v: 1,
+    updatedAt: incomingTime >= storedTime ? incoming.updatedAt : stored.updatedAt,
+    last,
+    writing: newestWriting,
+    listeningFoundation: { ...(stored.listeningFoundation || {}), ...(incoming.listeningFoundation || {}) },
+    speakingLatest: { ...(stored.speakingLatest || {}), ...(incoming.speakingLatest || {}) }
+  }
+}
+const loadStudyProgressJson = async (objectPath) =>
+  withStorageFallback(async () => {
+    await ensureReadingAttemptsBucket()
+    const objectUrl = `/storage/v1/object/${encodeURIComponent(SUPABASE_READING_ATTEMPTS_BUCKET)}/${encodeStorageObjectPath(objectPath)}`
+    const read = (fresh) =>
+      supabaseRequest(`${objectUrl}${fresh ? freshStorageRead() : ''}`, {
+        headers: buildSupabaseHeaders({ serviceRole: true, includeJson: false })
+      })
+    let response
+    try {
+      // A just-saved file can be served stale by the CDN for about a minute; ask for a fresh copy.
+      response = await read(true)
+    } catch (error) {
+      if (error?.status !== 400) throw error
+      response = await read(false)
+    }
+    return parseJsonSafe(response)
+  })
+
+app.get('/api/me/study-progress', requireAuth, async (req, res) => {
+  try {
+    const userId = normalizeOptionalUuid(req.auth?.user?.id)
+    if (!userId) {
+      return res.status(400).json({
+        error: { status: 400, type: 'study_progress_auth_error', message: 'Please sign in before loading progress.' }
+      })
+    }
+    try {
+      const payload = await loadStudyProgressJson(buildStudyProgressObjectPath(userId))
+      return res.json({ progress: sanitizeStudyProgress(payload?.progress), updatedAt: payload?.updatedAt || null })
+    } catch (error) {
+      if (error?.status !== 400 && error?.status !== 404) throw error
+      return res.json({ progress: null, updatedAt: null })
+    }
+  } catch (error) {
+    return res.status(error?.status || 500).json({
+      error: {
+        status: error?.status || 500,
+        type: 'study_progress_load_error',
+        message: error instanceof Error ? error.message : 'Could not load progress.'
+      }
+    })
+  }
+})
+
+app.put('/api/me/study-progress', requireAuth, async (req, res) => {
+  try {
+    const userId = normalizeOptionalUuid(req.auth?.user?.id)
+    if (!userId) {
+      return res.status(400).json({
+        error: { status: 400, type: 'study_progress_auth_error', message: 'Please sign in before saving progress.' }
+      })
+    }
+    const incoming = sanitizeStudyProgress(req.body?.progress)
+    if (!incoming) {
+      return res.status(400).json({
+        error: { status: 400, type: 'study_progress_invalid', message: 'Progress is missing or too large.' }
+      })
+    }
+    const objectPath = buildStudyProgressObjectPath(userId)
+    let stored = null
+    try {
+      stored = sanitizeStudyProgress((await loadStudyProgressJson(objectPath))?.progress)
+    } catch (error) {
+      if (error?.status !== 400 && error?.status !== 404) throw error
+    }
+    const progress = sanitizeStudyProgress(mergeStudyProgressDocs(stored, incoming)) || incoming
+    const updatedAt = new Date().toISOString()
+    await uploadReadingAttemptsJson({
+      objectPath,
+      payload: { userId, updatedAt, progress }
+    })
+    return res.json({ ok: true, updatedAt })
+  } catch (error) {
+    return res.status(error?.status || 500).json({
+      error: {
+        status: error?.status || 500,
+        type: 'study_progress_save_error',
+        message: error instanceof Error ? error.message : 'Could not save progress.'
+      }
+    })
+  }
+})
+
 app.get('/api/me/reading-pdoy-progress', requireAuth, async (req, res) => {
   try {
     const userId = normalizeOptionalUuid(req.auth?.user?.id)
