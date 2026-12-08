@@ -37,11 +37,30 @@ a{color:#004aad}
 .hlTag{display:inline-block;background:#ffcc00;color:#111;font-weight:800;font-size:16px;padding:2px 12px;border:2px solid #111}
 .hl h2{font-size:31px;line-height:1.3;margin:12px 0 6px;color:#111}
 .hl h2 em{font-style:normal;color:#004aad;white-space:nowrap}
-.hlNums{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:10px;margin:16px 0}
-.hlNums div{border:3px solid #111;background:#edf3fc;text-align:center;padding:8px 4px;line-height:1.2}
-.hlNums div:first-child{background:#004aad;color:#fff}
-.hlNums b{display:block;font-size:34px;font-weight:800}
-.hlNums span{font-size:15px;font-weight:700}
+.hlSub{margin:0 0 14px;font-size:19px;color:#333}
+/* ---- 5 example questions: open for students with Speaking, locked for everyone else ---- */
+.ex{margin:22px 0 20px}
+.ex h3{font-size:25px;line-height:1.3;margin:0 0 2px;color:#111}
+.exNote{margin:0 0 12px;font-size:17px;color:#444}
+.exList{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.exItem{display:grid;grid-template-columns:210px 1fr;gap:14px;align-items:start;border:3px solid #111;background:#fafaf7;padding:12px;box-shadow:4px 4px 0 #111}
+.exClip{position:relative;aspect-ratio:16/9;background:#1b2a4a;border:2px solid #111;overflow:hidden;cursor:pointer}
+.exClip img{width:100%;height:100%;object-fit:cover;display:block}
+.exItem.is-locked .exClip img{filter:blur(7px) brightness(.65);transform:scale(1.12)}
+.exClip span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;font-weight:800;font-size:15px;text-align:center;text-shadow:0 1px 3px #000;padding:6px}
+.exClip span i{font-style:normal;font-size:30px;line-height:1}
+.exClip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.exItem.is-playing{grid-template-columns:1fr}
+.exPart{display:inline-block;background:#004aad;color:#fff;font-weight:800;font-size:15px;padding:0 10px;border:2px solid #111;margin-right:8px}
+.exTopic{font-weight:700;color:#555;font-size:16px}
+.exQ{margin:6px 0 10px;font-size:20px;font-weight:700;line-height:1.4;color:#111}
+.exBtns,.exLockLinks{display:flex;flex-wrap:wrap;gap:8px}
+.exBtn{display:inline-block;font:inherit;font-weight:800;font-size:16px;line-height:1.4;padding:6px 14px;color:#111;background:#ffcc00;border:2px solid #111;box-shadow:3px 3px 0 #111;text-decoration:none;cursor:pointer}
+.exBtn.is-white{background:#fff}
+.exBtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #111}
+.exLockBox{grid-column:1/-1;border:2px dashed #111;background:#fff8d6;padding:12px 14px;font-size:17px}
+.exLockBox b{display:block;margin:0 0 8px;line-height:1.45;color:#111}
+.exLockBox p{margin:8px 0 0}
 .hlLearn{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .hlLearn li{border-left:6px solid #ffcc00;background:#fafaf7;padding:6px 12px;font-size:17px;line-height:1.45}
 .hlLearn b{display:block;font-size:19px;color:#111}
@@ -123,10 +142,9 @@ footer{text-align:center;color:#888;font-size:14px;padding:30px 0 40px}
   .login{font-size:18px;padding:9px 18px}
   .hl{padding:16px 14px 18px;box-shadow:6px 6px 0 #ffcc00,6px 6px 0 3px #111}
   .hl h2{font-size:24px}
-  .hlNums{grid-template-columns:1fr 1fr 1fr;gap:8px}
-  .hlNums div:first-child{grid-column:1/-1}
-  .hlNums b{font-size:28px}
   .hlLearn{grid-template-columns:1fr}
+  .exItem{grid-template-columns:1fr}
+  .exQ{font-size:18px}
   .skill{scroll-margin-top:64px}
   .skillHead{grid-template-columns:46px 1fr auto;gap:12px;padding:14px}
   .skillNum{width:46px;height:46px;font-size:22px}
@@ -160,13 +178,8 @@ footer{text-align:center;color:#888;font-size:14px;padding:30px 0 40px}
 <!-- ================= HIGHLIGHT: P'DOY SAMPLE VIDEOS ================= -->
 <section class="hl" id="samples">
   <span class="hlTag">★ จุดเด่นของระบบ</span>
-  <h2>คลิปตัวอย่างจากพี่ดอย <em>ระดับ Band 7</em><br>141 ข้อ ครบ Part 1 · 2 · 3</h2>
-  <div class="hlNums">
-    <div><b>141</b><span>ข้อที่มีคลิปพี่ดอย</span></div>
-    <div><b>42</b><span>Part 1</span></div>
-    <div><b>16</b><span>Part 2 (การ์ด)</span></div>
-    <div><b>83</b><span>Part 3</span></div>
-  </div>
+  <h2>คลิปตัวอย่างจากพี่ดอย <em>ระดับ Band 7</em><br>มีทั้งหมด 123 คลิป</h2>
+  <p class="hlSub">ครบ Part 1 · 2 · 3 · ดูพี่ดอยตอบก่อน แล้วลองตอบข้อเดียวกันให้ระบบให้คะแนน</p>
   <ul class="hlLearn">
     <li><b>คำศัพท์</b>คำที่ใช้ได้จริงในข้อนั้น</li>
     <li><b>โครงสร้าง</b>ประโยคแบบ Band 7</li>
@@ -176,6 +189,52 @@ footer{text-align:center;color:#888;font-size:14px;padding:30px 0 40px}
   <p class="cap">คลิปล่าสุด · Part 2 “Describe a teacher who helped you a lot.” · คำศัพท์และโครงสร้างไฮไลต์บนจอ</p>
   <details class="step demo" name="hl"><summary class="stepHead"><span class="stepNum">▶</span><span class="stepTitle">ดูว่าคลิปอยู่ตรงไหนในระบบ</span><span class="play"></span></summary>
     <div class="stepBody"><div class="shot"><img data-g="sp-sample.gif" alt="เปิดคลิปพี่ดอยในหน้าเตรียมตัว"></div><p class="cap">ก่อนพูดทุกข้อที่มี 🎬 กด <b>Play speaking sample</b> ดูพี่ดอยตอบ แล้วค่อยพูดตาม</p></div></details>
+  <div class="ex" id="examples">
+    <h3>ลองดู 5 ข้อตัวอย่าง</h3>
+    <p class="exNote">ดูวิธีตอบจากพี่ดอย แล้วลองตอบเองให้ระบบให้คะแนน · 🔒 เปิดให้นักเรียนคอร์ส Speaking Intensive และ IELTS All Skills</p>
+    <ol class="exList">
+    <li class="exItem is-locked" data-mode="part1" data-topic="p1-pdoy-home" data-clip="1ekO09_fwQr--BK8viF3Ecb5VpEfboV_4">
+      <div class="exClip"><img src="https://drive.google.com/thumbnail?id=1ekO09_fwQr--BK8viF3Ecb5VpEfboV_4&amp;sz=w480" alt="" loading="lazy" onerror="this.remove()"><span><i>🔒</i>คลิปพี่ดอยตอบข้อนี้</span></div>
+      <div class="exText">
+        <div><span class="exPart">Part 1</span><span class="exTopic">Home</span></div>
+        <p class="exQ">“Do you live in a house or an apartment?”</p>
+        <div class="exBtns"><button type="button" class="exBtn is-white exWatch">🔒 ดูวิธีตอบจากพี่ดอย</button><a class="exBtn exTry" href="/?login&amp;speak=part1:p1-pdoy-home">🔒 ลองตอบ ดูว่าได้กี่คะแนน</a></div>
+      </div>
+    </li>
+    <li class="exItem is-locked" data-mode="part1" data-topic="cam13-t2-p1" data-clip="1uZ34L5_3X9iNMFeC9mHEQMORSFOkW4IX">
+      <div class="exClip"><img src="https://drive.google.com/thumbnail?id=1uZ34L5_3X9iNMFeC9mHEQMORSFOkW4IX&amp;sz=w480" alt="" loading="lazy" onerror="this.remove()"><span><i>🔒</i>คลิปพี่ดอยตอบข้อนี้</span></div>
+      <div class="exText">
+        <div><span class="exPart">Part 1</span><span class="exTopic">Age</span></div>
+        <p class="exQ">“Are you happy to be the age you are now?”</p>
+        <div class="exBtns"><button type="button" class="exBtn is-white exWatch">🔒 ดูวิธีตอบจากพี่ดอย</button><a class="exBtn exTry" href="/?login&amp;speak=part1:cam13-t2-p1">🔒 ลองตอบ ดูว่าได้กี่คะแนน</a></div>
+      </div>
+    </li>
+    <li class="exItem is-locked" data-mode="part2" data-topic="food-ate-out" data-clip="1ubwKA-gG8fotWhjbdElmWSdNbEzznsxR">
+      <div class="exClip"><img src="https://drive.google.com/thumbnail?id=1ubwKA-gG8fotWhjbdElmWSdNbEzznsxR&amp;sz=w480" alt="" loading="lazy" onerror="this.remove()"><span><i>🔒</i>คลิปพี่ดอยตอบข้อนี้</span></div>
+      <div class="exText">
+        <div><span class="exPart">Part 2</span><span class="exTopic">การ์ดพูด 2 นาที</span></div>
+        <p class="exQ">“Describe a meal that you ate out.”</p>
+        <div class="exBtns"><button type="button" class="exBtn is-white exWatch">🔒 ดูวิธีตอบจากพี่ดอย</button><a class="exBtn exTry" href="/?login&amp;speak=part2:food-ate-out">🔒 ลองตอบ ดูว่าได้กี่คะแนน</a></div>
+      </div>
+    </li>
+    <li class="exItem is-locked" data-mode="part3" data-topic="p3-pdoy-friendship" data-clip="1iw1YLm7TaB-e9IAZB_cbpPOzEDVHt8H7">
+      <div class="exClip"><img src="https://drive.google.com/thumbnail?id=1iw1YLm7TaB-e9IAZB_cbpPOzEDVHt8H7&amp;sz=w480" alt="" loading="lazy" onerror="this.remove()"><span><i>🔒</i>คลิปพี่ดอยตอบข้อนี้</span></div>
+      <div class="exText">
+        <div><span class="exPart">Part 3</span><span class="exTopic">Friendship</span></div>
+        <p class="exQ">“What qualities make someone a good friend?”</p>
+        <div class="exBtns"><button type="button" class="exBtn is-white exWatch">🔒 ดูวิธีตอบจากพี่ดอย</button><a class="exBtn exTry" href="/?login&amp;speak=part3:p3-pdoy-friendship">🔒 ลองตอบ ดูว่าได้กี่คะแนน</a></div>
+      </div>
+    </li>
+    <li class="exItem is-locked" data-mode="part3" data-topic="p3-pdoy-humour" data-clip="1pM7RcrbYPHuq9gfA6700kMHfo3ITHX4B">
+      <div class="exClip"><img src="https://drive.google.com/thumbnail?id=1pM7RcrbYPHuq9gfA6700kMHfo3ITHX4B&amp;sz=w480" alt="" loading="lazy" onerror="this.remove()"><span><i>🔒</i>คลิปพี่ดอยตอบข้อนี้</span></div>
+      <div class="exText">
+        <div><span class="exPart">Part 3</span><span class="exTopic">Humour & comedy</span></div>
+        <p class="exQ">“Why do people enjoy watching comedy?”</p>
+        <div class="exBtns"><button type="button" class="exBtn is-white exWatch">🔒 ดูวิธีตอบจากพี่ดอย</button><a class="exBtn exTry" href="/?login&amp;speak=part3:p3-pdoy-humour">🔒 ลองตอบ ดูว่าได้กี่คะแนน</a></div>
+      </div>
+    </li>
+    </ol>
+  </div>
   <div class="cardCta"><a class="login blue" href="/?login">เข้าสู่ระบบ ดูคลิปพี่ดอย →</a></div>
 </section>
 
@@ -257,7 +316,7 @@ footer{text-align:center;color:#888;font-size:14px;padding:30px 0 40px}
   <details name="faq"><summary>เริ่มใช้ยังไง</summary><p><a href="/?login">เข้าสู่ระบบ</a>ด้วยบัญชี English Plan → เลือกทักษะ → ฝึก แล้วดูผลทันที</p></details>
   <details name="faq"><summary>ใช้บนมือถือได้ไหม</summary><p>ได้ เปิดผ่านเบราว์เซอร์ในมือถือได้เลย</p></details>
   <details name="faq"><summary>ตรวจ Speaking ได้กี่ครั้ง</summary><p>นักเรียนคอร์ส <a href="https://www.language-plan.com/courses/0-day-speaking-challenge-for-ielts">Speaking Intensive</a> และ <a href="https://www.language-plan.com/pages/ielts-all-skills">IELTS All Skills</a> ตรวจได้ 50 ครั้ง · ก่อนเริ่มสอบทุกครั้งจะเห็นจำนวนสิทธิ์ที่เหลือ</p></details>
-  <details name="faq"><summary>คลิปพี่ดอยมีกี่ข้อ</summary><p>141 ข้อ · Part 1 42 ข้อ · Part 2 16 การ์ด · Part 3 83 ข้อ · ข้อที่มีคลิปจะมีเครื่องหมาย 🎬</p></details>
+  <details name="faq"><summary>คลิปพี่ดอยมีกี่คลิป</summary><p>มีทั้งหมด 123 คลิป ครบ Part 1 · 2 · 3 · ข้อที่มีคลิปจะมีเครื่องหมาย 🎬</p></details>
   <details name="faq"><summary>เจอปัญหาระหว่างใช้งาน</summary><p>กดปุ่ม “รายงานปัญหา” มุมขวาล่างของทุกหน้า</p></details>
 </section>
 
@@ -297,6 +356,58 @@ document.querySelectorAll('details.step').forEach(function (d) {
 document.querySelectorAll('details.skill').forEach(function (d) {
   d.addEventListener('toggle', function () { if (d.open) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 });
+// 5 example questions. Students with Speaking (and admins) can watch P'Doy's answer here and
+// open the same topic in the app; everyone else gets the course links (and a login link).
+(function () {
+  var s = null;
+  try { s = JSON.parse(localStorage.getItem('english-plan-auth-session') || 'null'); } catch (e) {}
+  var role = s && s.role;
+  var mods = (s && s.enabledModules) || [];
+  var signedIn = !!(s && s.refreshToken);
+  var open = signedIn && (role === 'admin' || (role !== 'trial' && mods.indexOf('speaking') !== -1));
+  var note = document.querySelector('.exNote');
+  if (open && note) note.textContent = 'นักเรียนเปิดดูได้เลยครับ · ดูพี่ดอยตอบก่อน แล้วลองตอบเองให้ระบบให้คะแนน';
+  document.querySelectorAll('.exItem').forEach(function (li) {
+    var link = li.getAttribute('data-mode') + ':' + li.getAttribute('data-topic');
+    var clip = li.getAttribute('data-clip');
+    var watch = li.querySelector('.exWatch'), tryBtn = li.querySelector('.exTry'), box = li.querySelector('.exClip');
+    if (open) {
+      li.classList.remove('is-locked');
+      watch.textContent = '▶ ดูวิธีตอบจากพี่ดอย';
+      tryBtn.textContent = '🎙 ลองตอบ ดูว่าได้กี่คะแนน →';
+      tryBtn.setAttribute('href', '/?speak=' + link);
+      box.querySelector('span').innerHTML = '<i>▶</i>ดูพี่ดอยตอบข้อนี้';
+      var play = function () {
+        if (li.classList.contains('is-playing')) return;
+        li.classList.add('is-playing');
+        box.innerHTML = '<iframe src="https://drive.google.com/file/d/' + clip + '/preview" title="พี่ดอยตอบข้อนี้" allow="autoplay; fullscreen" allowfullscreen></iframe>';
+      };
+      watch.addEventListener('click', play);
+      box.addEventListener('click', play);
+      return;
+    }
+    var showLock = function (e) {
+      e.preventDefault();
+      var mine = li.querySelector('.exLockBox');
+      document.querySelectorAll('.exLockBox').forEach(function (x) { x.remove(); });
+      if (mine) return;
+      var d = document.createElement('div');
+      d.className = 'exLockBox';
+      d.innerHTML =
+        (signedIn && role !== 'trial'
+          ? '<b>🔒 Speaking ยังไม่อยู่ในคอร์สของนักเรียนครับ</b>'
+          : '<b>🔒 คลิปพี่ดอยและการให้คะแนนข้อนี้ เปิดให้นักเรียนคอร์ส Speaking Intensive และ IELTS All Skills ครับ</b>') +
+        '<div class="exLockLinks"><a class="exBtn" href="https://www.language-plan.com/courses/0-day-speaking-challenge-for-ielts">ดูคอร์ส Speaking Intensive →</a><a class="exBtn is-white" href="https://www.language-plan.com/pages/ielts-all-skills">ดูแพ็กเกจ IELTS All Skills →</a></div>' +
+        (signedIn
+          ? '<p>ถ้าสมัครแล้ว ทักแอดมิน English Plan ให้เปิดได้เลยครับ</p>'
+          : '<p>เป็นนักเรียนอยู่แล้ว? <a href="/?login&amp;speak=' + link + '">เข้าสู่ระบบ แล้วเปิดข้อนี้ →</a></p>');
+      li.appendChild(d);
+    };
+    watch.addEventListener('click', showLock);
+    tryBtn.addEventListener('click', showLock);
+    box.addEventListener('click', showLock);
+  });
+})();
 // /guide/#speaking (from the app's Home) opens that skill.
 (function () {
   var id = (location.hash || '').slice(1);

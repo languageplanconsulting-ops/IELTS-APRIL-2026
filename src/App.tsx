@@ -23573,6 +23573,37 @@ function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingSpeakingResume, activePage, selectedTestMode, availableTopics])
 
+  // The guide page's 5 example questions link to /?speak=part1:p1-pdoy-hometown. Once signed
+  // in (straight away, or after the login screen) that topic opens with P'Doy's clip and the
+  // test; a student without Speaking sees the Speaking lock page with the course links.
+  const speakLinkRef = useRef<{ mode: 'part1' | 'part2' | 'part3'; topicId: string } | null>(
+    (() => {
+      if (typeof window === 'undefined') return null
+      const raw = new URLSearchParams(window.location.search).get('speak') || ''
+      const match = raw.match(/^(part1|part2|part3):([a-z0-9-]{1,80})$/i)
+      return match ? { mode: match[1].toLowerCase() as 'part1' | 'part2' | 'part3', topicId: match[2] } : null
+    })()
+  )
+  useEffect(() => {
+    const link = speakLinkRef.current
+    if (!link || !authSession) return
+    speakLinkRef.current = null
+    try {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('speak')
+      url.searchParams.delete('login')
+      window.history.replaceState(window.history.state, '', url.toString())
+    } catch {
+      // The address bar keeps the link; nothing else depends on it.
+    }
+    if (!canAccessSpeaking) {
+      setActivePage('workspace')
+      return
+    }
+    openStudyTarget({ kind: 'speaking-topic', mode: link.mode, topicId: link.topicId })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authSession])
+
   const openSpeakingHubAt = (mode: SpeakingTestMode) => {
     resetSession()
     setSpeakingEntryMode(mode === 'full' ? 'full' : 'practice')
