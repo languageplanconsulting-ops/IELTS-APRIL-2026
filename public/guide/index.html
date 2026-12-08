@@ -380,7 +380,7 @@ document.querySelectorAll('details.skill').forEach(function (d) {
       var play = function () {
         if (li.classList.contains('is-playing')) return;
         li.classList.add('is-playing');
-        box.innerHTML = '<iframe src="https://drive.google.com/file/d/' + clip + '/preview" title="พี่ดอยตอบข้อนี้" allow="autoplay; fullscreen" allowfullscreen></iframe>';
+        box.innerHTML = '<iframe src="https://drive.google.com/file/d/' + clip + '/preview?autoplay=1" title="พี่ดอยตอบข้อนี้" allow="autoplay; fullscreen" allowfullscreen></iframe>';
       };
       watch.addEventListener('click', play);
       box.addEventListener('click', play);

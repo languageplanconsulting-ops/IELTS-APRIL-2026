@@ -186,8 +186,10 @@ export type SpeakingPart2TopicRef = {
   prompt?: string
 }
 
+// autoplay=1: the clip starts on the student's click on our cover, so Drive's own poster
+// (often the previous question) is never shown.
 export const getSpeakingPart2SampleEmbedUrl = (fileId: string) =>
-  `https://drive.google.com/file/d/${fileId}/preview`
+  `https://drive.google.com/file/d/${fileId}/preview?autoplay=1`
 
 export const getSpeakingPart2SampleThumbUrl = (fileId: string) =>
   `https://drive.google.com/thumbnail?id=${fileId}&sz=w960`

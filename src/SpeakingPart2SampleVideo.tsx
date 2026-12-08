@@ -327,12 +327,14 @@ export function SpeakingPart2SamplePanel({ sample, className = '' }: SpeakingPar
                 onError={() => setThumbFailed(true)}
               />
             ) : null}
+            {/* Our own cover: many Drive clips open on the last second of the previous answer,
+                so the Drive picture is blurred and the right question is written on top. */}
             <span className="speakingP2SampleLaunchOverlay">
+              {sample.topicLabel ? <span className="speakingP2SampleLaunchQuestion">“{sample.topicLabel}”</span> : null}
               <span className="speakingP2SamplePlayRing" aria-hidden>
                 ▶
               </span>
-              <span className="speakingP2SampleLaunchLabel">Play speaking sample</span>
-              <span className="speakingP2SampleLaunchHint">Stream-only · study preview</span>
+              <span className="speakingP2SampleLaunchLabel">ดูพี่ดอยตอบข้อนี้</span>
             </span>
           </button>
         ) : (
