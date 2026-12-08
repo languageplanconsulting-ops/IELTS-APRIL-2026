@@ -2,6 +2,26 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Logged-out visitors at the bare address see the guide page (/guide/) first.
+      // The guide's "เข้าสู่ระบบ" buttons come back as /?login, which stays here.
+      // Any other query (?reset=, ?trial=, ?placement=, ?source=homescreen) or a #hash
+      // also stays, so reset links, the trial, the placement test and the home-screen app work.
+      ;(function () {
+        try {
+          var l = window.location
+          if (l.pathname !== '/' || l.hash) return
+          if (window.localStorage.getItem('english-plan-auth-session')) return
+          var keys = Array.from(new URLSearchParams(l.search).keys())
+          var adOnly = keys.every(function (k) {
+            return /^utm_/i.test(k) || k === 'fbclid' || k === 'gclid' || k === 'ttclid' || k === 'igshid'
+          })
+          if (adOnly) l.replace('/guide/' + l.search)
+        } catch (e) {
+          /* storage blocked: show the app as before */
+        }
+      })()
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Home-screen app (PWA): manifest + iPhone/Android app metadata -->
