@@ -1,0 +1,877 @@
+/* ==========================================================================
+   BRAND LOOK (Dec 2026) — hand-tuned layer. ADMIN-ONLY while the owner reviews it.
+   --------------------------------------------------------------------------
+   The Visit Japan Web–style redesign of /guide/ (guide-vjw-redesign.html), in English Plan
+   colours, carried into the app: white page, brand blue + yellow, thin grey outlines,
+   rounded boxes, Noto Sans Thai, no hard shadows.
+
+   Applies only while <body> has .brandLook — set in App.tsx for admins (featureFlags.ts →
+   brandLook) on Home, Speaking and Writing, unless the admin flipped the top-bar switch back to
+   the old look. Students never get the class, so nothing here can reach them.
+
+   BrandLook.generated.css (scripts/build-brand-look.mjs) already turned every thick black
+   border into a hairline and removed the hard shadows; this file sets the colours, type,
+   corners and the main pieces (top bar, home, Speaking, Writing).
+   ========================================================================== */
+
+body.brandLook {
+  --bl-blue: #004aad;
+  --bl-blue-d: #003a85;
+  --bl-yellow: #ffcc00;
+  --bl-lav: #d9e6f7;
+  --bl-lav-l: #eef4fc;
+  --bl-ink: #1a1a1c;
+  --bl-txt: #333333;
+  --bl-mute: #595959;
+  --bl-line: #dcdce4;
+  --bl-line-strong: #7f7f7f;
+  --bl-font: 'Noto Sans Thai', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: #fff !important;
+  color: var(--bl-txt) !important;
+}
+
+/* One font everywhere (#_bl never exists: :not(#_bl) only lifts the rule above the
+   many class-stacked font rules in App.css / SpeakingConsole.css). */
+body.brandLook *:not(#_bl):not(code):not(kbd):not(pre):not(samp) {
+  font-family: var(--bl-font) !important;
+}
+
+/* The old look's shadow / border tokens, wherever a component defines them. */
+body.brandLook *:not(#_bl) {
+  --wg-ticket-border: 1px solid var(--bl-line);
+  --wg-ticket-shadow: none;
+  --wg-ticket-shadow-lg: none;
+  --wg-ticket-paper: #fff;
+  --sg-ticket-border: 1px solid var(--bl-line);
+  --sg-ticket-shadow: none;
+  --sg-ticket-shadow-lg: none;
+  --sg-ticket-paper: #fff;
+  --luxury-shadow: none;
+  --luxury-shadow-hover: none;
+  --luxury-shadow-press: none;
+}
+
+/* Keyboard focus: the guide's yellow ring. */
+body.brandLook :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 4px solid #ffd43d !important;
+  outline-offset: 2px !important;
+}
+
+/* ---------------------------------------------------------------- page */
+body.brandLook .workspace.workspace {
+  background: #fff !important;
+}
+
+/* ---------------------------------------------------------------- top bar
+   Guide header: white bar, logo in ink, plain text tabs, blue underline on the open page. */
+body.brandLook .workspace .topbar.topbar {
+  background: #fff !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--bl-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 12px clamp(12px, 2.5vw, 28px) 0 !important;
+  margin: 0 0 8px !important;
+  align-items: flex-end !important;
+}
+body.brandLook .workspace .topbar.topbar > div:first-child {
+  padding-bottom: 12px !important;
+}
+body.brandLook .workspace .topbar.topbar h1 {
+  white-space: nowrap !important;
+  color: var(--bl-ink) !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  font-family: 'Noto Sans', var(--bl-font) !important;
+}
+body.brandLook .workspace .topbar.topbar p {
+  color: var(--bl-mute) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.06em !important;
+}
+body.brandLook .workspace .topbar .headerActions {
+  align-items: flex-end !important;
+  gap: 10px !important;
+  flex-wrap: nowrap !important;
+}
+@media (max-width: 1180px) {
+  body.brandLook .workspace .topbar .headerActions {
+    flex-wrap: wrap !important;
+  }
+}
+body.brandLook .workspace .topbar .pageSwitch {
+  gap: 2px !important;
+}
+body.brandLook .workspace .topbar .pageSwitch.pageSwitch button {
+  background: transparent !important;
+  color: var(--bl-ink) !important;
+  border: 0 !important;
+  border-bottom: 3px solid transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 10px 7px 11px !important;
+  font-size: 14.5px !important;
+  white-space: nowrap !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  transform: none !important;
+}
+body.brandLook .workspace .topbar .pageSwitch.pageSwitch button:hover {
+  background: var(--bl-lav-l) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
+}
+body.brandLook .workspace .topbar .pageSwitch.pageSwitch button.active {
+  color: var(--bl-blue) !important;
+  font-weight: 700 !important;
+  border-bottom-color: var(--bl-blue) !important;
+  background: transparent !important;
+}
+body.brandLook .workspace .topbar .headerActions > button.secondary {
+  margin-bottom: 8px !important;
+  padding: 6px 14px !important;
+  border: 2px solid var(--bl-blue) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  background: #fff !important;
+  color: var(--bl-blue) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  transform: none !important;
+}
+body.brandLook .workspace .topbar .headerActions > button.secondary:hover {
+  background: var(--bl-lav-l) !important;
+}
+
+/* The admin-only "ดีไซน์ใหม่ / ดีไซน์เดิม" switch: the guide's yellow pill. Shown in both looks. */
+.workspace .topbar .headerActions > button.brandLookSwitch.brandLookSwitch,
+body.brandLook .workspace .topbar .headerActions > button.secondary.brandLookSwitch.brandLookSwitch {
+  background: #ffcc00 !important;
+  color: #1a1a1c !important;
+  border: 1px solid #1a1a1c !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  padding: 4px 14px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+.workspace .topbar .headerActions > button.brandLookSwitch.brandLookSwitch[aria-pressed='false'],
+body.brandLook .workspace .topbar .headerActions > button.secondary.brandLookSwitch.brandLookSwitch[aria-pressed='false'] {
+  background: #fff !important;
+}
+body.brandLook .workspace .topbar .headerActions > button.brandLookSwitch.brandLookSwitch,
+.workspace .topbar .headerActions > button.brandLookSwitch.brandLookSwitch {
+  display: inline-flex !important;
+  align-self: center !important;
+  margin-bottom: 0 !important;
+}
+
+/* ================================================================ HOME (.studyHome) */
+body.brandLook .studyHome.studyHome {
+  background: #fff !important;
+  color: var(--bl-txt) !important;
+}
+body.brandLook .studyHome.studyHome .shHello h1 {
+  color: var(--bl-ink) !important;
+  font-weight: 700 !important;
+  font-size: 40px !important;
+  line-height: 1.45 !important;
+}
+body.brandLook .studyHome.studyHome .shHello small,
+body.brandLook .studyHome.studyHome .shHello p {
+  color: var(--bl-mute) !important;
+}
+body.brandLook .studyHome.studyHome .shSecTitle {
+  font-size: 24px !important;
+  letter-spacing: 0 !important;
+  color: var(--bl-ink) !important;
+  font-weight: 700 !important;
+}
+/* buttons: guide's blue button, 8px corners */
+body.brandLook .studyHome.studyHome .shGo {
+  background: var(--bl-blue) !important;
+  color: #fff !important;
+  border: 2px solid var(--bl-blue) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  padding: 10px 20px !important;
+}
+body.brandLook .studyHome.studyHome .shGo:hover {
+  background: var(--bl-blue-d) !important;
+  border-color: var(--bl-blue-d) !important;
+  text-decoration: underline !important;
+  filter: none !important;
+}
+body.brandLook .studyHome.studyHome .shGo:active {
+  transform: none !important;
+  box-shadow: none !important;
+}
+body.brandLook .studyHome.studyHome .shGo.is-yellow,
+body.brandLook .studyHome.studyHome .shGo.is-white {
+  background: #fff !important;
+  color: var(--bl-blue) !important;
+}
+body.brandLook .studyHome.studyHome .shGo.is-small {
+  font-size: 15px !important;
+  padding: 7px 14px !important;
+}
+body.brandLook .studyHome.studyHome .shGo.is-skill {
+  background: var(--bl-blue) !important;
+}
+/* continue card: the guide's 2px blue feature box */
+body.brandLook .studyHome.studyHome .shCont {
+  background: var(--bl-lav-l) !important;
+  border: 2px solid var(--bl-blue) !important;
+  border-radius: 24px !important;
+  box-shadow: none !important;
+  padding: 20px 24px !important;
+}
+body.brandLook .studyHome.studyHome .shCont.is-start {
+  background: #fff !important;
+}
+/* skill cards: white rounded boxes, coloured number circle */
+body.brandLook .studyHome.studyHome .shSkill {
+  background: #fff !important;
+  border: 1px solid var(--bl-line) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+body.brandLook .studyHome.studyHome .shSkill.is-open {
+  border-color: var(--bl-line-strong) !important;
+}
+body.brandLook .studyHome.studyHome .shSkillHead {
+  background: #fff !important;
+  color: var(--bl-ink) !important;
+  padding: 16px 20px !important;
+}
+body.brandLook .studyHome.studyHome .shSkillHead:hover {
+  background: var(--bl-lav-l) !important;
+}
+body.brandLook .studyHome.studyHome .shSkill.is-open > .shSkillHead {
+  border-bottom: 1px solid var(--bl-line) !important;
+}
+body.brandLook .studyHome.studyHome .shSkillNum {
+  width: 52px !important;
+  height: 52px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  font-family: 'Noto Sans', var(--bl-font) !important;
+}
+body.brandLook .studyHome.studyHome .shSkillName {
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  color: var(--bl-ink) !important;
+  line-height: 1.3 !important;
+}
+body.brandLook .studyHome.studyHome .shSkillLine {
+  color: var(--bl-mute) !important;
+  font-weight: 400 !important;
+  font-size: 16px !important;
+}
+body.brandLook .studyHome.studyHome .shChip {
+  border: 1px solid var(--bl-line) !important;
+  border-radius: 999px !important;
+  padding: 0 10px !important;
+  font-weight: 600 !important;
+  background: var(--bl-lav-l) !important;
+  color: var(--bl-blue-d) !important;
+}
+body.brandLook .studyHome.studyHome .shChip.is-hot {
+  background: var(--bl-yellow) !important;
+  color: var(--bl-ink) !important;
+  border-color: var(--bl-ink) !important;
+}
+body.brandLook .studyHome.studyHome .shChev {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--bl-blue) !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+}
+body.brandLook .studyHome.studyHome .shPick {
+  border: 2px solid var(--bl-blue) !important;
+  border-radius: 16px !important;
+  background: var(--bl-lav-l) !important;
+}
+body.brandLook .studyHome.studyHome .shN {
+  border-radius: 50% !important;
+}
+body.brandLook .studyHome.studyHome .shMore > * {
+  border-radius: 16px !important;
+}
+
+/* ================================================================ SPEAKING + WRITING: page frames */
+body.brandLook .writingGuidePage.writingGuidePage {
+  background: #fff !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body.brandLook .writingGuideAmbient,
+body.brandLook .wlpAccentRule {
+  display: none !important;
+}
+
+/* Speaking (new journey) runs on tokens: swap them for the guide's. */
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme,
+body.brandLook.speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay,
+body.brandLook.speakingV2Body .answerReviewOverlay.answerReviewOverlay.answerReviewOverlay,
+body.brandLook.speakingV2Body .scriptReviewOverlay.scriptReviewOverlay.scriptReviewOverlay,
+body.brandLook.speakingV2Body .loadingModalOverlay.loadingModalOverlay.loadingModalOverlay,
+body.brandLook.speakingV2Body .questionCountdownOverlay.questionCountdownOverlay,
+body.brandLook.speakingV2Body .fullExamOverlay.fullExamOverlay {
+  --c-paper: #ffffff;
+  --c-white: #ffffff;
+  --c-ink: #1a1a1c;
+  --c-ink-2: #333333;
+  --c-muted: #595959;
+  --c-line: #dcdce4;
+  --c-line-strong: #7f7f7f;
+  --c-soft: #eef4fc;
+  --c-blue-tint: #eef4fc;
+  --c-blue-line: #d9e6f7;
+  --c-r-sm: 8px;
+  --c-r: 16px;
+  --c-r-lg: 24px;
+  --c-r-pill: 999px;
+  --cl-font: 'Noto Sans Thai', 'Noto Sans', system-ui, sans-serif;
+}
+body.brandLook .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme {
+  background: #fff !important;
+  border-top: 0 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ---------------------------------------------------------------- shared hub (Speaking + Writing)
+   Intro: yellow pill kicker, big ink title. Path: plain line, round numbers, white rounded cards. */
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .wlpKicker {
+  display: inline-flex !important;
+  width: fit-content !important;
+  align-items: center !important;
+  background: var(--bl-yellow) !important;
+  color: var(--bl-ink) !important;
+  border: 1px solid var(--bl-ink) !important;
+  border-radius: 999px !important;
+  padding: 2px 14px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+  margin: 0 0 14px !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .writingGuideHubH1 {
+  color: var(--bl-ink) !important;
+  font-size: clamp(30px, 3.4vw, 40px) !important;
+  line-height: 1.45 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-shadow: none !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .writingGuideHubLead {
+  color: var(--bl-txt) !important;
+  font-size: 17px !important;
+  line-height: 1.75 !important;
+  font-weight: 400 !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .placementEntryCard {
+  background: var(--bl-lav-l) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  padding: 16px 20px !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .wgTicketPathBoard {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .wgTicketPath::before {
+  background: var(--bl-line) !important;
+  width: 2px !important;
+  left: 13px !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .wgTicketPathNode {
+  width: 28px !important;
+  height: 28px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--bl-blue) !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 4px #fff !important;
+  font: 700 13px/1 'Noto Sans', sans-serif !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .wgTicketPathStep.is-done .wgTicketPathNode {
+  background: #137a4b !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .wgTicketPathStep.is-locked .wgTicketPathNode {
+  background: var(--bl-line-strong) !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .wgTicket {
+  background: #fff !important;
+  color: var(--bl-ink) !important;
+  border: 1px solid var(--bl-line) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  padding: 16px !important;
+  transform: none !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .wgTicket:hover {
+  border-color: var(--bl-blue) !important;
+  background: #fff !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .wgTicketStamp {
+  width: 56px !important;
+  height: 56px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--bl-lav) !important;
+  color: var(--bl-blue) !important;
+  font-size: 1.45rem !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .wgTicketTitleRow strong {
+  color: var(--bl-ink) !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .wgTicketBadge {
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--bl-blue) !important;
+  color: #fff !important;
+  padding: 1px 10px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .wgTicketSub {
+  color: var(--bl-mute) !important;
+  font-size: 15px !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .wgTicket span.wgTicketGo,
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .wgTicketGo {
+  background: var(--bl-blue) !important;
+  color: #fff !important;
+  border: 2px solid var(--bl-blue) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  padding: 7px 14px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+body.brandLook :is(.writingGuidePage, .speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme) .wgTicket:hover .wgTicketGo {
+  background: var(--bl-blue-d) !important;
+  text-decoration: underline !important;
+}
+
+/* ---------------------------------------------------------------- Speaking hub (วันนี้) */
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2TodayHead {
+  border-bottom: 1px solid var(--bl-line) !important;
+  padding-bottom: 8px !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2TodayHead h2 {
+  font-size: 32px !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  color: var(--bl-ink) !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2TodayCard {
+  background: var(--bl-lav-l) !important;
+  border: 2px solid var(--bl-blue) !important;
+  border-radius: 24px !important;
+  padding: 22px 26px !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2TodayCard h3 {
+  font-weight: 700 !important;
+  color: var(--bl-ink) !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Eyebrow {
+  display: inline-block !important;
+  background: var(--bl-blue) !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  padding: 1px 12px !important;
+  font-size: 13px !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Box {
+  border: 1px solid var(--bl-line) !important;
+  border-radius: 16px !important;
+  padding: 16px 18px !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Box h4 {
+  border-left: 0 !important;
+  padding-left: 0 !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: var(--bl-ink) !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Chip {
+  border: 1px solid var(--bl-ink) !important;
+  border-radius: 999px !important;
+  padding: 1px 12px !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Bars span {
+  border-radius: 8px 8px 0 0 !important;
+  background: var(--bl-lav) !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Bars span.is-last {
+  background: var(--bl-blue) !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2ChooseOwn {
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  color: var(--bl-ink) !important;
+}
+
+/* Speaking + overlays: the journey's main buttons (เริ่ม, ถัดไป …) as the guide's blue button. */
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2StartBtn,
+body.brandLook .v2LiveBar.v2LiveBar .v2NextBtn {
+  border: 2px solid var(--bl-blue) !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  padding: 11px 22px !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2StartBtn:hover {
+  background: var(--bl-blue-d) !important;
+  text-decoration: underline !important;
+}
+
+/* ---------------------------------------------------------------- Speaking: rounded corners back
+   SpeakingJourneyV2.css squares every box / button / chip (2px). Same element list, guide radii. */
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme :is(
+  section, article, aside, details, [class*="Card"], [class*="card"], [class*="Panel"], [class*="panel"],
+  [class*="Box"], [class*="box"], [class*="Ticket"], [class*="Item"], [class*="Group"], [class*="Gate"],
+  [class*="Section"], [class*="section"]
+) {
+  border-radius: 16px !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme :is(
+  button, a, input, textarea, select, summary, [class*="Btn"], [class*="Header"], [class*="Stamp"]
+) {
+  border-radius: 8px !important;
+}
+/* pills: small inline labels only ("Stage" contains "tag", so match whole words, not substrings) */
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme :is(span, small, em, b, strong, mark, label, a, button):is(
+  [class*="Chip"], [class*="chip"], [class*="Pill"], [class*="pill"], [class*="Badge"], [class*="badge"],
+  [class$="Tag"], [class*="Tag "], [class*="-tag"], [class*="tag-"]
+):not([class*="Chips"]):not([class*="chips"]) {
+  border-radius: 999px !important;
+}
+body.brandLook.speakingV2Body :is(.expectedScoreOverlay, .answerReviewOverlay, .scriptReviewOverlay, .loadingModalOverlay).expectedScoreOverlay,
+body.brandLook.speakingV2Body .answerReviewOverlay.answerReviewOverlay.answerReviewOverlay :is(button),
+body.brandLook.speakingV2Body .scriptReviewOverlay.scriptReviewOverlay.scriptReviewOverlay :is(button),
+body.brandLook.speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay :is(button) {
+  border-radius: 8px !important;
+}
+/* modals: rounded white card, hairline, no blue top strip */
+body.brandLook.speakingV2Body .expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay .expectedScoreCard,
+body.brandLook.speakingV2Body .answerReviewOverlay.answerReviewOverlay.answerReviewOverlay .answerReviewCard,
+body.brandLook.speakingV2Body .scriptReviewOverlay.scriptReviewOverlay.scriptReviewOverlay .scriptReviewCard,
+body.brandLook.speakingV2Body .loadingModalOverlay.loadingModalOverlay.loadingModalOverlay .loadingModalCard {
+  border-radius: 24px !important;
+  border: 1px solid var(--bl-line) !important;
+  border-top: 1px solid var(--bl-line) !important;
+  overflow: hidden;
+}
+/* hub intro: no blue rule; list as separate rounded cards (same as Writing) */
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .writingGuideHubIntro {
+  border-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicketPath {
+  gap: 12px !important;
+  padding-left: 0 !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicketPath::before {
+  display: none !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicketPathStep {
+  border-bottom: 0 !important;
+  padding-left: 0 !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .wgTicketPathNode {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  box-shadow: none !important;
+  font-size: 15px !important;
+}
+/* repeat-mistake card + habit gate: keep the red, guide shape */
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme :is(.mistakeReminder, .habitGate) {
+  border: 2px solid #c9302c !important;
+  border-left-width: 2px !important;
+  border-radius: 24px !important;
+}
+
+/* ---------------------------------------------------------------- Speaking report */
+/* section headers and fold-outs: no thick blue left bar on a rounded box; guide accordion look */
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .rptSectionHeader,
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme details > summary {
+  border-left: 0 !important;
+  border-radius: 12px !important;
+  background: var(--bl-lav-l) !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme details > summary {
+  background: #fff !important;
+  border: 1px solid var(--bl-line) !important;
+  color: var(--bl-ink) !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme details > summary:hover {
+  background: var(--bl-lav-l) !important;
+}
+/* habit gate: the "locked" line as a calm lavender note instead of a black bar */
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .habitGateLocked {
+  background: var(--bl-lav) !important;
+  color: var(--bl-ink) !important;
+  border-radius: 12px !important;
+}
+/* score table: rounded frame, round numbers, guide pills */
+body.brandLook .speakingV2 .stb.stb.stb.stb.stb {
+  border-radius: 24px !important;
+  border: 1px solid var(--bl-line) !important;
+  border-top: 1px solid var(--bl-line) !important;
+}
+body.brandLook .speakingV2 .stb.stb.stb.stb.stb .stbLabel span {
+  border-radius: 999px !important;
+  padding: 1px 12px !important;
+}
+body.brandLook .speakingV2 .stb.stb.stb.stb.stb .stbBand,
+body.brandLook .speakingV2 .stb.stb.stb.stb.stb .stbTarget {
+  border-radius: 12px !important;
+}
+body.brandLook .speakingV2 .stb.stb.stb.stb.stb .stbGrid {
+  border-radius: 16px !important;
+  overflow: hidden !important;
+}
+body.brandLook .speakingV2 .stb.stb.stb.stb.stb .stbBar,
+body.brandLook .speakingV2 .stb.stb.stb.stb.stb .stbBar i {
+  border-radius: 999px !important;
+}
+body.brandLook .speakingV2 .stb.stb.stb.stb.stb .stbNum {
+  border-radius: 50% !important;
+}
+body.brandLook .speakingV2 .stb.stb.stb.stb.stb .stbSentences ol {
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  border-color: var(--bl-line) !important;
+}
+
+/* ================================================================ WRITING: builder + pages */
+/* primary actions (ตรวจคำตอบ, เข้าใจแล้ว เริ่มเขียน, ดูข้อสอบล่าสุด): the guide's blue button */
+body.brandLook .writingGuidePage :is(.wlpBtn.wlpBtn-primary, .wgBentoCta, .wgb2TutorialClose).wlpBtn-primary,
+body.brandLook .writingGuidePage .wlpBtn.wlpBtn.wlpBtn-primary,
+body.brandLook .writingGuidePage .wgBentoCta.wgBentoCta,
+body.brandLook .writingGuidePage .wgb2TutorialClose.wgb2TutorialClose {
+  background: var(--bl-blue) !important;
+  color: #fff !important;
+  border: 2px solid var(--bl-blue) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+  transform: none !important;
+}
+body.brandLook .writingGuidePage .wlpBtn.wlpBtn.wlpBtn-primary:hover,
+body.brandLook .writingGuidePage .wgBentoCta.wgBentoCta:hover,
+body.brandLook .writingGuidePage .wgb2TutorialClose.wgb2TutorialClose:hover {
+  background: var(--bl-blue-d) !important;
+  text-decoration: underline !important;
+}
+body.brandLook .writingGuidePage .wlpBtn.wlpBtn.wlpBtn-primary:disabled {
+  background: var(--bl-line) !important;
+  border-color: var(--bl-line) !important;
+  color: var(--bl-mute) !important;
+}
+/* other wlp buttons (กลับ, ข้าม …): white with blue outline */
+body.brandLook .writingGuidePage .wlpBtn.wlpBtn:not(.wlpBtn-primary) {
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+/* ตัวช่วย: ghost button */
+body.brandLook .writingGuidePage .writingGuideHelperBtn.writingGuideHelperBtn {
+  background: #fff !important;
+  color: var(--bl-blue) !important;
+  border: 2px solid var(--bl-blue) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+/* step rail (Intro → Overview → Body 1 → Body 2): blue pill for the step you're on, round numbers */
+body.brandLook .writingGuidePage .wgbRailStep.wgbRailStep {
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+body.brandLook .writingGuidePage .wgbRailStep.wgbRailStep.is-current {
+  background: var(--bl-blue) !important;
+  color: #fff !important;
+  border-color: var(--bl-blue) !important;
+}
+body.brandLook .writingGuidePage .wgbRailDot.wgbRailDot,
+body.brandLook .writingGuidePage .wgbCoachAvatar.wgbCoachAvatar,
+body.brandLook .writingGuidePage .wgb2TutorialNum.wgb2TutorialNum {
+  border-radius: 50% !important;
+}
+body.brandLook .writingGuidePage .wgbRailStep.is-current .wgbRailDot.wgbRailDot {
+  background: #fff !important;
+  color: var(--bl-blue) !important;
+}
+body.brandLook .writingGuidePage .wgb2PunctBtn.wgb2PunctBtn {
+  border-radius: 8px !important;
+}
+/* "how this drill works" pop-up: rounded white card */
+body.brandLook .writingGuidePage .wgb2TutorialCard.wgb2TutorialCard {
+  border-radius: 24px !important;
+  border: 1px solid var(--bl-line) !important;
+  box-shadow: none !important;
+}
+body.brandLook .writingGuidePage .wgb2TutorialStep.wgb2TutorialStep {
+  border-radius: 12px !important;
+}
+/* recommended-drill card: lavender rounded box instead of the yellow fade */
+body.brandLook .writingGuidePage .wgRecommendCard.wgRecommendCard {
+  background: var(--bl-lav-l) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+body.brandLook .writingGuidePage .wgRecommendBadge.wgRecommendBadge {
+  border-radius: 999px !important;
+}
+body.brandLook .writingGuidePage .wgRecommendStamp.wgRecommendStamp {
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--bl-lav) !important;
+}
+/* inputs and selects in the builders: rounded, hairline, blue focus */
+body.brandLook .writingGuidePage :is(input[type='text'], input:not([type]), select, textarea) {
+  border-radius: 8px !important;
+}
+
+/* ---------------------------------------------------------------- Speaking: pop-ups + live screen */
+body.brandLook.speakingV2Body :is(.expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay, .answerReviewOverlay.answerReviewOverlay.answerReviewOverlay, .scriptReviewOverlay.scriptReviewOverlay.scriptReviewOverlay, .loadingModalOverlay.loadingModalOverlay.loadingModalOverlay) :is(div, section, aside) {
+  border-radius: 12px !important;
+}
+body.brandLook.speakingV2Body :is(.expectedScoreOverlay.expectedScoreOverlay.expectedScoreOverlay, .answerReviewOverlay.answerReviewOverlay.answerReviewOverlay, .scriptReviewOverlay.scriptReviewOverlay.scriptReviewOverlay, .loadingModalOverlay.loadingModalOverlay.loadingModalOverlay) :is(.expectedScoreEyebrow, .examLaunchEyebrow, .answerReviewEyebrow, .scriptReviewEyebrow) {
+  border-radius: 999px !important;
+  padding: 2px 12px !important;
+}
+body.brandLook.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchQuestion,
+body.brandLook.speakingV2Body .v2LoadingOverlay.v2LoadingOverlay .v2LoadingFact {
+  border: 1px solid #ecd98f !important;
+  border-radius: 12px !important;
+}
+body.brandLook.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchCard,
+body.brandLook.speakingV2Body .v2LoadingOverlay.v2LoadingOverlay .v2LoadingCard {
+  border-radius: 24px !important;
+}
+/* P'Doy's sample clip panel */
+body.brandLook .speakingP2SamplePanel.speakingP2SamplePanel {
+  border: 1px solid var(--bl-line) !important;
+  border-radius: 24px !important;
+  box-shadow: none !important;
+  background: var(--bl-lav-l) !important;
+}
+body.brandLook .speakingP2SamplePlayRing.speakingP2SamplePlayRing {
+  border-radius: 50% !important;
+  border: 0 !important;
+  background: #fff !important;
+  color: var(--bl-blue) !important;
+}
+/* live screen: word-count chip + bottom bar buttons */
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme .v2Length {
+  border-radius: 999px !important;
+  border-color: var(--bl-line) !important;
+  padding: 2px 12px !important;
+}
+body.brandLook.speakingV2Body .v2LiveBar.v2LiveBar .v2RedoBtn {
+  border-radius: 8px !important;
+  border: 2px solid var(--bl-blue) !important;
+  color: var(--bl-blue) !important;
+  background: #fff !important;
+}
+/* pop-up cards that had a thick blue top strip: plain rounded cards */
+body.brandLook.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchCard,
+body.brandLook.speakingV2Body .v2LoadingOverlay.v2LoadingOverlay.v2LoadingOverlay .v2LoadingCard,
+body.brandLook.speakingV2Body .questionCountdownOverlay.questionCountdownOverlay.questionCountdownOverlay.questionCountdownOverlay .questionCountdownCard {
+  border: 1px solid var(--bl-line) !important;
+  border-top: 1px solid var(--bl-line) !important;
+  border-radius: 24px !important;
+  overflow: hidden;
+}
+body.brandLook.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchEyebrow {
+  border-radius: 999px !important;
+  padding: 2px 12px !important;
+}
+body.brandLook.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchSteps {
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+body.brandLook.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay.examLaunchOverlay :is(.examLaunchPrimaryBtn, .examLaunchGhostBtn) {
+  border-radius: 8px !important;
+}
+body.brandLook.speakingV2Body .examLaunchOverlay.examLaunchOverlay.examLaunchOverlay.examLaunchOverlay .examLaunchStepMark {
+  border-radius: 50% !important;
+}
+body.brandLook .speakingV2.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme.speakingFlowTheme :is(.v2Watch, .reportStickyBar) {
+  border-top-width: 1px !important;
+  border-top-color: var(--bl-line) !important;
+}
+
+/* ---------------------------------------------------------------- phones: top menu = one sideways row */
+@media (max-width: 860px) {
+  body.brandLook .workspace .topbar.topbar {
+    padding: 10px 16px 0 !important;
+    gap: 4px !important;
+  }
+  body.brandLook .workspace .topbar.topbar > div:first-child {
+    padding-bottom: 0 !important;
+  }
+  body.brandLook .workspace .topbar .headerActions.headerActions {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    align-items: center !important;
+    scrollbar-width: none;
+    gap: 8px !important;
+  }
+  body.brandLook .workspace .topbar .pageSwitch.pageSwitch {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    width: auto !important;
+  }
+  body.brandLook .workspace .topbar .pageSwitch.pageSwitch button {
+    width: auto !important;
+    min-height: 0 !important;
+    flex: none !important;
+    padding: 10px 9px 11px !important;
+  }
+  body.brandLook .workspace .topbar .headerActions > button.secondary {
+    width: auto !important;
+    flex: none !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+  }
+}
+
+/* home: the small boxes (other skills in progress, bottom links) */
+body.brandLook .studyHome.studyHome .shOthers li,
+body.brandLook .studyHome.studyHome .shMini.shMini {
+  border: 1px solid var(--bl-line) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+body.brandLook .studyHome.studyHome .shMini.shMini:hover {
+  border-color: var(--bl-blue) !important;
+}

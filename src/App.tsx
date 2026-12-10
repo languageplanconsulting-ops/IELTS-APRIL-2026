@@ -352,6 +352,10 @@ import {
   reportKeyFromAnswers,
   type CoachedRetryContext
 } from './speakingCoachedRetryLogic'
+import { BRAND_LOOK_PAGES, ensureBrandLookFont, readBrandLookOff, writeBrandLookOff } from './brandLook/brandLook'
+// Keep these two style imports LAST: the brand look must load after every other style file.
+import './brandLook/BrandLook.generated.css'
+import './brandLook/BrandLook.css'
 
 const LISTENING_BUILDER_EXAM_SETS = [
   CAMBRIDGE_10_SECTION_2_EXAM_SET,
@@ -7597,6 +7601,10 @@ function App() {
   const [authSession, setAuthSession] = useState<AuthSession | null>(null)
   // New Speaking journey (Dec 2026): admins only until the owner releases it in src/featureFlags.ts.
   const isSpeakingV2 = canUseFeature('speakingJourneyV2', authSession?.role)
+  // Brand look (Visit Japan Web style in English Plan colours): admin-only preview on Home, Speaking
+  // and Writing. The top-bar switch flips an admin back to the old look to compare.
+  const canSeeBrandLook = canUseFeature('brandLook', authSession?.role)
+  const [brandLookOff, setBrandLookOff] = useState(readBrandLookOff)
   // One rule line on each mistake + red "ผิดซ้ำ" warning (admin-only until the owner approves).
   const canSeeMistakeRules = canUseFeature('speakingMistakeRules', authSession?.role)
   // New logged-in home "วันนี้อยากฝึกอะไรครับ?" (students + admins; trial accounts keep their own home).
@@ -19483,6 +19491,15 @@ function App() {
     }
   }, [isSpeakingV2, activePage, attemptStage])
 
+  useEffect(() => {
+    const on = canSeeBrandLook && !brandLookOff && (BRAND_LOOK_PAGES as readonly string[]).includes(activePage)
+    if (on) ensureBrandLookFont()
+    document.body.classList.toggle('brandLook', on)
+    return () => {
+      document.body.classList.remove('brandLook')
+    }
+  }, [canSeeBrandLook, brandLookOff, activePage])
+
   const handleTopicBankGridKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowRight' && event.key !== 'ArrowUp' && event.key !== 'ArrowLeft')
       return
@@ -24402,6 +24419,20 @@ function App() {
           {authSession?.role === 'student' && (
             <button type="button" className="secondary" onClick={updateCreditProfileName}>
               Edit Name
+            </button>
+          )}
+          {canSeeBrandLook && (
+            <button
+              type="button"
+              className="secondary brandLookSwitch"
+              aria-pressed={!brandLookOff}
+              title="ดีไซน์ใหม่ (เห็นเฉพาะแอดมิน) · กดเพื่อสลับกับแบบเดิม"
+              onClick={() => {
+                writeBrandLookOff(!brandLookOff)
+                setBrandLookOff(!brandLookOff)
+              }}
+            >
+              {brandLookOff ? 'ดีไซน์เดิม' : 'ดีไซน์ใหม่'}
             </button>
           )}
           <button type="button" className="secondary" onClick={handleLogout}>

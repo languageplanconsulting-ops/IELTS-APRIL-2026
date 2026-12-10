@@ -10,7 +10,7 @@
 
 export type FeatureAudience = 'off' | 'admin' | 'everyone'
 
-export type FeatureName = 'speakingCoachedRetry' | 'speakingJourneyV2' | 'speakingMistakeRules' | 'studyHome'
+export type FeatureName = 'speakingCoachedRetry' | 'speakingJourneyV2' | 'speakingMistakeRules' | 'studyHome' | 'brandLook'
 
 export const FEATURE_AUDIENCE: Record<FeatureName, FeatureAudience> = {
   /** ซ้อมแก้: coached second try after a Speaking report (Dec 2026). */
@@ -23,7 +23,10 @@ export const FEATURE_AUDIENCE: Record<FeatureName, FeatureAudience> = {
   /** Logged-in home "วันนี้อยากฝึกอะไรครับ?": ทำต่อจากครั้งที่แล้ว + one drop-down card per skill,
    *  locks for skills outside the student's course. Released 8 Dec 2026 (owner asked to deploy).
    *  Set to 'off' to bring back the old 7-button home. */
-  studyHome: 'everyone'
+  studyHome: 'everyone',
+  /** Brand look: Visit Japan Web–style redesign in English Plan colours on Home, Speaking and
+   *  Writing (Dec 2026). Admins can flip back to the old look with the switch in the top bar. */
+  brandLook: 'admin'
 }
 
 export const canUseFeature = (feature: FeatureName, role: string | null | undefined) => {
