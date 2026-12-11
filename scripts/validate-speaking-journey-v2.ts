@@ -121,9 +121,11 @@ for (const id of ['band5', 'band55', 'band6', 'band65', 'band7', 'band75', 'band
 }
 assert.deepEqual(bandTipsFor('explore'), [], '"Just testing" has no band tips.')
 assert.equal(Object.keys(SPEAKING_BAND_TIPS).length, 8)
-// Part 3 passive is part of the Band 7+ rule, so each of those bands shows one.
-for (const id of ['band7', 'band75', 'band8', 'band85']) {
-  assert.ok(bandTipsFor(id)[0].examples.some((example) => /passive/.test(example.note || '')), `${id}: a Part 3 passive example`)
+// The class does not teach passive voice as a point, so no band asks for it (CLAUDE.md → Speaking).
+for (const id of Object.keys(SPEAKING_BAND_TIPS)) {
+  for (const group of bandTipsFor(id)) {
+    assert.ok(!group.points.some((point) => /passive/i.test(point)), `${id} ${group.skill}: no passive-voice requirement`)
+  }
 }
 
 // ── "ทำไมได้ band นี้" table: real counts, each sentence once ──────────────────────────────
@@ -155,7 +157,7 @@ assert.equal(shortQuote('one two three four five six seven eight nine ten'), 'on
       requiredTicks: [
         { requirement: 'เชื่อมประโยคด้วย because / which', isMet: true, evidence: ['because my province is famous', 'famous in elephant'] },
         { requirement: 'มี grammar error 4-5 ครั้ง แต่ยังเข้าใจได้', isMet: true, evidence: [] },
-        { requirement: 'ใช้ passive ได้ถูก', isMet: false, evidence: [] }
+        { requirement: 'ใช้ conditionals ได้ถูก', isMet: false, evidence: [] }
       ],
       plusOneChecklist: [
         { originalText: 'my hometown is famous in elephant', improvedText: 'my hometown is famous for elephants', isPersonalized: true },
@@ -198,7 +200,7 @@ assert.equal(shortQuote('one two three four five six seven eight nine ten'), 'on
   const [grammar, lexical, fluency] = table.rows
   assert.equal(grammar.down.lines[0], 'ผิด 3 จุด', 'Word-choice mistakes count under Vocabulary, not Grammar.')
   assert.deepEqual(grammar.down.chips[0], { label: '-s', count: 2 })
-  assert.ok(grammar.down.lines.includes('ยังไม่ถึง: ใช้ passive ได้ถูก'))
+  assert.ok(grammar.down.lines.includes('ยังไม่ถึง: ใช้ conditionals ได้ถูก'))
   assert.equal(grammar.done.length, 1, 'The "4-5 errors" tick is never shown as done.')
   assert.equal(grammar.done[0].quote, 'because my province is famous', 'Evidence that is a mistake is never quoted as proof.')
   assert.equal(lexical.down.lines[0], 'เลือกคำผิด 1 จุด')

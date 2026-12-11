@@ -122,8 +122,12 @@ extra clause tacked on (no `presenting …`, `allowing … to be identified`,
 
 Every Speaking recommendation teaches what P'Doy teaches in the Speaking class
 ("SPEAKING INTENSIVE FOR IELTS" on Thinkific) — 100%, nothing less, nothing more.
-The class is the 29 study sheets in `public/speaking-course-docs/` (text copy:
-`scripts/fixtures/speaking-class-sheets.txt`). Enforced by
+The class is the course's 29 study sheets (the PDFs in `public/speaking-course-docs/`,
+offered as lesson downloads on the course page). The repo is public and the course is
+paid, so never commit the sheets' text: the check uses
+`scripts/fixtures/speaking-class-allowlist.json`, which holds only the exact
+phrases the app quotes. To add a phrase, check it word-for-word on the sheet, then
+add it to the allowlist. Enforced by
 `npm run verify:speaking-class`, which runs as part of `npm run build`.
 
 - The technique list lives in `server/speakingClassTechniques.mjs`: Part 1
@@ -146,5 +150,7 @@ The class is the 29 study sheets in `public/speaking-course-docs/` (text copy:
   `buildClassTechniquePromptBlock(…)`; AI rewrites must name a class `techniqueId`
   and are dropped otherwise (`filterClassRewrites`).
 - Grammar corrections of real mistakes are still allowed (📌 rules, mistake patterns).
-  Scoring rubrics are not recommendations and are unchanged.
+- Passive voice is not a class point: no rubric, checklist, band tip or coaching
+  line may require it (Part 3 included). A correct passive is never marked wrong,
+  and a wrong one is still corrected.
 - P'Doy's own sample-video phrase cards are her teaching and stay.

@@ -1,12 +1,13 @@
 // P'Doy's Speaking class — the ONLY techniques the app may recommend in Speaking.
 //
 // Source: the 29 study sheets of the Thinkific course "SPEAKING INTENSIVE FOR IELTS"
-// (slug 0-day-speaking-challenge-for-ielts), the same PDFs the app serves from
-// public/speaking-course-docs. Their text is in scripts/fixtures/speaking-class-sheets.txt.
+// (slug 0-day-speaking-challenge-for-ielts), the PDFs in public/speaking-course-docs. The
+// sheets are paid course material, so their text is never committed:
+// scripts/fixtures/speaking-class-allowlist.json holds only the exact phrases the app quotes.
 //
 // Rules (CLAUDE.md "Speaking — class techniques"):
 // - Every phrase and example below is copied from a sheet. `npm run verify:speaking-class`
-//   fails the build if one is not found in the sheet text.
+//   fails the build if one is not on the allowlist.
 // - Anything the app recommends in Speaking (phrase cards, band tips, P'Doy's
 //   Recommendation lines, next-focus lines, Part 3 coaching, AI rewrites) must come from here.
 // - Thai lines (`th`) translate the sheet's own heading; they add no new advice.

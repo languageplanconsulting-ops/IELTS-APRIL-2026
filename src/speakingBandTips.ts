@@ -180,13 +180,12 @@ export const SPEAKING_BAND_TIPS: Record<string, BandTipGroup[]> = {
       points: [
         'Remember to use Past / Present / Future',
         'เชื่อม 2 ความคิดด้วย because / although / whenever',
-        'พลาดเล็ก ๆ ได้ไม่เกิน 3 จุด',
-        'Part 3: มีประโยค passive ที่ถูก 1 ประโยค'
+        'พลาดเล็ก ๆ ได้ไม่เกิน 3 จุด'
       ],
       examples: [
         { en: 'Generally, I take a sky train to travel to work.' },
         { en: 'However, I drove myself here today because the location is not accessible by public transport.' },
-        { en: 'Anything that’s talked about a lot in our society is considered an emerging industry.', note: 'Part 3 · passive' }
+        { en: 'Although I was quite shy when I was younger, I took a lot of public speaking classes and I became more confident as I grew older.', note: 'Although' }
       ]
     },
     {
@@ -222,13 +221,11 @@ export const SPEAKING_BAND_TIPS: Record<string, BandTipGroup[]> = {
       points: [
         'have / has + V.3 = ทำแล้วในอดีต ตอนนี้ก็ทำอยู่ (for / since)',
         'have / has + been + V.ing = ทำอยู่นานแล้ว และจะทำต่อไป',
-        'พลาดเล็ก ๆ ไม่เกิน 2 จุด',
-        'Part 3: มีประโยค passive อย่างน้อย 1 ประโยค'
+        'พลาดเล็ก ๆ ไม่เกิน 2 จุด'
       ],
       examples: [
         { en: 'I have studied at university for 4 years.' },
-        { en: 'I have been working as a lawyer for 10 years now.' },
-        { en: 'There are many risks associated with starting a company.', note: 'Part 3 · passive' }
+        { en: 'I have been working as a lawyer for 10 years now.' }
       ]
     },
     {
@@ -264,14 +261,11 @@ export const SPEAKING_BAND_TIPS: Record<string, BandTipGroup[]> = {
       technique: 'p2-event-tenses',
       points: [
         'past simple + past continuous + past perfect (had + V.3)',
-        'ใช้ V.2, have + V.3 และประโยคเชื่อมได้ถูกทั้งหมด',
-        'Part 3: มีประโยค passive ที่ถูก 2 ประโยค'
+        'ใช้ V.2, have + V.3 และประโยคเชื่อมได้ถูกทั้งหมด'
       ],
       examples: [
         { en: 'I had worked for the company for 3 years when this happened.' },
-        { en: 'I was drinking coffee at a park, then a guy asked me for my money.' },
-        { en: 'Anything that’s talked about a lot in our society is considered an emerging industry.', note: 'Part 3 · passive' },
-        { en: 'There are many risks associated with starting a company.', note: 'Part 3 · passive' }
+        { en: 'I was drinking coffee at a park, then a guy asked me for my money.' }
       ]
     },
     {
@@ -305,13 +299,11 @@ export const SPEAKING_BAND_TIPS: Record<string, BandTipGroup[]> = {
       title: 'Basic if-clause: If / Assuming that / Unless',
       technique: 'f-if-clause',
       points: [
-        'If / Assuming that / Unless + ประโยค, S + will / would + V.inf',
-        'Part 3: มีประโยค passive ที่ถูก 2–3 ประโยค'
+        'If / Assuming that / Unless + ประโยค, S + will / would + V.inf'
       ],
       examples: [
         { en: 'If I have the opportunity to study abroad, I would definitely take it because it would be an excellent way for me to improve my English.' },
-        { en: 'Unless I pass my IELTS this time, I won’t be able to pursue my master’s in the UK.' },
-        { en: 'I think that people are more impatient nowadays because they are surrounded by things that are changing really fast in the digital world.', note: 'Part 3 · passive' }
+        { en: 'Unless I pass my IELTS this time, I won’t be able to pursue my master’s in the UK.' }
       ]
     },
     {

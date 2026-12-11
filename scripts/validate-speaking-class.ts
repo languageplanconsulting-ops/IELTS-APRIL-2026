@@ -1,9 +1,10 @@
 /**
  * Speaking recommendations = P'Doy's class, nothing more, nothing less.
  *
- * Fails the build when the app recommends a Speaking phrase or example that is not in the
- * class study sheets (scripts/fixtures/speaking-class-sheets.txt, the text of
- * public/speaking-course-docs/*.pdf), or uses advice the class does not teach.
+ * Fails the build when the app recommends a Speaking phrase or example that is not on the
+ * allowlist of class-sheet phrases (scripts/fixtures/speaking-class-allowlist.json — only the
+ * exact phrases the app quotes, never the sheet text: the course is paid and the repo is
+ * public), or uses advice the class does not teach (incl. a passive-voice requirement).
  * Rules: CLAUDE.md → "Speaking — class techniques". Run: npm run verify:speaking-class
  */
 import { readFileSync } from 'node:fs'
@@ -32,7 +33,7 @@ const check = (ok: boolean, message: string) => {
   if (!ok) fail(message)
 }
 
-// ── The sheet text ────────────────────────────────────────────────────────────────
+// ── The allowlist of class-sheet phrases ──────────────────────────────────────────
 export const normalize = (value: string) =>
   String(value || '')
     .toLowerCase()
@@ -42,25 +43,39 @@ export const normalize = (value: string) =>
     .replace(/\s+/g, ' ')
     .replace(/-\s+/g, '-')
     .trim()
-
-const rawSheets = readFileSync(join(root, 'scripts/fixtures/speaking-class-sheets.txt'), 'utf8')
+type Allowlist = { sheets: Record<string, { title: string; phrases: string[] }> }
+const allowlist = JSON.parse(
+  readFileSync(join(root, 'scripts/fixtures/speaking-class-allowlist.json'), 'utf8')
+) as Allowlist
+// Phrases are joined with a separator so a check can never match across two of them.
+const SEP = ' ¦ '
 const sheetText: Record<string, string> = {}
-for (const block of rawSheets.split(/^=== /m).slice(1)) {
-  const doc = block.slice(0, block.indexOf(' '))
-  sheetText[doc] = normalize(block.slice(block.indexOf('\n') + 1))
+for (const [doc, entry] of Object.entries(allowlist.sheets)) {
+  sheetText[doc] = SEP + entry.phrases.map((phrase) => normalize(phrase)).join(SEP) + SEP
 }
-const corpus = Object.values(sheetText).join(' ')
-// Headings in the PDFs lose their spaces ("WHENITCOMESTO..."), so also compare without spaces.
+const corpus = Object.values(sheetText).join('')
+// Sheet headings lose their spaces ("WHENITCOMESTO..."), so also compare without spaces.
 const squash = (value: string) => value.replace(/ /g, '')
 const corpusSquashed = squash(corpus)
 const textHas = (text: string, value: string) => {
   const needle = normalize(value)
   return text.includes(needle) || squash(text).includes(squash(needle))
 }
-check(Object.keys(sheetText).length === 29, `expected 29 sheets in the fixture, found ${Object.keys(sheetText).length}`)
+const knownDocs = new Set(Object.values(SPEAKING_CLASS_SHEETS).map((sheet) => sheet.doc))
+for (const [doc, entry] of Object.entries(allowlist.sheets)) {
+  check(knownDocs.has(doc), `allowlist: "${doc}" is not one of the class sheets in SPEAKING_CLASS_SHEETS`)
+  for (const phrase of entry.phrases) {
+    check(phrase.length <= 240, `allowlist ${doc}: one quoted phrase or sentence only, not sheet text: "${phrase.slice(0, 60)}…"`)
+  }
+}
 
 const hasThai = (value: string) => /[฀-๿]/.test(value)
-const inCorpus = (value: string) => corpus.includes(normalize(value)) || corpusSquashed.includes(squash(normalize(value)))
+const quoted = new Set<string>()
+const inCorpus = (value: string) => {
+  const ok = corpus.includes(normalize(value)) || corpusSquashed.includes(squash(normalize(value)))
+  if (ok) quoted.add(squash(normalize(value)))
+  return ok
+}
 
 /** The English pieces of a pattern like "I used to… However, I…." or "located in/ situated in". */
 export const phraseFragments = (phrase: string) =>
@@ -165,7 +180,10 @@ for (const [band, groups] of Object.entries(SPEAKING_BAND_TIPS)) {
     for (const example of group.examples) {
       check(inCorpus(example.en), `${where}: example is not word-for-word in the class sheets: "${example.en}"`)
     }
-    for (const point of group.points) checkAdvice(point, where)
+    for (const point of group.points) {
+      checkAdvice(point, where)
+      check(!/passive/i.test(point), `${where}: the class does not teach passive voice as a point: "${point}"`)
+    }
     checkAdvice(group.title, where)
   }
 }
@@ -175,6 +193,7 @@ for (const option of EXPECTED_SCORE_OPTIONS) {
     check(/^P'Doy's Recommendation: /.test(bullet.example), `${where}: must start with "P'Doy's Recommendation: "`)
     check(/["“][^"”]*[A-Za-z]/.test(bullet.example), `${where}: must quote a class phrase or sentence`)
     checkAdvice(bullet.example, where)
+    check(!/passive/i.test(String(bullet.point || '')), `${where}: the class does not teach passive voice as a point: "${bullet.point}"`)
   }
 }
 for (const [index, fact] of SPEAKING_LOADING_FACTS.entries()) {
@@ -195,6 +214,12 @@ for (const mode of ['part1', 'part2', 'part3', 'full']) {
   }
 }
 const serverSource = readFileSync(join(root, 'server/index.mjs'), 'utf8')
+// Passive voice is not a class point: no rubric, checklist or coaching may require it.
+for (const [pattern, label] of [
+  [/ต้องใช้ passive|ต้องมี passive|Use passive voice|\(Passive Voice\)|PASSIVE_VOICE_PART3_REQUIREMENTS|ให้เป็น Passive Voice/i, 'passive-voice requirement']
+] as const) {
+  check(!pattern.test(serverSource), `server/index.mjs: ${label} is back — the class does not teach passive voice as a point`)
+}
 for (const promptName of ['rubricPrompt', 'trialSpeakingRubricPrompt', 'fullMockWholeRubricPrompt', 'fullMockSection1Prompt', 'unlockRewritePrompt', 'transcriptAnnotationPrompt']) {
   const start = serverSource.indexOf(`const ${promptName} = `)
   const body = serverSource.slice(start, serverSource.indexOf('\n`', start))
@@ -211,6 +236,13 @@ const rewrites = filterClassRewrites([
 ])
 check(rewrites.length === 1, `filterClassRewrites keeps only class techniques (kept ${rewrites.length})`)
 check(rewrites[0]?.requirement === SPEAKING_CLASS_TECHNIQUES.find((item) => item.id === 'p1-used-to-however')?.th, 'rewrite label is the class line, not the model’s')
+
+// The allowlist holds only what the app quotes: drop phrases nothing uses any more.
+for (const [doc, entry] of Object.entries(allowlist.sheets)) {
+  for (const phrase of entry.phrases) {
+    check(quoted.has(squash(normalize(phrase))), `allowlist ${doc}: "${phrase}" is no longer quoted by the app — remove it`)
+  }
+}
 
 if (failures.length) {
   console.error(`✗ speaking class check: ${failures.length} problem(s) in ${checks} checks`)

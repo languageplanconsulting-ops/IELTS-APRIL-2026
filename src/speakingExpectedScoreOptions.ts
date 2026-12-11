@@ -103,7 +103,7 @@ export const EXPECTED_SCORE_OPTIONS: ExpectedScoreOption[] = [
     subtitle: 'Good',
     bullets: [
       {
-        point: 'Grammar: simple tense ต้องถูกต้อง ใช้ subordinating conjunction ได้ และยอมรับ grammar mistakes ที่ไม่รบกวนความเข้าใจได้ไม่เกิน 3 จุด ถ้าเป็น Part 3 ต้องมี passive ถูกต้องอย่างน้อย 1 ครั้ง',
+        point: 'Grammar: simple tense ต้องถูกต้อง ใช้ subordinating conjunction ได้ และยอมรับ grammar mistakes ที่ไม่รบกวนความเข้าใจได้ไม่เกิน 3 จุด',
         example: `P'Doy's Recommendation: ใช้ อดีต / ปัจจุบัน / อนาคต ในคำตอบเดียว เช่น "Generally, I take a sky train to travel to work. However, I drove myself here today because the location is not accessible by public transport." ใน Part 3 ใช้ประโยคแบบในชีท เช่น "manners should be taught before children go to school"`
       },
       {
@@ -122,7 +122,7 @@ export const EXPECTED_SCORE_OPTIONS: ExpectedScoreOption[] = [
     subtitle: 'Good+',
     bullets: [
       {
-        point: 'Grammar: simple tense ถูกต้องครบ เริ่มใช้ perfect หรือ past tense ถูกอย่างน้อย 1 ครั้ง subordinating conjunction ต้องถูก และ grammar mistakes ที่ไม่รบกวนความเข้าใจไม่เกิน 2 จุด ถ้าเป็น Part 3 ต้องมี passive อย่างน้อย 1 ครั้ง',
+        point: 'Grammar: simple tense ถูกต้องครบ เริ่มใช้ perfect หรือ past tense ถูกอย่างน้อย 1 ครั้ง subordinating conjunction ต้องถูก และ grammar mistakes ที่ไม่รบกวนความเข้าใจไม่เกิน 2 จุด',
         example: `P'Doy's Recommendation: ใช้ have/has + V.3 (ทำแล้วในอดีต ตอนนี้ก็ทำอยู่) เช่น "I have studied at university for 4 years." หรือ "I have been working as a lawyer for 10 years now."`
       },
       {
@@ -141,7 +141,7 @@ export const EXPECTED_SCORE_OPTIONS: ExpectedScoreOption[] = [
     subtitle: 'Very Good',
     bullets: [
       {
-        point: 'Grammar: ใช้ perfect tense, past tense และ subordinating conjunction ได้โดยไม่มีข้อผิดพลาด ถ้าเป็น Part 3 ต้องใช้ passive ถูกต้องอย่างน้อย 2 ครั้ง',
+        point: 'Grammar: ใช้ perfect tense, past tense และ subordinating conjunction ได้โดยไม่มีข้อผิดพลาด',
         example: `P'Doy's Recommendation: เล่าเหตุการณ์ด้วย past simple + past continuous + past perfect เช่น "I had worked for the company for 3 years when this happened." ใน Part 3 ใช้ประโยคแบบ "manners should be taught before children go to school"`
       },
       {
@@ -160,7 +160,7 @@ export const EXPECTED_SCORE_OPTIONS: ExpectedScoreOption[] = [
     subtitle: 'Expert-',
     bullets: [
       {
-        point: 'Grammar: ใกล้ Band 9 — ควบคุม conditionals, perfect tense และ past tense ได้แทบไม่มีผิด ถ้าเป็น Part 3 ใช้ passive ถูกต้องอย่างน้อย 2-3 ครั้ง',
+        point: 'Grammar: ใกล้ Band 9 — ควบคุม conditionals, perfect tense และ past tense ได้แทบไม่มีผิด',
         example: `P'Doy's Recommendation: ใช้ if-clause จากชีท (If / Assuming that / Unless) เช่น "Unless I pass my IELTS this time, I won't be able to pursue my master's in the UK."`
       },
       {

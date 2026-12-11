@@ -1,7 +1,7 @@
 // "English Plan's Recommendations" phrase cards in Speaking = P'Doy's class, word for word.
 //
 // Every phrase here is copied from a study sheet of the Speaking class (checked against
-// scripts/fixtures/speaking-class-sheets.txt by npm run verify:speaking-class). The chip on each
+// scripts/fixtures/speaking-class-allowlist.json by npm run verify:speaking-class). The chip on each
 // card names the sheet, so a student can open the same page in the course.
 
 import {
