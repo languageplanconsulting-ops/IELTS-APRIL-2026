@@ -101,12 +101,22 @@ export const resolveThaiMeaning = (word: string, thaiMeaning?: string, explain?:
   if (explicit && explicit !== THAI_GLOSS_PLACEHOLDER) return explicit
   const fromExplain = explain?.match(/ความหมาย:\s*([^\n]+)/)?.[1]?.trim()
   if (fromExplain && fromExplain !== THAI_GLOSS_PLACEHOLDER) return fromExplain
-  const key = word.trim().toLowerCase()
-  const direct = lookupGloss(key)
-  if (direct) return direct
-  for (const stem of glossStems(key)) {
-    const hit = lookupGloss(stem)
-    if (hit) return hit
+  // Same word however it is written in the blank: "First of all," · "I’m" · "Earth's" · "drivers'".
+  const written = word.trim().toLowerCase().replace(/[‘’]/g, "'")
+  // Drop trailing punctuation unless the answer IS punctuation ("," / ";" blanks).
+  const key = written.replace(/[\s,.;:!?]+$/, '') || written
+  const keys = [key]
+  const possessive = key.match(/^(.+?)(?:'s|s')$/)
+  if (possessive) keys.push(possessive[1], key.endsWith("s'") ? key.slice(0, -1) : possessive[1])
+  for (const candidate of keys) {
+    const direct = lookupGloss(candidate)
+    if (direct) return direct
+  }
+  for (const candidate of keys) {
+    for (const stem of glossStems(candidate)) {
+      const hit = lookupGloss(stem)
+      if (hit) return hit
+    }
   }
   // Hyphenated compounds: fall back to the head word (e.g. "state-funded" → "funded").
   if (key.includes('-')) {

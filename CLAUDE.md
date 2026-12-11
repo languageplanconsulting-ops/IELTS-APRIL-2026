@@ -103,6 +103,9 @@ extra clause tacked on (no `presenting …`, `allowing … to be identified`,
 - `respectively` always takes a preceding comma.
 - Timeline bodies must state real chart years.
 - Blank counts: every Overview has **at least 5** blanks.
+- Every word blank (Task 1, Task 2, GT letters — letter-hint, typed, dropdown, drag) shows a
+  **คำใบ้** (Thai meaning). A missing meaning goes in `src/writingThaiGlossExtra.ts`, never
+  English in the meaning. Enforced by `npm run verify:letter-hint`.
 - The "P'Doy แนะนำ" bubble (`STEP_COACH_TH_BY_KIND` / `BLANK_COACH_TH` in
   `src/writingGuidedBuilder.ts`, `WGB2_*_COACH_TH` + `WGB2_ARTICLE_GUIDE` in
   `src/writingTask2Builder.ts`) and its rule cards teach only what the course sheets

@@ -35,6 +35,9 @@ import {
   type WritingRecallCheck
 } from './writingParagraphRecall'
 
+/** คำใบ้ for the "no article" choice — there is no word to translate, so say why. */
+const NO_ARTICLE_HINT_TH = 'นามทั่วไป ไม่ต้องมีคำนำหน้านาม'
+
 const wgb2Normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase()
 
 function Wgb2CoachBubble({
@@ -476,7 +479,10 @@ export function WritingTask2Practice({
               /** TH pill for any word blank — Thai first, English behind a reveal. */
               const meaningButton = (word: string) => {
                 const clean = (word || '').trim()
-                if (!clean || clean === WGB2_NO_ARTICLE) return null
+                if (!clean) return null
+                if (clean === WGB2_NO_ARTICLE) {
+                  return <VocabMeaningButton word={clean} thaiMeaning={NO_ARTICLE_HINT_TH} />
+                }
                 const gloss = resolveThaiMeaning(clean, promptVocabGloss(clean))
                 if (!gloss) return null
                 return (
