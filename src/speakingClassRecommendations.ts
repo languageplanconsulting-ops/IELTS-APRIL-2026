@@ -1,13 +1,13 @@
 // "English Plan's Recommendations" phrase cards in Speaking = P'Doy's class, word for word.
 //
 // Every phrase here is copied from a study sheet of the Speaking class (checked against
-// scripts/fixtures/speaking-class-allowlist.json by npm run verify:speaking-class). The chip on each
-// card names the sheet, so a student can open the same page in the course.
+// scripts/fixtures/speaking-class-allowlist.json by npm run verify:speaking-class). Each card says
+// which lesson and video of the course teaches it ("📺 เรียนในบท … · วิดีโอ …").
 
-import {
-  SPEAKING_CLASS_TOPIC_VOCAB,
-  speakingClassSheetTitle
-} from '../server/speakingClassTechniques.mjs'
+import { SPEAKING_CLASS_TOPIC_VOCAB, classLessonLine } from '../server/speakingClassTechniques.mjs'
+
+/** "📺 เรียนในบท … · วิดีโอ …" for a technique id, sheet key or lesson key. */
+export { classLessonLine }
 
 export type ClassRecommendationSource = 'topic' | 'intent' | 'general'
 
@@ -15,12 +15,13 @@ export type ClassRecommendationItem = {
   phrase: string
   /** Plain Thai: what the phrase is for, from the sheet's heading. */
   tip: string
-  /** The class sheet it comes from, e.g. "Speaking Part 1 Summary". */
+  /** Where it is taught: "📺 เรียนในบท Day 3 : … · วิดีโอ Part 1 : Summary" (classLessonLine). */
   lesson: string
   source: ClassRecommendationSource
 }
 
 type Mode = 'part1' | 'part2' | 'part3'
+// `sheet` = the sheet key, or a technique id when that part of the sheet has its own video.
 type BankItem = { phrase: string; tip: string; sheet: string }
 const item = (sheet: string, phrase: string, tip: string): BankItem => ({ sheet, phrase, tip })
 
@@ -55,8 +56,8 @@ const GENERAL: Record<Mode, BankItem[]> = {
     item('part3', 'There are a number of cases/ situations where', 'Give an example: ยกตัวอย่าง'),
     item('summingUp', 'on the one hand… on the other hand', 'Discuss two points of view: พูดสองมุมมอง'),
     item('day2', 'Well, I have mixed feelings about this', 'ตอบสองฝั่ง ก่อนพูด on the one hand / on the other hand'),
-    item('day2', 'The first thing that comes to my mind is that', 'เรียงความคิด: ข้อแรก'),
-    item('day2', 'But most importantly', 'เรียงความคิด: ข้อสำคัญที่สุด')
+    item('o-organize', 'The first thing that comes to my mind is that', 'เรียงความคิด: ข้อแรก'),
+    item('o-organize', 'But most importantly', 'เรียงความคิด: ข้อสำคัญที่สุด')
   ]
 }
 
@@ -78,13 +79,13 @@ const INTENT: Record<Mode, Array<{ match: RegExp; items: BankItem[] }>> = {
       item('fluency', 'instead of', 'แทนที่จะ…: Instead of + V.ing')
     ] },
     { match: /future|plan|would you like|will you|going to/i, items: [
-      item('day1', 'Hopefully,', 'พูดถึงอนาคต ใช้ Hopefully / Unfortunately'),
-      item('day1', 'I am planning to', 'Present Continuous ก็บอก future ได้'),
-      item('day1', 'I will be attending', 'future แบบมั่นใจ: will + be + V.ing')
+      item('t-hopefully-unfortunately', 'Hopefully,', 'พูดถึงอนาคต ใช้ Hopefully / Unfortunately'),
+      item('t-present-cont-future', 'I am planning to', 'Present Continuous ก็บอก future ได้'),
+      item('t-future-continuous', 'I will be attending', 'future แบบมั่นใจ: will + be + V.ing')
     ] },
     { match: /child|young|when you were|used to|past|school days/i, items: [
       item('day1', 'When I was younger, I used to', 'used to + V.infinitive = เคย'),
-      item('day1', 'However, in the past, I used to', 'ใช้ However แยกอดีตกับปัจจุบัน'),
+      item('t-however-though', 'However, in the past, I used to', 'ใช้ However แยกอดีตกับปัจจุบัน'),
       item('day1', 'back when I was in high school', 'เล่าอดีต')
     ] },
     { match: /like|enjoy|favou?rite|love|interest/i, items: [
@@ -130,12 +131,12 @@ const INTENT: Record<Mode, Array<{ match: RegExp; items: BankItem[] }>> = {
       item('environment', 'there are a lot of problems right now, but they vary from country to country', 'ตอบเรื่องปัญหา')
     ] },
     { match: /compare|differ|older|younger|past|nowadays|change/i, items: [
-      item('day2', 'The first difference that I can think of is that', 'ตอบความแตกต่าง'),
-      item('day1', 'However, nowadays', 'ใช้ However แยกอดีตกับปัจจุบัน')
+      item('o-organize', 'The first difference that I can think of is that', 'ตอบความแตกต่าง'),
+      item('t-however-though', 'However, nowadays', 'ใช้ However แยกอดีตกับปัจจุบัน')
     ] },
     { match: /future|will\b|next/i, items: [
       item('day1', 'in the future, I think that', 'พูดถึงอนาคต'),
-      item('day1', 'Hopefully,', 'พูดถึงอนาคต')
+      item('t-hopefully-unfortunately', 'Hopefully,', 'พูดถึงอนาคต')
     ] },
     { match: /government|should|solve|tackle|reduce|improve/i, items: [
       item('environment', 'I think the government should', 'เสนอทางแก้'),
@@ -152,7 +153,7 @@ const INTENT: Record<Mode, Array<{ match: RegExp; items: BankItem[] }>> = {
 const toItem = (bankItem: BankItem, source: ClassRecommendationSource): ClassRecommendationItem => ({
   phrase: bankItem.phrase,
   tip: bankItem.tip,
-  lesson: speakingClassSheetTitle(bankItem.sheet),
+  lesson: classLessonLine(bankItem.sheet),
   source
 })
 
@@ -162,7 +163,7 @@ const topicItems = (mode: Mode, context: string): ClassRecommendationItem[] => {
   return topic.phrases.map(([phrase, thai]) => ({
     phrase,
     tip: thai,
-    lesson: speakingClassSheetTitle(topic.sheet),
+    lesson: classLessonLine(topic.sheet),
     source: 'topic' as const
   }))
 }
@@ -199,7 +200,7 @@ export const classRecommendationBanks = (): Record<string, ClassRecommendationIt
     banks[`topic-${topic.id}`] = topic.phrases.map(([phrase, thai]) => ({
       phrase,
       tip: thai,
-      lesson: speakingClassSheetTitle(topic.sheet),
+      lesson: classLessonLine(topic.sheet),
       source: 'topic' as const
     }))
   }

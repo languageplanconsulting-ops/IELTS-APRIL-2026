@@ -2976,6 +2976,18 @@ body,
   font-weight: 600;
 }
 
+/* "📺 เรียนในบท … · วิดีโอ …" under every Speaking tip: where the class teaches it (classLessonLine). */
+span.classLessonLine {
+  display: block !important;
+  margin-top: 6px !important;
+  color: #64748b !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  line-height: 1.45 !important;
+  text-align: left;
+}
+
 .epRecoPrepStack {
   margin-top: 18px;
   display: grid;

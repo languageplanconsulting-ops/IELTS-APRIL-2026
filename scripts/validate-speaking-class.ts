@@ -11,14 +11,23 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  SPEAKING_CLASS_LESSONS,
   SPEAKING_CLASS_SHEETS,
   SPEAKING_CLASS_TECHNIQUES,
   SPEAKING_CLASS_TOPIC_VOCAB,
   buildClassTechniquePromptBlock,
+  classLessonFor,
+  classLessonLine,
   filterClassRewrites,
   normalizeClassTechniqueId
 } from '../server/speakingClassTechniques.mjs'
-import { SPEAKING_NEXT_FOCUS_TH, SPEAKING_PART3_COACHING_TH } from '../server/speakingClassCoaching.mjs'
+import {
+  SPEAKING_NEXT_FOCUS_SOURCE,
+  SPEAKING_NEXT_FOCUS_TH,
+  SPEAKING_PART3_COACHING_SOURCE,
+  SPEAKING_PART3_COACHING_TH,
+  speakingPart3CoachingLessons
+} from '../server/speakingClassCoaching.mjs'
 import { classRecommendationBanks, getClassRecommendations } from '../src/speakingClassRecommendations'
 import { SPEAKING_BAND_TIPS } from '../src/speakingBandTips'
 import { EXPECTED_SCORE_OPTIONS } from '../src/speakingExpectedScoreOptions'
@@ -69,6 +78,32 @@ for (const [doc, entry] of Object.entries(allowlist.sheets)) {
   }
 }
 
+// ── Where each tip is taught: src/courseLessonSources.json (real course chapter + video titles) ──
+const courseLessons = (
+  JSON.parse(readFileSync(join(root, 'src/courseLessonSources.json'), 'utf8')) as {
+    speaking: { lessons: Record<string, { chapter: string; video: string }> }
+  }
+).speaking.lessons
+for (const [doc, lesson] of Object.entries(SPEAKING_CLASS_LESSONS)) {
+  const real = courseLessons[doc]
+  check(Boolean(real), `lesson ${doc}: not in src/courseLessonSources.json`)
+  check(
+    real?.chapter === lesson.chapter && real?.video === lesson.video,
+    `lesson ${doc}: chapter/video must match src/courseLessonSources.json exactly`
+  )
+}
+for (const [key, sheet] of Object.entries(SPEAKING_CLASS_SHEETS)) {
+  check(Boolean(courseLessons[sheet.doc] && SPEAKING_CLASS_LESSONS[sheet.doc]), `sheet ${key}: lesson ${sheet.doc} unknown`)
+}
+const validLessonLines = new Set(Object.keys(courseLessons).map((doc) => classLessonLine(doc)).filter(Boolean))
+/** Every tip names the lesson + video that teach it: no link, no PDF or sheet name. */
+const checkLesson = (source: string | undefined, where: string) => {
+  const lesson = classLessonFor(String(source || ''))
+  check(Boolean(lesson && courseLessons[lesson.doc]), `${where}: needs a source whose lesson is in src/courseLessonSources.json (got "${source}")`)
+  const line = classLessonLine(String(source || ''))
+  check(/^📺 เรียนในบท .+ · วิดีโอ .+$/.test(line) && !/https?:|\.pdf|sheet|ชีท/i.test(line), `${where}: bad lesson line "${line}"`)
+}
+
 const hasThai = (value: string) => /[฀-๿]/.test(value)
 const quoted = new Set<string>()
 const inCorpus = (value: string) => {
@@ -110,6 +145,7 @@ for (const technique of SPEAKING_CLASS_TECHNIQUES) {
   check(inCorpus(technique.example), `${where}: example is not word-for-word in the class sheets: "${technique.example}"`)
   check(hasThai(technique.th), `${where}: needs a Thai line`)
   check(technique.parts.length > 0, `${where}: needs at least one part`)
+  checkLesson(technique.id, where)
 }
 for (const topic of SPEAKING_CLASS_TOPIC_VOCAB) {
   check(Boolean(SPEAKING_CLASS_SHEETS[topic.sheet]), `topic ${topic.id}: unknown sheet "${topic.sheet}"`)
@@ -155,7 +191,7 @@ for (const [bankName, items] of Object.entries(classRecommendationBanks())) {
   check(items.length > 0, `recommendation bank ${bankName} is empty`)
   for (const item of items) {
     checkPhrase(item.phrase, `recommendation ${bankName}`)
-    check(Boolean(item.lesson), `recommendation ${bankName}: "${item.phrase}" needs its class lesson`)
+    check(validLessonLines.has(item.lesson), `recommendation ${bankName}: "${item.phrase}" needs its lesson line (got "${item.lesson}")`)
     check(hasThai(item.tip), `recommendation ${bankName}: "${item.phrase}" needs a Thai line`)
     checkAdvice(item.tip, `recommendation ${bankName} tip`)
   }
@@ -177,6 +213,7 @@ for (const [band, groups] of Object.entries(SPEAKING_BAND_TIPS)) {
   for (const group of groups) {
     const where = `band tip ${band} ${group.skill}`
     check(Boolean(group.technique && ids.has(group.technique)), `${where}: needs a class technique id (got "${group.technique}")`)
+    checkLesson(group.technique, where)
     for (const example of group.examples) {
       check(inCorpus(example.en), `${where}: example is not word-for-word in the class sheets: "${example.en}"`)
     }
@@ -193,17 +230,32 @@ for (const option of EXPECTED_SCORE_OPTIONS) {
     check(/^P'Doy's Recommendation: /.test(bullet.example), `${where}: must start with "P'Doy's Recommendation: "`)
     check(/["“][^"”]*[A-Za-z]/.test(bullet.example), `${where}: must quote a class phrase or sentence`)
     checkAdvice(bullet.example, where)
-    check(!/passive/i.test(String(bullet.point || '')), `${where}: the class does not teach passive voice as a point: "${bullet.point}"`)
+    checkLesson(bullet.source, where)
+    check(!/passive/i.test(`${bullet.point} ${bullet.example}`), `${where}: the class does not teach passive voice as a point: "${bullet.point}"`)
   }
 }
 for (const [index, fact] of SPEAKING_LOADING_FACTS.entries()) {
   checkAdvice(fact.en, `loading tip ${index + 1}`)
   checkAdvice(fact.th, `loading fact ${index + 1}`)
+  checkLesson(fact.source, `loading fact ${index + 1}`)
+  check(fact.lesson === classLessonLine(fact.source), `loading fact ${index + 1}: lesson line must come from its source`)
 }
 
 // ── 5. Server coaching lines and the AI prompt block ─────────────────────────────
-for (const [key, line] of Object.entries(SPEAKING_NEXT_FOCUS_TH)) checkAdvice(line, `next focus ${key}`)
-for (const [key, line] of Object.entries(SPEAKING_PART3_COACHING_TH)) checkAdvice(line, `Part 3 coaching ${key}`)
+for (const [key, line] of Object.entries(SPEAKING_NEXT_FOCUS_TH)) {
+  checkAdvice(line, `next focus ${key}`)
+  const source = SPEAKING_NEXT_FOCUS_SOURCE[key as keyof typeof SPEAKING_NEXT_FOCUS_SOURCE]
+  checkLesson(source, `next focus ${key}`)
+  check(line.endsWith(classLessonLine(source)), `next focus ${key}: must end with where it is taught`)
+}
+for (const [key, line] of Object.entries(SPEAKING_PART3_COACHING_TH)) {
+  checkAdvice(line, `Part 3 coaching ${key}`)
+  checkLesson(SPEAKING_PART3_COACHING_SOURCE[key as keyof typeof SPEAKING_PART3_COACHING_SOURCE], `Part 3 coaching ${key}`)
+}
+check(
+  speakingPart3CoachingLessons(['explanation', 'example', 'transition']).every((line) => validLessonLines.has(line)),
+  'Part 3 coaching: lesson lines'
+)
 
 for (const mode of ['part1', 'part2', 'part3', 'full']) {
   const block = buildClassTechniquePromptBlock(mode)
@@ -236,6 +288,7 @@ const rewrites = filterClassRewrites([
 ])
 check(rewrites.length === 1, `filterClassRewrites keeps only class techniques (kept ${rewrites.length})`)
 check(rewrites[0]?.requirement === SPEAKING_CLASS_TECHNIQUES.find((item) => item.id === 'p1-used-to-however')?.th, 'rewrite label is the class line, not the model’s')
+check(validLessonLines.has(rewrites[0]?.lessonThai || ''), 'a class rewrite says which lesson teaches it')
 
 // The allowlist holds only what the app quotes: drop phrases nothing uses any more.
 for (const [doc, entry] of Object.entries(allowlist.sheets)) {

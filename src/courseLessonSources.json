@@ -1,0 +1,1076 @@
+{
+ "_about": "Real chapter and video titles of the teacher's Thinkific courses, keyed by course then lesson key (c<chapter>-l<n-th video in the chapter>). Names only, no links: tips say where a technique is taught (📺 เรียนในบท … · วิดีโอ …). The course sheets themselves are reference-only and are not in this repo.",
+ "speaking": {
+  "course": "SPEAKING INTENSIVE FOR IELTS",
+  "lessons": {
+   "c0-l0": {
+    "chapter": "About IELTS Speaking",
+    "video": "รู้จักข้อสอบ + ทำยังไงให้ได้ Band 7"
+   },
+   "c1-l0": {
+    "chapter": "Day 1 : Talk about normal things like a pro",
+    "video": "เพิ่ม fluency ด้วย past tense"
+   },
+   "c1-l1": {
+    "chapter": "Day 1 : Talk about normal things like a pro",
+    "video": "เพิ่ม Fluency ด้วย future tense"
+   },
+   "c1-l2": {
+    "chapter": "Day 1 : Talk about normal things like a pro",
+    "video": "การใช้ discourse markers เพื่อเพิ่ม fluency"
+   },
+   "c1-l3": {
+    "chapter": "Day 1 : Talk about normal things like a pro",
+    "video": "ตอบคำถามจริง (reading, work, hobby, music) - Part 1"
+   },
+   "c1-l4": {
+    "chapter": "Day 1 : Talk about normal things like a pro",
+    "video": "REAL-LIFE PRACTICE - Basic Questions"
+   },
+   "c2-l0": {
+    "chapter": "Day 2 : Give your opinion like a pro",
+    "video": "การออกความเห็น"
+   },
+   "c2-l1": {
+    "chapter": "Day 2 : Give your opinion like a pro",
+    "video": "เรียบเรียง Idea ให้มี Logic"
+   },
+   "c2-l2": {
+    "chapter": "Day 2 : Give your opinion like a pro",
+    "video": "ตัวอย่างการออกความเห็น"
+   },
+   "c3-l0": {
+    "chapter": "Day 3 : Acing part 1 (focusing on fluency and grammar)",
+    "video": "Phrases and topics to improve your fluency - Talk about work"
+   },
+   "c3-l1": {
+    "chapter": "Day 3 : Acing part 1 (focusing on fluency and grammar)",
+    "video": "Part 1 Question (history/ stationary/ science class)"
+   },
+   "c3-l2": {
+    "chapter": "Day 3 : Acing part 1 (focusing on fluency and grammar)",
+    "video": "Part 1 : Summary"
+   },
+   "c3-l3": {
+    "chapter": "Day 3 : Acing part 1 (focusing on fluency and grammar)",
+    "video": "Part 1: Summary"
+   },
+   "c3-l4": {
+    "chapter": "Day 3 : Acing part 1 (focusing on fluency and grammar)",
+    "video": "การใช้ app ฝึก Speaking"
+   },
+   "c4-l0": {
+    "chapter": "Day 4 : How to speak for 2 minutes",
+    "video": "เทคนิคการพูด 2 นาที"
+   },
+   "c4-l1": {
+    "chapter": "Day 4 : How to speak for 2 minutes",
+    "video": "วิธีฝึกการพูด 2 นาที"
+   },
+   "c4-l2": {
+    "chapter": "Day 4 : How to speak for 2 minutes",
+    "video": "Describing a shop"
+   },
+   "c4-l3": {
+    "chapter": "Day 4 : How to speak for 2 minutes",
+    "video": "Describing your favorite shop (2)"
+   },
+   "c5-l0": {
+    "chapter": "Day 5 : Speaking for 2 minutes ??? easy peasy",
+    "video": "VOCABULARY FOR PEOPLE (PART 2)"
+   },
+   "c5-l1": {
+    "chapter": "Day 5 : Speaking for 2 minutes ??? easy peasy",
+    "video": "ฝึก Talk about people"
+   },
+   "c5-l2": {
+    "chapter": "Day 5 : Speaking for 2 minutes ??? easy peasy",
+    "video": "Talk about people (2) - Family member"
+   },
+   "c5-l3": {
+    "chapter": "Day 5 : Speaking for 2 minutes ??? easy peasy",
+    "video": "Vocabulary for Places (Speaking Part 2)"
+   },
+   "c5-l4": {
+    "chapter": "Day 5 : Speaking for 2 minutes ??? easy peasy",
+    "video": "Practice : Talk about places (Market)"
+   },
+   "c6-l0": {
+    "chapter": "Day 6 : Talk about people",
+    "video": "TIPS for talking about activities"
+   },
+   "c6-l1": {
+    "chapter": "Day 6 : Talk about people",
+    "video": "Practice : Habit that annoys you a lot (PART 2)"
+   },
+   "c6-l2": {
+    "chapter": "Day 6 : Talk about people",
+    "video": "TIPS for speaking about objects"
+   },
+   "c6-l3": {
+    "chapter": "Day 6 : Talk about people",
+    "video": "Practice : Talk about a product you bought and were dissatisfied (part2)"
+   },
+   "c7-l0": {
+    "chapter": "Day 7 : Focus on using past tenses in speaking and introduction to part 3",
+    "video": "Template for talking about event (part 2)"
+   },
+   "c7-l1": {
+    "chapter": "Day 7 : Focus on using past tenses in speaking and introduction to part 3",
+    "video": "Practice : Describe an event you recently took"
+   },
+   "c7-l2": {
+    "chapter": "Day 7 : Focus on using past tenses in speaking and introduction to part 3",
+    "video": "Introduction to Part 3 (Focus on vocabulary) - Questions about education"
+   },
+   "c8-l0": {
+    "chapter": "Day 8 : Learn how to expand and justify your response (part 3)",
+    "video": "ambition / work"
+   },
+   "c8-l1": {
+    "chapter": "Day 8 : Learn how to expand and justify your response (part 3)",
+    "video": "personality"
+   },
+   "c8-l2": {
+    "chapter": "Day 8 : Learn how to expand and justify your response (part 3)",
+    "video": "places"
+   },
+   "c8-l3": {
+    "chapter": "Day 8 : Learn how to expand and justify your response (part 3)",
+    "video": "Pride/ Achievement"
+   },
+   "c9-l0": {
+    "chapter": "Day 9 : Acing your part 3 answers",
+    "video": "Questions about social media"
+   },
+   "c9-l1": {
+    "chapter": "Day 9 : Acing your part 3 answers",
+    "video": "Talk about creativity and art"
+   },
+   "c9-l2": {
+    "chapter": "Day 8 : Learn how to expand and justify your response (part 3)",
+    "video": "Questions about habits"
+   },
+   "c9-l3": {
+    "chapter": "Day 9 : Acing your part 3 answers",
+    "video": "Questions about money and business"
+   },
+   "c9-l4": {
+    "chapter": "Day 9 : Acing your part 3 answers",
+    "video": "Language and Education"
+   },
+   "c9-l5": {
+    "chapter": "Day 9 : Acing your part 3 answers",
+    "video": "Environment"
+   },
+   "c10-l0": {
+    "chapter": "Summing it all up",
+    "video": "สรุปเทคนิคการตอบทั้งหมด - Grammar"
+   },
+   "c10-l1": {
+    "chapter": "Summing it all up",
+    "video": "Full Simulation"
+   },
+   "c11-l0": {
+    "chapter": "วิธีการตอบโจทย์เต็มล่าสุด",
+    "video": "SPEAKING CAMBRIDGE 18"
+   }
+  }
+ },
+ "listening": {
+  "course": "LISTENING FOR BAND 7",
+  "lessons": {
+   "c0-l0": {
+    "chapter": "BASICS",
+    "video": "ภาพรวมทริคทั้งหมดที่ต้องรู้สำหรับ IELTS Listening"
+   },
+   "c1-l0": {
+    "chapter": "Section one",
+    "video": "Technique การทำ Section 1"
+   },
+   "c1-l1": {
+    "chapter": "Section one",
+    "video": "ฝึกทำ section 1"
+   },
+   "c1-l2": {
+    "chapter": "Section one",
+    "video": "ฝึกทำ section 1 - Hotel Reservation"
+   },
+   "c1-l3": {
+    "chapter": "Section one",
+    "video": "ตลุยโจทย์ Section 1"
+   },
+   "c2-l0": {
+    "chapter": "Section two",
+    "video": "Techniques"
+   },
+   "c2-l1": {
+    "chapter": "Section two",
+    "video": "Techniques 2 (ฝึกกับโจทย์ที่ต้อง match ข้อมูล)"
+   },
+   "c2-l2": {
+    "chapter": "Section two",
+    "video": "Listening Section 2 (focusing on connectors, passive voice)"
+   },
+   "c2-l3": {
+    "chapter": "Section two",
+    "video": "เทคนิคการทำโจทย์ Map Labelling"
+   },
+   "c2-l4": {
+    "chapter": "Section two",
+    "video": "เทคนิคการทำโจทย์ Multiple Choice"
+   },
+   "c2-l5": {
+    "chapter": "Section two",
+    "video": "เทคนิคการทำโจทย์ Matching Information"
+   },
+   "c2-l6": {
+    "chapter": "Section two",
+    "video": "เทคนิคการทำโจทย์ Diagram Completion"
+   },
+   "c3-l0": {
+    "chapter": "Section 3",
+    "video": "Test 3 - เทคนิค Note Taking และ Grammar ที่จะช่วย"
+   },
+   "c3-l1": {
+    "chapter": "Section 3",
+    "video": "Test 4 - เทคนิคสำหรับการฟังเพื่อหา ONE WORD"
+   },
+   "c3-l2": {
+    "chapter": "Section 3",
+    "video": "Test 5 - เทคนิคการทำ Diagram Completion"
+   },
+   "c3-l3": {
+    "chapter": "Section 3",
+    "video": "Section 3.2 - เทคนิคการ Take Note Keywords เพื่อช่วยตอบ"
+   },
+   "c3-l4": {
+    "chapter": "Section 3",
+    "video": "Test 2 - วิธีอ่าน multiple choice เร็วๆ"
+   },
+   "c4-l0": {
+    "chapter": "Section 4",
+    "video": "Techniques"
+   },
+   "c4-l1": {
+    "chapter": "Section 4",
+    "video": "Test 1"
+   },
+   "c4-l2": {
+    "chapter": "Section 4",
+    "video": "Test 2"
+   },
+   "c5-l0": {
+    "chapter": "เพิ่มคลังคำศัพท์เพื่อแก้จุดอ่อน",
+    "video": "โจทย์ Social History"
+   },
+   "c5-l1": {
+    "chapter": "เพิ่มคลังคำศัพท์เพื่อแก้จุดอ่อน",
+    "video": "โจทย์ how to"
+   },
+   "c5-l2": {
+    "chapter": "เพิ่มคลังคำศัพท์เพื่อแก้จุดอ่อน",
+    "video": "โจทย์ Technology"
+   },
+   "c5-l3": {
+    "chapter": "เพิ่มคลังคำศัพท์เพื่อแก้จุดอ่อน",
+    "video": "โจทย์ Environment"
+   },
+   "c6-l0": {
+    "chapter": "ฝึกโจทย์จริงเต็ม",
+    "video": "ทำ Section 1 - 2 พร้อมอธิบาย"
+   },
+   "c6-l1": {
+    "chapter": "ฝึกโจทย์จริงเต็ม",
+    "video": "ทำ Section 3-4 พร้อมคำอธิบาย"
+   },
+   "c7-l0": {
+    "chapter": "ฝึกโจทย์จริงเต็ม",
+    "video": "Section 1 -2"
+   },
+   "c7-l1": {
+    "chapter": "ฝึกโจทย์จริงเต็ม",
+    "video": "Section 3-4"
+   }
+  }
+ },
+ "reading": {
+  "course": "Intensive Academic Reading for IELTS",
+  "lessons": {
+   "c0-l0": {
+    "chapter": "First Chapter",
+    "video": "ปรับ mindset ก่อนเรียน: แพลนการเรียน"
+   },
+   "c0-l1": {
+    "chapter": "First Chapter",
+    "video": "รูปแบบ paraphrase & synonyms ที่จะเจอในข้อสอบ"
+   },
+   "c0-l2": {
+    "chapter": "First Chapter",
+    "video": "รู้เรื่องนี้จะ save 20 hours of learning IELTS Reading !"
+   },
+   "c0-l3": {
+    "chapter": "First Chapter",
+    "video": "Technique การทำ True, false, not given"
+   },
+   "c0-l4": {
+    "chapter": "First Chapter",
+    "video": "Technique การทำ fill in the blank"
+   },
+   "c0-l5": {
+    "chapter": "First Chapter",
+    "video": "technique ทำ matching heading"
+   },
+   "c0-l6": {
+    "chapter": "First Chapter",
+    "video": "technique การทำ matching information"
+   },
+   "c0-l7": {
+    "chapter": "First Chapter",
+    "video": "technique การทำ multiple choice"
+   },
+   "c0-l8": {
+    "chapter": "First Chapter",
+    "video": "technique การทำ matching statements"
+   },
+   "c1-l0": {
+    "chapter": "ตลุยโจทย์ set 1",
+    "video": "Passage 1.1 True/ False/ Not Given"
+   },
+   "c1-l1": {
+    "chapter": "ตลุยโจทย์ set 1",
+    "video": "Passage 1.2 Fill in the blank"
+   },
+   "c1-l2": {
+    "chapter": "ตลุยโจทย์ set 1",
+    "video": "Passage 2.1 Matching Information"
+   },
+   "c1-l3": {
+    "chapter": "ตลุยโจทย์ set 1",
+    "video": "Passage 2.2 who says what?"
+   },
+   "c1-l4": {
+    "chapter": "ตลุยโจทย์ set 1",
+    "video": "Passage 2.3 - Fill in the blank"
+   },
+   "c1-l5": {
+    "chapter": "ตลุยโจทย์ set 1",
+    "video": "passage 3.1 - Multiple choice"
+   },
+   "c1-l6": {
+    "chapter": "ตลุยโจทย์ set 1",
+    "video": "Passage 3.2 - Matching Statements"
+   },
+   "c1-l7": {
+    "chapter": "ตลุยโจทย์ set 1",
+    "video": "passage 3.3 - true/ false/ not given"
+   },
+   "c2-l0": {
+    "chapter": "ตลุยโจทย์จริง set 2",
+    "video": "Passage 1.1 - fill in the blanks"
+   },
+   "c2-l1": {
+    "chapter": "ตลุยโจทย์จริง set 2",
+    "video": "passage 1.2 - true, false, not given"
+   },
+   "c2-l2": {
+    "chapter": "ตลุยโจทย์จริง set 2",
+    "video": "passage 2.1 - matching information"
+   },
+   "c2-l3": {
+    "chapter": "ตลุยโจทย์จริง set 2",
+    "video": "passage 2.2 - fill in the blanks"
+   },
+   "c2-l4": {
+    "chapter": "ตลุยโจทย์จริง set 2",
+    "video": "passage 2.3 - matching statements"
+   },
+   "c2-l5": {
+    "chapter": "ตลุยโจทย์จริง set 2",
+    "video": "passage 3.1 - Yes/ no/ not given"
+   },
+   "c2-l6": {
+    "chapter": "ตลุยโจทย์จริง set 2",
+    "video": "passage 3.2 fill in the blank"
+   },
+   "c2-l7": {
+    "chapter": "ตลุยโจทย์จริง set 2",
+    "video": "Passage 3.3 - multiple choice"
+   },
+   "c3-l0": {
+    "chapter": "ตลุยโจทย์จริง set 3",
+    "video": "Passage 1.1 - Fill in the blanks"
+   },
+   "c3-l1": {
+    "chapter": "ตลุยโจทย์จริง set 3",
+    "video": "Passage 1.2 - True, false, not given"
+   },
+   "c3-l2": {
+    "chapter": "ตลุยโจทย์จริง set 3",
+    "video": "passage 2.1 - matching heading"
+   },
+   "c3-l3": {
+    "chapter": "ตลุยโจทย์จริง set 3",
+    "video": "passage 2.2 - Matching statements"
+   },
+   "c3-l4": {
+    "chapter": "ตลุยโจทย์จริง set 3",
+    "video": "passage 2.3 - fill in the blanks"
+   },
+   "c3-l5": {
+    "chapter": "ตลุยโจทย์จริง set 3",
+    "video": "passage 3.1 - matching statements"
+   },
+   "c3-l6": {
+    "chapter": "ตลุยโจทย์จริง set 3",
+    "video": "Passage 3.2 - Matching statements (2)"
+   },
+   "c3-l7": {
+    "chapter": "ตลุยโจทย์จริง set 3",
+    "video": "Passage 3.3 - Multiple choice"
+   },
+   "c4-l0": {
+    "chapter": "การใช้ APP READING เพื่อฝึกฝนต่อ",
+    "video": "วิธีการใช้ให้เกิดประโยชน์ที่สุด"
+   },
+   "c5-l0": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม Cambridge 19 (2025)",
+    "video": "Test 1 - Passage 1 - True/ False"
+   },
+   "c5-l1": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม Cambridge 19 (2025)",
+    "video": "Test 1 - Passage 2 - matching headings/ multiple choice/ fill in the blanks"
+   },
+   "c5-l2": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม Cambridge 19 (2025)",
+    "video": "Test 1 - Passage 3 - fill in the blanks/ true false"
+   },
+   "c5-l3": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม Cambridge 19 (2025)",
+    "video": "Test 2 - Passage 1 - Fill in the blank/ true, false, not given"
+   },
+   "c5-l4": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม Cambridge 19 (2025)",
+    "video": "Test 2 - Passage 2 - Matching Heading/ Fill in the Blank"
+   },
+   "c5-l5": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม Cambridge 19 (2025)",
+    "video": "Test 2 - Passage 3 - fill in the blanks/ yes, no/ multiple choice"
+   },
+   "c5-l6": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม Cambridge 19 (2025)",
+    "video": "Test 3 - Passage 1 - True/False / Fill in the blanks"
+   },
+   "c5-l7": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม Cambridge 19 (2025)",
+    "video": "Test 3 - Passage 2 - Matching Heading/ Fill in the blank/ Who says what?"
+   },
+   "c5-l8": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม Cambridge 19 (2025)",
+    "video": "Test 3 - Passage 3 - Matching info/ Yes/ No/ Not Given"
+   },
+   "c5-l9": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม Cambridge 19 (2025)",
+    "video": "Test 4 - Passage 1 - true/false/not given + fill in the blank"
+   },
+   "c5-l10": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม Cambridge 19 (2025)",
+    "video": "Test 4 - Passage 2 - matching heading + matching statements"
+   },
+   "c5-l11": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม Cambridge 19 (2025)",
+    "video": "Test 4 - Passage 3 - multiple choice + yes/no/ not given"
+   },
+   "c6-l0": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 1",
+    "video": "Passage 1 - Matching Information"
+   },
+   "c6-l1": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 1",
+    "video": "Passage 1 - Summary Completion"
+   },
+   "c6-l2": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 1",
+    "video": "Passage 1 - Sentence Completion"
+   },
+   "c6-l3": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 1",
+    "video": "Passage 2 - Matching Headings"
+   },
+   "c6-l4": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 1",
+    "video": "Passage 2 - Yes/ No/ Not Given"
+   },
+   "c6-l5": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 1",
+    "video": "Passage 3 - Multiple Choice"
+   },
+   "c6-l6": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 1",
+    "video": "Passage 3 part 2 - True/ False/ Not Given"
+   },
+   "c6-l7": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 1",
+    "video": "Passage 3 part 3 - Summary Completion"
+   },
+   "c7-l0": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 2",
+    "video": "Test 2 passage 1.1 - Yes / No / Not Given"
+   },
+   "c7-l1": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 2",
+    "video": "Test 2 passage 1.2 - Matching Features"
+   },
+   "c7-l2": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 2",
+    "video": "Test 2 - passage 1.3 - Multiple Choice"
+   },
+   "c7-l3": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 2",
+    "video": "Test 2 - passage 2.1 - Matching Information"
+   },
+   "c7-l4": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 2",
+    "video": "Test 2 - passage 2.2 - Yes / No/ Not Given"
+   },
+   "c7-l5": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 2",
+    "video": "Test 2 - passage 2.3 - Summary Completion"
+   },
+   "c7-l6": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 2",
+    "video": "Test 2 Passage 3.1 - Matching Headings"
+   },
+   "c7-l7": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 2",
+    "video": "Test 2 Passage 3.2 - Yes/ No/ Not Given"
+   },
+   "c7-l8": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 2",
+    "video": "Test 2 passage 3.3 - Sentence's Ending Completion + Multiple Choices"
+   },
+   "c8-l0": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 3",
+    "video": "test 3.1.1 - Matching Features"
+   },
+   "c8-l1": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 3",
+    "video": "Test 3.1.2 - Diagram Completion + Multiple Choice"
+   },
+   "c8-l2": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 3",
+    "video": "test 3.2.1 - Diagram Completion"
+   },
+   "c8-l3": {
+    "chapter": "ตะลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 3",
+    "video": "test 3.2.2. - Diagram Completion + Yes/ No/ Not Given"
+   },
+   "c9-l0": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 4",
+    "video": "Passage 1 - Sentence Completion"
+   },
+   "c9-l1": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 4",
+    "video": "Passage 1 - True/ False / Not Given"
+   },
+   "c9-l2": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 4",
+    "video": "Passage 2 - Matching Headings"
+   },
+   "c9-l3": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 4",
+    "video": "Passage 2 - Diagram Completion + Multiple Choice"
+   },
+   "c9-l4": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 4",
+    "video": "Passage 3 - True/ False/ Not Given"
+   },
+   "c9-l5": {
+    "chapter": "ตลุยโจทย์เพิ่มเติม - ข้อสอบชุดที่ 4",
+    "video": "Passage 3 - Matching Information + Multiple Choice"
+   },
+   "c10-l0": {
+    "chapter": "คลังข้อสอบ (2023)",
+    "video": "Passage 1 (summary completion/ TFNG)"
+   },
+   "c10-l1": {
+    "chapter": "คลังข้อสอบ (2023)",
+    "video": "Passage 2 (Matching Information/ What says what?/ Summary Completion)"
+   },
+   "c10-l2": {
+    "chapter": "คลังข้อสอบ (2023)",
+    "video": "Passage 3 (Matching Information/ YN Not Given)"
+   },
+   "c11-l0": {
+    "chapter": "ข้อสอบ IELTS Cambridge เล่ม 2018 (2023)",
+    "video": "Passage 1 : Summary Completion / True False not Given"
+   },
+   "c11-l1": {
+    "chapter": "ข้อสอบ IELTS Cambridge เล่ม 2018 (2023)",
+    "video": "Passage 2: Matching paragraph / who said what? / summer completion"
+   },
+   "c11-l2": {
+    "chapter": "ข้อสอบ IELTS Cambridge เล่ม 2018 (2023)",
+    "video": "Passage 3: Matching heading/ Summary Completion/ Who said what?"
+   }
+  }
+ },
+ "grammar": {
+  "course": "COMPLETE ENGLISH GRAMMAR FOUNDATION (Pre-inter)",
+  "lessons": {
+   "c0-l0": {
+    "chapter": "เรื่อง BASIC แต่สำคัญมาก",
+    "video": "โครงสร้างพื้นฐานของภาษาอังกฤษ (Basic Sentence Structure)"
+   },
+   "c0-l1": {
+    "chapter": "เรื่อง BASIC แต่สำคัญมาก",
+    "video": "BASIC เรื่องคำนาม และ SUBJECT ในภาษาอังกฤษ"
+   },
+   "c0-l2": {
+    "chapter": "เรื่อง BASIC แต่สำคัญมาก",
+    "video": "เปลี่ยนความคิดใหม่เรื่อง Verb ในภาษาอังกฤษ (คนชอบเข้าใจผิด!)"
+   },
+   "c0-l3": {
+    "chapter": "เรื่อง BASIC แต่สำคัญมาก",
+    "video": "แกรมม่าร์เรื่อง Article ที่นักเรียนไทยทำผิดบ่อย"
+   },
+   "c0-l4": {
+    "chapter": "เรื่อง BASIC แต่สำคัญมาก",
+    "video": "เทคนิคการใช้ Adjective"
+   },
+   "c0-l5": {
+    "chapter": "เรื่อง BASIC แต่สำคัญมาก",
+    "video": "เทคนิคง่ายๆสำหรับจำการว่างตำแหน่ง Adjective"
+   },
+   "c0-l6": {
+    "chapter": "เรื่อง BASIC แต่สำคัญมาก",
+    "video": "เทคนิคการใช้ Adverb"
+   },
+   "c0-l7": {
+    "chapter": "เรื่อง BASIC แต่สำคัญมาก",
+    "video": "กฏ Grammar เรื่อง Preposition และทำข้อสอบ Error Identification สรุปที่เรียนมา"
+   },
+   "c0-l8": {
+    "chapter": "เรื่อง BASIC แต่สำคัญมาก",
+    "video": "Conjunction"
+   },
+   "c1-l0": {
+    "chapter": "GRAMMAR ระดับกลาง (Complex Sentences)",
+    "video": "การใช้ which/ that"
+   },
+   "c1-l1": {
+    "chapter": "GRAMMAR ระดับกลาง (Complex Sentences)",
+    "video": "การใช้ who/ whose/ whom"
+   },
+   "c1-l2": {
+    "chapter": "GRAMMAR ระดับกลาง (Complex Sentences)",
+    "video": "การขยายประโยคด้วย Present / Past Participle"
+   },
+   "c2-l0": {
+    "chapter": "ทุกอย่างที่เกี่ยวกับการใช้ Verb",
+    "video": "สูตรวิธีจำ Present, Past, Future"
+   },
+   "c2-l1": {
+    "chapter": "ทุกอย่างที่เกี่ยวกับการใช้ Verb",
+    "video": "Subject-verb agreement กฏเหล็กที่ต้องรู้"
+   },
+   "c2-l2": {
+    "chapter": "ทุกอย่างที่เกี่ยวกับการใช้ Verb",
+    "video": "Passive Voice VS Active Voice"
+   },
+   "c2-l3": {
+    "chapter": "ทุกอย่างที่เกี่ยวกับการใช้ Verb",
+    "video": "Conditionals"
+   },
+   "c3-l0": {
+    "chapter": "Grammar ขั้นสูง (C1) สำหรับเขียน / Error Identification",
+    "video": "การใช้ Punctuations (colon, comma, semi-colon, etc.)"
+   },
+   "c3-l1": {
+    "chapter": "Grammar ขั้นสูง (C1) สำหรับเขียน / Error Identification",
+    "video": "ทำโจทย์ทดสอบเรื่อง Punctuations"
+   },
+   "c3-l2": {
+    "chapter": "Grammar ขั้นสูง (C1) สำหรับเขียน / Error Identification",
+    "video": "เทคนิคการเขียนแบบ Parallell Structure"
+   },
+   "c3-l3": {
+    "chapter": "Grammar ขั้นสูง (C1) สำหรับเขียน / Error Identification",
+    "video": "Parallel Structure ในข้อสอบจริงๆ (TOEFL, SAT, CU-TEP, etc.)"
+   },
+   "c4-l0": {
+    "chapter": "แกรมม่าร์ระดับสูง (C2) และ Subtle Errors ที่มักออกข้อสอบ",
+    "video": "สรุป Transitional Words และรูปแบบการใช้เวลาเขียน + เจอในข้อสอบ"
+   },
+   "c4-l1": {
+    "chapter": "แกรมม่าร์ระดับสูง (C2) และ Subtle Errors ที่มักออกข้อสอบ",
+    "video": "ข้อยกเว้นเรื่อง Transitional word (therefore, thus, hence, then)"
+   },
+   "c4-l2": {
+    "chapter": "แกรมม่าร์ระดับสูง (C2) และ Subtle Errors ที่มักออกข้อสอบ",
+    "video": "ใช้ Preposition แบบ Advanced"
+   },
+   "c4-l3": {
+    "chapter": "แกรมม่าร์ระดับสูง (C2) และ Subtle Errors ที่มักออกข้อสอบ",
+    "video": "การใช้ Preposition เชื่อมประโยค"
+   },
+   "c4-l4": {
+    "chapter": "แกรมม่าร์ระดับสูง (C2) และ Subtle Errors ที่มักออกข้อสอบ",
+    "video": "การหา Run-on sentences"
+   },
+   "c4-l5": {
+    "chapter": "แกรมม่าร์ระดับสูง (C2) และ Subtle Errors ที่มักออกข้อสอบ",
+    "video": "Pronoun Cases และรูปแบบที่เจอออกสอบ Error Identification บ่อยๆ"
+   },
+   "c4-l6": {
+    "chapter": "แกรมม่าร์ระดับสูง (C2) และ Subtle Errors ที่มักออกข้อสอบ",
+    "video": "การใช้ Referencing"
+   },
+   "c4-l7": {
+    "chapter": "แกรมม่าร์ระดับสูง (C2) และ Subtle Errors ที่มักออกข้อสอบ",
+    "video": "การใช้ Which แบบ Advanced"
+   },
+   "c5-l0": {
+    "chapter": "ฝึกทำ Error Identification เพื่อให้พื้นแน่น",
+    "video": "ทวนทั้งหมดผ่าน Checklist MIND MAP"
+   },
+   "c5-l1": {
+    "chapter": "ฝึกทำ Error Identification เพื่อให้พื้นแน่น",
+    "video": "ทบทวนทั้งหมด โดยการตลุยโจทย์จริง"
+   },
+   "c5-l2": {
+    "chapter": "ฝึกทำ Error Identification เพื่อให้พื้นแน่น",
+    "video": "ตลุยโจทย์แกรมม่าร์จริงของ TOEFL"
+   },
+   "c5-l3": {
+    "chapter": "ฝึกทำ Error Identification เพื่อให้พื้นแน่น",
+    "video": "โจทย์แกรมม่าร์จริง SAT"
+   },
+   "c5-l4": {
+    "chapter": "ฝึกทำ Error Identification เพื่อให้พื้นแน่น",
+    "video": "Ending Remarks จบคอร์สและแนะแนวทางการฝึกต่อ"
+   }
+  }
+ },
+ "writing": {
+  "course": "IELTS ACADEMIC WRITING - INTENSIVE",
+  "lessons": {
+   "c0-l0": {
+    "chapter": "Writing Basics",
+    "video": "สรุปเทคนิคทางลัดการได้ Writing Band 7"
+   },
+   "c0-l1": {
+    "chapter": "Writing Basics",
+    "video": "เทคนิคการทำ Complex Structures for Band 7"
+   },
+   "c0-l2": {
+    "chapter": "Writing Basics",
+    "video": "เทคนิคการทำ complex structure (ต่อ)"
+   },
+   "c0-l3": {
+    "chapter": "Writing Basics",
+    "video": "สรุป Transitional words (Connective Devices) สำหรับ Band 7"
+   },
+   "c0-l4": {
+    "chapter": "Writing Basics",
+    "video": "สูตรลัดเรื่อง Tense for Band 7"
+   },
+   "c0-l5": {
+    "chapter": "Writing Basics",
+    "video": "เทคนิคการทำ Referencing for Band 7"
+   },
+   "c0-l6": {
+    "chapter": "Writing Basics",
+    "video": "การขยายคำนาม and mistakes to avoid"
+   },
+   "c1-l0": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "รู้จัก Task 1"
+   },
+   "c1-l1": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "คำศัพท์ใช้อธิบายข้อมูล"
+   },
+   "c1-l2": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "การใช้ Article (a/ an/ the) - ทำยังไงไม่ให้โดนหักคะแนน Grammar"
+   },
+   "c1-l3": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "Line Graph - Step by Step"
+   },
+   "c1-l4": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "โจทย์ LINE GRAPH"
+   },
+   "c1-l5": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "โจทย์ Line Graph (2)"
+   },
+   "c1-l6": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "line graph เขียนพร้อมกัน"
+   },
+   "c1-l7": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "การรับมือกับโจทย์ตัวเลขเยอะๆ"
+   },
+   "c1-l8": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "Line Graph 2 อัน"
+   },
+   "c1-l9": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "โจทย์ Pie Chart"
+   },
+   "c1-l10": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "เขียน Pie chart พร้อมกัน"
+   },
+   "c1-l11": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "วิธีการเขียน Bar chart : PART 1"
+   },
+   "c1-l12": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "วิธีทำ Bar chart PART 2"
+   },
+   "c1-l13": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "การเขียน Bar chart (1)"
+   },
+   "c1-l14": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "โจทย์ Bar Chart"
+   },
+   "c1-l15": {
+    "chapter": "Writing Task 1 โจทย์มีตัวเลข",
+    "video": "โจทย์ Table"
+   },
+   "c2-l0": {
+    "chapter": "Writing Task 1 โจทย์ไม่มีตัวเลข",
+    "video": "โจทย์ Process Diagram"
+   },
+   "c2-l1": {
+    "chapter": "Writing Task 1 โจทย์ไม่มีตัวเลข",
+    "video": "โจทย์ Process Diagram (1)"
+   },
+   "c2-l2": {
+    "chapter": "Writing Task 1 โจทย์ไม่มีตัวเลข",
+    "video": "วิธีคิดโจทย์ Process Diagram (BAND 7.5+)"
+   },
+   "c2-l3": {
+    "chapter": "Writing Task 1 โจทย์ไม่มีตัวเลข",
+    "video": "คำศัพท์ เทคนิค & วิธีคิดโจทย์ MAP"
+   },
+   "c2-l4": {
+    "chapter": "Writing Task 1 โจทย์ไม่มีตัวเลข",
+    "video": "โจทย์ Map"
+   },
+   "c3-l0": {
+    "chapter": "ฝึกทำโจทย์ Task 1",
+    "video": "โจทย์ผสม : Bar chart + line graph"
+   },
+   "c3-l1": {
+    "chapter": "ฝึกทำโจทย์ Task 1",
+    "video": "โจทย์ผสม Bar chart + pie chart"
+   },
+   "c3-l2": {
+    "chapter": "ฝึกทำโจทย์ Task 1",
+    "video": "Pie chart + table"
+   },
+   "c3-l3": {
+    "chapter": "ฝึกทำโจทย์ Task 1",
+    "video": "Pie chart + bar chart"
+   },
+   "c3-l4": {
+    "chapter": "ฝึกทำโจทย์ Task 1",
+    "video": "Summary - Checklist for Band 7 (write along)"
+   },
+   "c4-l0": {
+    "chapter": "อธิบาย Task 2",
+    "video": "พื้นฐาน Task 2"
+   },
+   "c4-l1": {
+    "chapter": "อธิบาย Task 2",
+    "video": "พื้นฐาน Task 2 (2)"
+   },
+   "c4-l2": {
+    "chapter": "อธิบาย Task 2",
+    "video": "เทคนิคการหาไอเดียและคำศัพท์หรับ Band 7 (Lexical Resource)"
+   },
+   "c4-l3": {
+    "chapter": "อธิบาย Task 2",
+    "video": "โจทย์ Double Question"
+   },
+   "c4-l4": {
+    "chapter": "อธิบาย Task 2",
+    "video": "Double Question (Advanced) for band 7.5+"
+   },
+   "c4-l5": {
+    "chapter": "อธิบาย Task 2",
+    "video": "โจทย์ Disadvantages & advantages"
+   },
+   "c4-l6": {
+    "chapter": "อธิบาย Task 2",
+    "video": "โจทย์เกี่ยวกับ Nationalism (Patriotism) - March 20"
+   },
+   "c4-l7": {
+    "chapter": "อธิบาย Task 2",
+    "video": "การเขียน To what extent"
+   },
+   "c4-l8": {
+    "chapter": "อธิบาย Task 2",
+    "video": "โจทย์ Discuss both views and give your own opinion (โจทย์ 23 feb 2022)"
+   },
+   "c4-l9": {
+    "chapter": "อธิบาย Task 2",
+    "video": "โจทย์ To what extent ล่าสุด (2025)"
+   },
+   "c5-l0": {
+    "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
+    "video": "โจทย์ 25 Feb - Nuclear weapons benefit the world at large?"
+   },
+   "c5-l1": {
+    "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
+    "video": "โจทย์เกี่ยวกับ Gender Equality"
+   },
+   "c5-l2": {
+    "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
+    "video": "โจทย์ To what extent (Relationship)"
+   },
+   "c5-l3": {
+    "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
+    "video": "โจทย์ To What Extent"
+   },
+   "c5-l4": {
+    "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
+    "video": "โจทย์เกี่ยวกับสิทธิสัตว์ Animal Rights"
+   },
+   "c5-l5": {
+    "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
+    "video": "โจทย์เกี่ยวกับ : Famous People"
+   },
+   "c5-l6": {
+    "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
+    "video": "โจทย์เกี่ยวกับสุขภาพ : Health"
+   },
+   "c5-l7": {
+    "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
+    "video": "โจทย์ฺเกี่ยวกับ Art/ culture"
+   },
+   "c5-l8": {
+    "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
+    "video": "โจทย์ Art Education (JUNE)"
+   },
+   "c5-l9": {
+    "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
+    "video": "โจทย์เกี่ยวกับ ข้อดีข้อเสีย Globalization"
+   },
+   "c6-l0": {
+    "chapter": "Task 2 - เขียนไปพร้อมกัน",
+    "video": "เฉลยโจทย์ล่าสุด - Should women's sports shows be given more showtime on TV?"
+   },
+   "c6-l1": {
+    "chapter": "Task 2 - เขียนไปพร้อมกัน",
+    "video": "โจทย์เกี่ยวกับ Education"
+   },
+   "c6-l2": {
+    "chapter": "Task 2 - เขียนไปพร้อมกัน",
+    "video": "โจทย์ Society - Shopping"
+   },
+   "c6-l3": {
+    "chapter": "Task 2 - เขียนไปพร้อมกัน",
+    "video": "โจทย์เกี่ยวกับกฏหมาย"
+   },
+   "c6-l4": {
+    "chapter": "Task 2 - เขียนไปพร้อมกัน",
+    "video": "โจทย์เกี่ยวกับ Military Budget"
+   },
+   "c6-l5": {
+    "chapter": "Task 2 - เขียนไปพร้อมกัน",
+    "video": "โจทย์เกี่ยวกับภาวะโลกร้อน : Global Warming"
+   },
+   "c6-l6": {
+    "chapter": "Task 2 - เขียนไปพร้อมกัน",
+    "video": "โจทย์ล่าสุด 16 Feb 2022 - advertisements for kids"
+   },
+   "c8-l0": {
+    "chapter": "ฝึกหัดทำโจทย์ไปพร้อมกัน",
+    "video": "ทำ Line Graph ไปพร้อมกัน"
+   },
+   "c8-l1": {
+    "chapter": "ฝึกหัดทำโจทย์ไปพร้อมกัน",
+    "video": "แบบฝึกหัด Line Graph"
+   },
+   "c8-l2": {
+    "chapter": "ฝึกหัดทำโจทย์ไปพร้อมกัน",
+    "video": "ทำ Bar Graph ไปพร้อมกัน"
+   },
+   "c8-l3": {
+    "chapter": "ฝึกหัดทำโจทย์ไปพร้อมกัน",
+    "video": "โจทย์ Bar Chart"
+   },
+   "c8-l4": {
+    "chapter": "ฝึกหัดทำโจทย์ไปพร้อมกัน",
+    "video": "โจทย์ Line Graph (3)"
+   },
+   "c8-l5": {
+    "chapter": "ฝึกหัดทำโจทย์ไปพร้อมกัน",
+    "video": "โจทย์ Table 2 อัน"
+   },
+   "c10-l0": {
+    "chapter": "เฉลยการบ้าน",
+    "video": "เฉลยการบ้าน Line Graph -"
+   },
+   "c11-l0": {
+    "chapter": "เฉลย Cambridge 18",
+    "video": "Task 1 Test 1 - Line Graph"
+   },
+   "c11-l1": {
+    "chapter": "เฉลย Cambridge 18",
+    "video": "Task 1 / Test 2: Bar Chart"
+   },
+   "c11-l2": {
+    "chapter": "เฉลย Cambridge 18",
+    "video": "Task 1/ Test 3: Map of Central Library"
+   },
+   "c11-l3": {
+    "chapter": "เฉลย Cambridge 18",
+    "video": "Task 1/ Test 4: Line Graph : Change in prices of metals"
+   },
+   "c12-l0": {
+    "chapter": "เฉลย Cambridge 19 (Update 2024)",
+    "video": "Line graph"
+   },
+   "c12-l1": {
+    "chapter": "เฉลย Cambridge 19 (Update 2024)",
+    "video": "Map"
+   },
+   "c12-l2": {
+    "chapter": "เฉลย Cambridge 19 (Update 2024)",
+    "video": "Diagram"
+   },
+   "c12-l3": {
+    "chapter": "เฉลย Cambridge 19 (Update 2024)",
+    "video": "Mixed Graph"
+   },
+   "c12-l4": {
+    "chapter": "เฉลย Cambridge 19 (Update 2024)",
+    "video": "Competition or Cooperation (Discuss both views)"
+   },
+   "c12-l5": {
+    "chapter": "เฉลย Cambridge 19 (Update 2024)",
+    "video": "Shorter Working Work (To what extent do you agree?)"
+   },
+   "c12-l6": {
+    "chapter": "เฉลย Cambridge 19 (Update 2024)",
+    "video": "Globalization (international food) - positive or negative?"
+   },
+   "c12-l7": {
+    "chapter": "เฉลย Cambridge 19 (Update 2024)",
+    "video": "Should people save money? (To what extent do you agree?)"
+   }
+  }
+ }
+}

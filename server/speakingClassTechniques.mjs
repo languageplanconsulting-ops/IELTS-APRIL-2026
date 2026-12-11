@@ -1,15 +1,17 @@
 // P'Doy's Speaking class — the ONLY techniques the app may recommend in Speaking.
 //
 // Source: the 29 study sheets of the Thinkific course "SPEAKING INTENSIVE FOR IELTS"
-// (slug 0-day-speaking-challenge-for-ielts), the PDFs in public/speaking-course-docs. The
-// sheets are paid course material, so their text is never committed:
+// (slug 0-day-speaking-challenge-for-ielts). The sheets are paid course material and are not
+// in this repo, as PDFs or as text: they are only a reference. Each tip names the lesson and
+// video where it is taught (SPEAKING_CLASS_LESSONS, from src/courseLessonSources.json), and
 // scripts/fixtures/speaking-class-allowlist.json holds only the exact phrases the app quotes.
 //
 // Rules (CLAUDE.md "Speaking — class techniques"):
 // - Every phrase and example below is copied from a sheet. `npm run verify:speaking-class`
 //   fails the build if one is not on the allowlist.
 // - Anything the app recommends in Speaking (phrase cards, band tips, P'Doy's
-//   Recommendation lines, next-focus lines, Part 3 coaching, AI rewrites) must come from here.
+//   Recommendation lines, loading tips, next-focus lines, Part 3 coaching, AI rewrites) must
+//   come from here, and shows "📺 เรียนในบท … · วิดีโอ …" (classLessonLine) — no link, no PDF.
 // - Thai lines (`th`) translate the sheet's own heading; they add no new advice.
 //
 // Server and browser both import this file (types in speakingClassTechniques.d.mts).
@@ -45,7 +47,68 @@ export const SPEAKING_CLASS_SHEETS = {
   summingUp: { doc: 'c10-l0', title: 'Summing it all up' }
 }
 
-const t = (id, parts, sheet, phrase, th, example) => ({ id, parts, sheet, phrase, th, example })
+/**
+ * Where each sheet is taught: the course chapter and video it belongs to, copied from
+ * src/courseLessonSources.json (speaking) — verify:speaking-class checks they still match.
+ * Kept here, not imported, because the server and the browser both load this file.
+ */
+export const SPEAKING_CLASS_LESSONS = {
+  'c1-l0': { chapter: "Day 1 : Talk about normal things like a pro", video: "เพิ่ม fluency ด้วย past tense" },
+  'c1-l1': { chapter: "Day 1 : Talk about normal things like a pro", video: "เพิ่ม Fluency ด้วย future tense" },
+  'c1-l2': { chapter: "Day 1 : Talk about normal things like a pro", video: "การใช้ discourse markers เพื่อเพิ่ม fluency" },
+  'c2-l0': { chapter: "Day 2 : Give your opinion like a pro", video: "การออกความเห็น" },
+  'c2-l1': { chapter: "Day 2 : Give your opinion like a pro", video: "เรียบเรียง Idea ให้มี Logic" },
+  'c3-l0': { chapter: "Day 3 : Acing part 1 (focusing on fluency and grammar)", video: "Phrases and topics to improve your fluency - Talk about work" },
+  'c3-l1': { chapter: "Day 3 : Acing part 1 (focusing on fluency and grammar)", video: "Part 1 Question (history/ stationary/ science class)" },
+  'c3-l2': { chapter: "Day 3 : Acing part 1 (focusing on fluency and grammar)", video: "Part 1 : Summary" },
+  'c4-l0': { chapter: "Day 4 : How to speak for 2 minutes", video: "เทคนิคการพูด 2 นาที" },
+  'c4-l1': { chapter: "Day 4 : How to speak for 2 minutes", video: "วิธีฝึกการพูด 2 นาที" },
+  'c4-l2': { chapter: "Day 4 : How to speak for 2 minutes", video: "Describing a shop" },
+  'c5-l0': { chapter: "Day 5 : Speaking for 2 minutes ??? easy peasy", video: "VOCABULARY FOR PEOPLE (PART 2)" },
+  'c5-l3': { chapter: "Day 5 : Speaking for 2 minutes ??? easy peasy", video: "Vocabulary for Places (Speaking Part 2)" },
+  'c5-l4': { chapter: "Day 5 : Speaking for 2 minutes ??? easy peasy", video: "Practice : Talk about places (Market)" },
+  'c6-l0': { chapter: "Day 6 : Talk about people", video: "TIPS for talking about activities" },
+  'c6-l1': { chapter: "Day 6 : Talk about people", video: "Practice : Habit that annoys you a lot (PART 2)" },
+  'c6-l2': { chapter: "Day 6 : Talk about people", video: "TIPS for speaking about objects" },
+  'c6-l3': { chapter: "Day 6 : Talk about people", video: "Practice : Talk about a product you bought and were dissatisfied (part2)" },
+  'c7-l0': { chapter: "Day 7 : Focus on using past tenses in speaking and introduction to part 3", video: "Template for talking about event (part 2)" },
+  'c7-l1': { chapter: "Day 7 : Focus on using past tenses in speaking and introduction to part 3", video: "Practice : Describe an event you recently took" },
+  'c7-l2': { chapter: "Day 7 : Focus on using past tenses in speaking and introduction to part 3", video: "Introduction to Part 3 (Focus on vocabulary) - Questions about education" },
+  'c8-l0': { chapter: "Day 8 : Learn how to expand and justify your response (part 3)", video: "ambition / work" },
+  'c8-l1': { chapter: "Day 8 : Learn how to expand and justify your response (part 3)", video: "personality" },
+  'c8-l2': { chapter: "Day 8 : Learn how to expand and justify your response (part 3)", video: "places" },
+  'c8-l3': { chapter: "Day 8 : Learn how to expand and justify your response (part 3)", video: "Pride/ Achievement" },
+  'c9-l0': { chapter: "Day 9 : Acing your part 3 answers", video: "Questions about social media" },
+  'c9-l1': { chapter: "Day 9 : Acing your part 3 answers", video: "Talk about creativity and art" },
+  'c9-l3': { chapter: "Day 9 : Acing your part 3 answers", video: "Questions about money and business" },
+  'c9-l4': { chapter: "Day 9 : Acing your part 3 answers", video: "Language and Education" },
+  'c9-l5': { chapter: "Day 9 : Acing your part 3 answers", video: "Environment" },
+  'c10-l0': { chapter: "Summing it all up", video: "สรุปเทคนิคการตอบทั้งหมด - Grammar" }
+}
+
+/**
+ * A few techniques are taught in a later video of the same chapter than the one the sheet is
+ * attached to (the video title names the section of the sheet): Day 1 "FUTURE TENSE" and
+ * "#2 … DISCOURSE MARKERS", Day 2 "#3: HOW TO ORGANIZE YOUR OPINION".
+ */
+const TAUGHT_IN = {
+  't-future-simple': 'c1-l1',
+  't-future-continuous': 'c1-l1',
+  't-present-cont-future': 'c1-l1',
+  't-however-though': 'c1-l2',
+  't-hopefully-unfortunately': 'c1-l2',
+  'o-organize': 'c2-l1'
+}
+
+const t = (id, parts, sheet, phrase, th, example) => ({
+  id,
+  parts,
+  sheet,
+  doc: TAUGHT_IN[id] || SPEAKING_CLASS_SHEETS[sheet]?.doc || '',
+  phrase,
+  th,
+  example
+})
 const P1 = ['part1']
 const P2 = ['part2']
 const P3 = ['part3']
@@ -385,6 +448,23 @@ export const SPEAKING_CLASS_TECHNIQUE_BY_ID = Object.fromEntries(SPEAKING_CLASS_
 /** Short sheet label for a card chip, e.g. "Speaking Part 1 Summary". */
 export const speakingClassSheetTitle = (sheet) => SPEAKING_CLASS_SHEETS[sheet]?.title || ''
 
+/**
+ * The lesson a tip comes from. `source` is a technique id ("p3-reason"), a sheet key
+ * ("environment") or a course lesson key ("c9-l5").
+ */
+export const classLessonFor = (source) => {
+  const key = String(source || '').trim()
+  const doc = SPEAKING_CLASS_TECHNIQUE_BY_ID[key]?.doc || SPEAKING_CLASS_SHEETS[key]?.doc || key
+  const lesson = SPEAKING_CLASS_LESSONS[doc]
+  return lesson ? { doc, chapter: lesson.chapter, video: lesson.video } : null
+}
+
+/** "📺 เรียนในบท <chapter> · วิดีโอ <video>" — the line shown under a tip. No link, no PDF. */
+export const classLessonLine = (source) => {
+  const lesson = classLessonFor(source)
+  return lesson ? `📺 เรียนในบท ${lesson.chapter} · วิดีโอ ${lesson.video}` : ''
+}
+
 /** Techniques that fit a test mode ('part1' | 'part2' | 'part3' | 'full'). */
 export const classTechniquesForMode = (testMode = 'full') => {
   const mode = String(testMode || '').toLowerCase()
@@ -423,6 +503,11 @@ export const filterClassRewrites = (items) =>
     .map((item) => {
       const techniqueId = normalizeClassTechniqueId(item?.techniqueId)
       if (!techniqueId) return null
-      return { ...item, techniqueId, requirement: SPEAKING_CLASS_TECHNIQUE_BY_ID[techniqueId].th }
+      return {
+        ...item,
+        techniqueId,
+        requirement: SPEAKING_CLASS_TECHNIQUE_BY_ID[techniqueId].th,
+        lessonThai: classLessonLine(techniqueId)
+      }
     })
     .filter(Boolean)

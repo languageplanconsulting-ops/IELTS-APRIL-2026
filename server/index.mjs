@@ -34,7 +34,8 @@ import {
   PART3_CLASS_EXPLANATION_PATTERN,
   PART3_CLASS_TRANSITION_PATTERN,
   SPEAKING_NEXT_FOCUS_TH,
-  SPEAKING_PART3_COACHING_TH
+  SPEAKING_PART3_COACHING_TH,
+  speakingPart3CoachingLessons
 } from './speakingClassCoaching.mjs'
 import { buildClassTechniquePromptBlock, filterClassRewrites } from './speakingClassTechniques.mjs'
 import {
@@ -8438,6 +8439,8 @@ const normalizeComponentReport = (report, fallbackBand) => ({
         originalText: normalizeThaiRegisterText(item?.originalText || ''),
         improvedText: normalizeThaiRegisterText(item?.improvedText || ''),
         reasonThai: normalizeThaiRegisterText(item?.reasonThai || ''),
+        // "📺 เรียนในบท … · วิดีโอ …" for a rewrite that applies a class technique.
+        lessonThai: String(item?.lessonThai || ''),
         isPersonalized: Boolean(item?.isPersonalized)
       }))
     : [],
@@ -8931,6 +8934,7 @@ const buildChecklistUnlockItems = ({
   if (rewrites.length) {
     return rewrites.slice(0, MAX_UNLOCK_ITEMS).map((rewrite) => ({
       requirement: rewrite.requirement || '',
+      lessonThai: rewrite.lessonThai || '',
       statusThai: rewrite.reasonThai || '',
       quote: rewrite.originalText,
       fix: rewrite.improvedText,
@@ -10123,15 +10127,17 @@ const buildPart3AnswerCoaching = (questionBreakdown) => {
       }
       if (missing.length === 0) return null
 
-      const suggestionParts = []
-      if (missing.includes('lack explanation')) suggestionParts.push(SPEAKING_PART3_COACHING_TH.explanation)
-      if (missing.includes('lack example')) suggestionParts.push(SPEAKING_PART3_COACHING_TH.example)
-      if (missing.includes('lack transtional words')) suggestionParts.push(SPEAKING_PART3_COACHING_TH.transition)
+      const coachingKeys = []
+      if (missing.includes('lack explanation')) coachingKeys.push('explanation')
+      if (missing.includes('lack example')) coachingKeys.push('example')
+      if (missing.includes('lack transtional words')) coachingKeys.push('transition')
 
       return {
         question: String(item?.question || 'Question'),
         missing: missing.slice(0, 3),
-        suggestionThai: suggestionParts.join(' | ')
+        suggestionThai: coachingKeys.map((key) => SPEAKING_PART3_COACHING_TH[key]).join(' | '),
+        // Where each tip is taught in the course ("📺 เรียนในบท … · วิดีโอ …").
+        lessonThai: speakingPart3CoachingLessons(coachingKeys)
       }
     })
     .filter(Boolean)
@@ -10300,6 +10306,7 @@ const filterUnlockRewrites = (items, comparableSource) => {
     usedOriginals.add(comparableQuote)
     rewrites.push({
       techniqueId: item.techniqueId,
+      lessonThai: item.lessonThai || '',
       requirement: normalizeThaiRegisterText(requirement),
       originalText,
       improvedText,

@@ -32,7 +32,7 @@ import { buildEnrollmentInbox, daysUntil, hasLiveAccess, type EnrollmentLearner 
 import { AdminToday } from './admin/AdminToday'
 import { AdminSupportInbox } from './admin/AdminSupportInbox'
 import { SPEAKING_PHRASE_THAI } from './speakingPhraseThai'
-import { getClassRecommendations } from './speakingClassRecommendations'
+import { classLessonLine, getClassRecommendations } from './speakingClassRecommendations'
 import { EXPECTED_SCORE_OPTIONS } from './speakingExpectedScoreOptions'
 import { SPEAKING_CREDIT_LOW_AT, formatStudentCreditChip, getSpeakingCreditState } from './speakingCredits'
 import { TrialUpsellModal } from './TrialUpsellModal'
@@ -1232,6 +1232,8 @@ type AssessmentReport = {
     question: string
     missing: string[]
     suggestionThai: string
+    /** Where each tip is taught: "📺 เรียนในบท … · วิดีโอ …". */
+    lessonThai?: string[]
   }>
   mockFullReport?: {
     section1: {
@@ -1357,6 +1359,8 @@ type ComponentReport = {
     reasonThai?: string
     /** True when originalText is the learner's own verified sentence, not generic advice. */
     isPersonalized?: boolean
+    /** Where the class technique this rewrite uses is taught: "📺 เรียนในบท … · วิดีโอ …". */
+    lessonThai?: string
   }>
   /** Every clear grammar mistake found, each with its correction and reason (grammar report only). */
   grammarMistakes?: Array<{
@@ -2086,7 +2090,7 @@ const renderRecommendationCard = ({
                 >
                   <div className="epRecoMetaRow">
                     {item.lesson ? (
-                      <span className="epRecoBand">📘 {item.lesson}</span>
+                      <span className="epRecoBand">จากคลาสพี่ดอย</span>
                     ) : item.level ? (
                       <>
                         <span className="epRecoLevel">{item.level}</span>
@@ -2096,6 +2100,7 @@ const renderRecommendationCard = ({
                   </div>
                   <p className="epRecoPhrase">{item.phrase}</p>
                   <p className="epRecoTip">{item.lesson ? item.tip : SPEAKING_PHRASE_THAI[item.phrase] || item.tip}</p>
+                  {item.lesson ? <span className="classLessonLine">{item.lesson}</span> : null}
                 </article>
               ))}
             </div>
@@ -2220,6 +2225,7 @@ const renderUnlockChecklist = (
                         {stripOuterQuotes(suggestionText)}
                       </p>
                       {plan.reasonThai && <p className="unlockChecklistWhy">{plan.reasonThai}</p>}
+                      {plan.lessonThai ? <span className="classLessonLine">{plan.lessonThai}</span> : null}
                     </>
                   ) : (
                     <>
@@ -2351,7 +2357,8 @@ const renderBandLadder = (
           originalText: plan.quote,
           improvedText: plan.fix,
           reasonThai: '',
-          isPersonalized: false
+          isPersonalized: false,
+          lessonThai: ''
         }))
   const checklist = options.dedupeChecklist ? options.dedupeChecklist(fullChecklist.slice(0, 5)) : fullChecklist
   return (
@@ -2471,6 +2478,7 @@ const renderBandLadder = (
                           {stripOuterQuotes(plan.improvedText || '')}
                         </p>
                         {plan.reasonThai && <p className="ladderStepWhy">{plan.reasonThai}</p>}
+                        {plan.lessonThai ? <span className="classLessonLine">{plan.lessonThai}</span> : null}
                       </>
                     ) : (
                       improved && <p className="ladderStepTo">{renderReportEmphasis(improved)}</p>
@@ -6934,6 +6942,9 @@ function V2BandTips({ targetId, heading }: { targetId: string | null | undefined
               </p>
             ))}
           </div>
+          {classLessonLine(group.technique) ? (
+            <span className="classLessonLine">{classLessonLine(group.technique)}</span>
+          ) : null}
         </section>
       ))}
     </div>
@@ -33922,6 +33933,11 @@ function App() {
                                             ))}
                                           </ul>
                                           <p className="part3CoachSuggestion">{item.suggestionThai}</p>
+                                          {(item.lessonThai || []).map((line) => (
+                                            <span key={line} className="classLessonLine">
+                                              {line}
+                                            </span>
+                                          ))}
                                         </article>
                                       ))}
                                     </div>
@@ -34735,8 +34751,8 @@ function App() {
         // on screen long enough to read.
         const isFactLine = (line?: { th: string }) => Boolean(line?.th.startsWith('รู้ไหม?'))
         const cursor = loadingPhraseCursor % analysisLoadingMessages.length
-        let statusLine: { th: string; en: string } | undefined
-        let factLine: { th: string; en: string } | undefined
+        let statusLine: { th: string; en: string; lesson?: string } | undefined
+        let factLine: { th: string; en: string; lesson?: string } | undefined
         for (let index = cursor; index >= 0 && (!statusLine || !factLine); index -= 1) {
           const line = analysisLoadingMessages[index]
           if (isFactLine(line)) factLine = factLine || line
@@ -34785,6 +34801,7 @@ function App() {
                   <span className="v2LoadingFactTag">รู้ไหม?</span>
                   <p className="v2LoadingFactText">{factLine.th.replace(/^รู้ไหม\?\s*/, '')}</p>
                   <p className="v2LoadingFactTip">{factLine.en}</p>
+                  {factLine.lesson ? <span className="classLessonLine">{factLine.lesson}</span> : null}
                 </div>
               ) : null}
               <p className="v2LoadingHint">เปิดแท็บอื่นได้ระหว่างรอ เสร็จแล้วจะแจ้งเตือน</p>
@@ -34833,6 +34850,9 @@ function App() {
             <div key={currentLoadingPhrase?.th} className="loadingPhraseBox fade-text">
               <p className="loadingPhraseTh">{currentLoadingPhrase?.th}</p>
               <p className="loadingPhraseEn">{currentLoadingPhrase?.en}</p>
+              {currentLoadingPhrase && 'lesson' in currentLoadingPhrase && currentLoadingPhrase.lesson ? (
+                <span className="classLessonLine">{currentLoadingPhrase.lesson}</span>
+              ) : null}
             </div>
             {latestRuntimeMessage && <p className="loadingRuntimeMessage">Live: {latestRuntimeMessage}</p>}
             <div className="loadingProgressTrack modalTrack">
@@ -35030,6 +35050,9 @@ function App() {
                                     ) : null}
                                     <p>{recommendation.text}</p>
                                   </div>
+                                  {bullet.source && classLessonLine(bullet.source) ? (
+                                    <span className="classLessonLine">{classLessonLine(bullet.source)}</span>
+                                  ) : null}
                                 </li>
                               )
                             })}
