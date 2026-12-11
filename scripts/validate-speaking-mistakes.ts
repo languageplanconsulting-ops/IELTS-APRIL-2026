@@ -524,7 +524,7 @@ assert.equal(canUseFeature('speakingMistakeRules', 'student'), true, 'Released t
 // ── 5. "รู้ไหม?" loading facts ─────────────────────────────────────────────────────────
 assert.equal(SPEAKING_LOADING_FACTS.length, 50, 'Exactly 50 loading facts.')
 assert.equal(new Set(SPEAKING_LOADING_FACTS.map((item) => item.th)).size, 50, 'No fact is written twice.')
-for (const area of ['data', 'fluency', 'vocabulary', 'grammar', 'pronunciation']) {
+for (const area of ['data', 'part1', 'part2', 'part3', 'grammar']) {
   assert.equal(SPEAKING_LOADING_FACTS.filter((item) => item.area === area).length, 10, `${area}: 10 facts`)
 }
 for (const item of SPEAKING_LOADING_FACTS) {

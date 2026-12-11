@@ -1,17 +1,19 @@
 // "รู้ไหม?" lines mixed into the Speaking loading messages (App.tsx).
 //
-// 50 short facts in everyday Thai, the way พี่ดอย talks to a student — no grammar jargon:
+// 50 short facts in everyday Thai, the way พี่ดอย talks to a student — no grammar jargon.
+// Every tip (`en`) is a technique from P'Doy's Speaking class, in the class sheets' own words
+// (CLAUDE.md → "Speaking — class techniques", checked by npm run verify:speaking-class):
 // - 10 "data" facts: the most common mistakes and what Band 7 answers do, ordered by the
 //   1 Dec 2026 count of the saved Speaking reports. The teacher's wording for the source is
 //   "นักเรียน English Plan กว่า 400 คน ตั้งแต่ปี 2020". No exact percentages on purpose: the exact
 //   numbers come from the smaller saved-report sample.
-// - 40 rubric facts, 10 for each of the 4 things IELTS Speaking is marked on (public band
-//   descriptors): fluency, vocabulary, grammar, pronunciation.
+// - 10 each for Part 1 (the 4 essential patterns), Part 2 (the 4 parts), Part 3 (expanding your
+//   ideas) and grammar (Day 1 tenses + Useful phrases + Grammar Self-Check).
 //
 // Each loading screen gets the next few facts from a shuffled queue kept on the device, so a
 // student sees all 50 before any one comes back.
 
-export type LoadingFactArea = 'data' | 'fluency' | 'vocabulary' | 'grammar' | 'pronunciation'
+export type LoadingFactArea = 'data' | 'part1' | 'part2' | 'part3' | 'grammar'
 export type LoadingFact = { area: LoadingFactArea; th: string; en: string }
 
 const SOURCE = 'จากนักเรียน English Plan กว่า 400 คน ตั้งแต่ปี 2020'
@@ -19,64 +21,64 @@ const fact = (area: LoadingFactArea, th: string, en: string): LoadingFact => ({ 
 
 export const SPEAKING_LOADING_FACTS: LoadingFact[] = [
   // ── from English Plan students ──
-  fact('data', `${SOURCE} จุดที่พลาดกันเยอะที่สุดคือลืมคำว่า a กับ the`, 'พูดถึงของ 1 ชิ้น อย่าลืม a นะ เช่น I have a dog.'),
-  fact('data', `${SOURCE} คนที่ได้ Band 7 แทบทุกคนชอบยกตัวอย่าง`, 'ตอบเสร็จแล้ว ลองต่อด้วย For example, … ดูนะ'),
-  fact('data', `${SOURCE} เกินครึ่งลืมเติม s เวลาพูดถึงของหลายชิ้น`, 'ของมีหลายชิ้น เติม s ด้วยนะ เช่น many friends'),
-  fact('data', `${SOURCE} คนที่ได้ Band 7 ชอบใช้คำว่า which เล่าต่อ`, 'เช่น I live in Bangkok, which is a very busy city.'),
-  fact('data', `${SOURCE} เกินครึ่งสับสน in / on / at / to`, 'จำเป็นคู่ไปเลย เช่น on the internet, go to school'),
-  fact('data', `${SOURCE} คนที่ได้ Band 7 ตอบยาวกว่าคนอื่นราว 1.5 เท่า`, 'ตอบให้ยาวขึ้นอีกนิด: บอกเหตุผล แล้วยกตัวอย่าง'),
-  fact('data', `${SOURCE} เกือบครึ่งเล่าเรื่องเมื่อวาน แต่ลืมเปลี่ยนเป็นอดีต`, 'เรื่องที่ผ่านไปแล้ว ใช้ I went นะ ไม่ใช่ I go'),
-  fact('data', `${SOURCE} คนที่ได้ Band 7 พูดผิดน้อยกว่าคนอื่นเกินครึ่ง`, 'แก้จุดที่ผิดซ้ำ ๆ ก่อน คะแนนจะขึ้นไวที่สุด'),
-  fact('data', `${SOURCE} เกือบครึ่งลืมเติม s หลัง he / she / it`, 'เช่น She likes coffee. ไม่ใช่ She like'),
-  fact('data', `${SOURCE} คนที่ได้ Band 7 ชอบใช้ In addition เพิ่มเหตุผลข้อที่สอง`, 'มีเหตุผลอีกข้อ ขึ้นต้นด้วย In addition, … ได้เลย'),
+  fact('data', `${SOURCE} จุดที่พลาดกันเยอะที่สุดคือลืมคำว่า a กับ the`, 'เรื่องทั่วไป นามนับไม่ได้ → ไม่มี s ไม่มี the เช่น I love drinking water'),
+  fact('data', `${SOURCE} คนที่ได้ Band 7 แทบทุกคนชอบยกตัวอย่าง`, 'ให้เหตุผล แล้วต่อด้วย For example, / For instance, …'),
+  fact('data', `${SOURCE} เกินครึ่งลืมเติม s เวลาพูดถึงของหลายชิ้น`, 'เรื่องทั่วไป นามนับได้ → เติม s ไม่มี the เช่น I love animals'),
+  fact('data', `${SOURCE} คนที่ได้ Band 7 ชอบใช้คำว่า which เล่าต่อ`, 'เช่น My home is located at the center of the city, which is great'),
+  fact('data', `${SOURCE} เกินครึ่งสับสน in / on / at / to`, 'จำเป็นวลีจากชีท เช่น located in, related to, associated with'),
+  fact('data', `${SOURCE} คนที่ได้ Band 7 ตอบยาวกว่าคนอื่นราว 1.5 เท่า`, 'ตอบเป็นข้อ: Firstly, … Secondly, … and most importantly, …'),
+  fact('data', `${SOURCE} เกือบครึ่งเล่าเรื่องเมื่อวาน แต่ลืมเปลี่ยนเป็นอดีต`, 'เรื่องที่จบแล้ว ใช้ V.2 เช่น I missed the bus.'),
+  fact('data', `${SOURCE} คนที่ได้ Band 7 พูดผิดน้อยกว่าคนอื่นเกินครึ่ง`, 'Grammar Self-Check: verb s, used to, V.2, นามเติม s'),
+  fact('data', `${SOURCE} เกือบครึ่งลืมเติม s หลัง he / she / it`, 'Present Simple: ประธานเอกพจน์ + verb s'),
+  fact('data', `${SOURCE} คนที่ได้ Band 7 ชอบเพิ่มเหตุผลข้อที่สอง`, 'The first thing that comes to my mind is that … / Secondly, …'),
 
-  // ── fluency: พูดลื่นและต่อเนื่อง ──
-  fact('fluency', 'IELTS Speaking ให้คะแนน 4 เรื่องเท่า ๆ กัน: พูดลื่น คำศัพท์ ไวยากรณ์ และการออกเสียง', 'เก่งเรื่องเดียวไม่พอ ต้องดูให้ครบทั้ง 4 เรื่องนะ'),
-  fact('fluency', 'หยุดคิดนิดหน่อยไม่โดนหักคะแนน แต่หยุดบ่อยเพราะนึกคำไม่ออกจะโดน', 'ขอเวลาคิดด้วย Well, … หรือ Let me think. ได้เลย'),
-  fact('fluency', 'พูดเร็วไม่ได้แปลว่าได้คะแนนดี', 'พูดช้าลงนิด แต่พูดต่อเนื่อง ดีกว่าพูดเร็วแล้วสะดุด'),
-  fact('fluency', 'Band 7 คือคนที่พูดยาว ๆ ได้โดยดูไม่ฝืน', 'ฝึกเล่าเรื่องเดิมซ้ำหลายรอบ จะลื่นขึ้นเอง'),
-  fact('fluency', 'ตอบ Part 1 แค่ประโยคเดียว เสียโอกาสโชว์ภาษานะ', 'ตอบ 2–3 ประโยค: คำตอบ + เหตุผล + ตัวอย่าง'),
-  fact('fluency', 'คำเล็ก ๆ อย่าง because, so, but ช่วยให้คะแนนพูดลื่นดีขึ้น', 'เชื่อมประโยคเข้าหากัน อย่าพูดเป็นท่อน ๆ'),
-  fact('fluency', 'พูดคำเดิมซ้ำ ๆ หรือแก้คำตัวเองบ่อย ทำให้คะแนนพูดลื่นลดลง', 'คิดให้จบก่อนครึ่งวินาที แล้วค่อยพูด'),
-  fact('fluency', 'ตอบไม่ตรงคำถาม ถึงพูดเก่งแค่ไหนคะแนนก็ไม่ขึ้น', 'ฟังคำถามให้จบ แล้วตอบตรง ๆ ก่อนในประโยคแรก'),
-  fact('fluency', 'Part 2 ควรพูดให้เต็ม 2 นาที ไม่ต้องกลัวพูดเกิน', 'ผู้สอบจะบอกให้หยุดเอง พูดต่อไปเรื่อย ๆ ได้เลย'),
-  fact('fluency', 'ท่องคำตอบมาเป๊ะ ๆ ผู้สอบดูออก และไม่ได้คะแนนเพิ่ม', 'จำไอเดียกับคำศัพท์ แล้วพูดเป็นคำของตัวเอง'),
+  // ── Part 1: 4 essential patterns ──
+  fact('part1', 'Part 1 มี 4 pattern ที่ใช้ตอบได้เกือบทุกคำถาม', 'Pattern 1: I used to… However, I….'),
+  fact('part1', 'คำถามเรื่องตอนนี้ ต่อไปถึงอนาคตได้เลย', 'Pattern 2: Currently… However, in the future, I…'),
+  fact('part1', 'คำถามแบบ What do you …? ตอบเป็นข้อ ๆ ได้', 'Pattern 3: Many things actually…. Firstly, Secondly, and most importantly'),
+  fact('part1', 'คำถาม yes / no ไม่ต้องตอบแค่คำเดียว', 'Pattern 4: Yes/no (definitely, not really), because, for example…'),
+  fact('part1', 'ตอบ Part 1 แค่ประโยคเดียว เสียโอกาสโชว์ภาษานะ', 'Remember to use Past/ Present/ Future ในคำตอบเดียว'),
+  fact('part1', 'คิดไม่ออก ไม่ต้องเงียบ', 'ขึ้นต้นด้วย filler words: definitely / not really / I would say…'),
+  fact('part1', 'จบคำตอบไม่เป็น ฟังแล้วค้าง', 'ปิดจบด้วย that’s about it / that’s all I can think of right now'),
+  fact('part1', 'คำตอบที่ดีมีรายละเอียดว่าที่ไหน เมื่อไร ทำไม', 'Say - where/ when/ why? + ความเห็นของนักเรียน'),
+  fact('part1', 'However ช่วยแยกอดีตกับปัจจุบันได้ง่ายที่สุด', 'เช่น I would say yes. However, in the past, I used to…'),
+  fact('part1', 'พูดถึงอนาคต มีคำขึ้นต้นง่าย ๆ 2 คำ', 'Hopefully, … (เรื่องดี) / Unfortunately, … (เรื่องไม่ดี)'),
 
-  // ── vocabulary: คำศัพท์ ──
-  fact('vocabulary', 'ไม่ต้องใช้คำยากก็ได้คะแนนคำศัพท์ดีได้', 'ใช้คำให้ถูกความหมาย สำคัญกว่าใช้คำหรู'),
-  fact('vocabulary', 'นึกคำไม่ออก แล้วอธิบายอ้อม ๆ แทนได้ ถือว่าเก่งนะ', 'เช่น ลืมคำว่า fridge พูดว่า the thing that keeps food cold'),
-  fact('vocabulary', 'Band 7 ต้องมีคำที่ไม่ใช่คำพื้น ๆ บ้าง', 'ลองเปลี่ยน very tired เป็น exhausted'),
-  fact('vocabulary', 'คำบางคำชอบมาคู่กัน ใช้ถูกคู่แล้วฟังเป็นธรรมชาติมาก', 'เช่น make a decision, take a photo, do homework'),
-  fact('vocabulary', 'ใช้สำนวนผิด แย่กว่าไม่ใช้เลย', 'ใช้เฉพาะสำนวนที่มั่นใจว่าใช้ถูก'),
-  fact('vocabulary', 'พูดซ้ำคำเดียวกับในคำถาม ไม่ช่วยเรื่องคะแนนคำศัพท์', 'ถามว่า Do you like …? ลองตอบ I’m really into …'),
-  fact('vocabulary', 'คำว่า good กับ bad ใช้บ่อยไปจะดูคำศัพท์น้อย', 'ลอง amazing, convenient, terrible, annoying'),
-  fact('vocabulary', 'คำอย่าง hang out, give up, look after ทำให้ฟังเป็นธรรมชาติขึ้น', 'เก็บคำแบบนี้ไว้ใช้สัก 2–3 คำต่อคำตอบ'),
-  fact('vocabulary', 'รู้คำศัพท์ของแต่ละหัวข้อ ช่วยให้ตอบได้ทุกเรื่อง', 'เก็บคำ 5 คำต่อหัวข้อ เช่น งาน อาหาร ท่องเที่ยว'),
-  fact('vocabulary', 'ใช้ very ทุกประโยค ฟังแล้วเหมือนคำศัพท์น้อย', 'ลอง really, extremely หรือ quite สลับกัน'),
+  // ── Part 2: speak for 2 minutes in 4 parts ──
+  fact('part2', 'Part 2 แบ่งได้ 4 ส่วน พูด 2 นาทีไม่ยาก', 'เปิดเรื่อง → To start off → Moving on to → อนาคต / Looking back'),
+  fact('part2', 'ส่วนแรกของ Part 2 ใช้แค่ 20–25 วินาที', 'Throughout my life, / Generally speaking, + whether it be … or …'),
+  fact('part2', 'บอกให้ชัดว่าจะเล่าเรื่องไหน ผู้สอบตามได้ง่าย', 'However, I decided that I am going to talk about …'),
+  fact('part2', 'ส่วนที่ 2 ของ Part 2 เล่าอดีตหรือเรื่องตัวเอง', 'To start off, / Naturally, + I used to / I had to / I was'),
+  fact('part2', 'ส่วนที่ 3 ของ Part 2 คือช่วงที่พูดได้ยาวที่สุด', 'Moving on to the reason why … Firstly, … Most importantly, …'),
+  fact('part2', 'บรรยายสิ่งของหรือสถานที่ เป็นข้อ ๆ ได้', 'Moving on to the description of … when it comes to … / in terms of …'),
+  fact('part2', 'ส่วนสุดท้ายของ Part 2 พูดถึงอนาคต 20–25 วินาที', 'In the near future, hopefully … / I would definitely …'),
+  fact('part2', 'เรื่องในอดีต ปิดท้ายด้วยการมองย้อนกลับไป', 'Looking back, I am glad that … / I wish I had known better'),
+  fact('part2', 'เล่าเหตุการณ์ ใช้อดีตได้หลายแบบ', 'Past Simple + Past Continuous + Past Perfect (had + V.3)'),
+  fact('part2', 'เล่าถึงคน บอกด้วยว่ารู้จักกันยังไง', 'I’ve known xxx for xx years / I remember meeting xxxx when …'),
 
-  // ── grammar: ไวยากรณ์ ──
-  fact('grammar', 'คะแนนไวยากรณ์ดู 2 อย่าง: ใช้ประโยคหลายแบบ และพูดผิดน้อย', 'ต้องมีทั้งสองอย่าง ถึงจะได้ Band สูง'),
-  fact('grammar', 'พูดผิดนิดหน่อยก็ยังได้ Band 7 ได้', 'ไม่ต้องเพอร์เฟกต์ ขอแค่ประโยคส่วนใหญ่ถูก'),
-  fact('grammar', 'ใช้แต่ประโยคสั้น ๆ ง่าย ๆ ถึงไม่ผิดเลย คะแนนก็ขึ้นยาก', 'ลองต่อประโยคด้วย because, when หรือ if'),
-  fact('grammar', 'ประโยคที่มี if ช่วยโชว์ไวยากรณ์ได้ดีมาก', 'เช่น If I had more time, I would travel more.'),
-  fact('grammar', 'used to ใช้เล่าเรื่องที่เคยทำตอนเด็กได้สวยมาก', 'เช่น I used to play football every day.'),
-  fact('grammar', 'การเปรียบเทียบเป็นประโยคที่ผู้สอบชอบฟัง', 'เช่น Bangkok is much busier than my hometown.'),
-  fact('grammar', 'พูดผิดแล้วแก้เองทันที ไม่เสียคะแนน', 'เช่น He go… he goes to work by bus.'),
-  fact('grammar', 'เล่าเรื่องอนาคตได้หลายแบบ ไม่ต้องใช้ will อย่างเดียว', 'ลอง I’m going to … หรือ I’m planning to …'),
-  fact('grammar', 'I have been … ใช้เล่าสิ่งที่ทำมาตั้งแต่อดีตจนถึงตอนนี้', 'เช่น I have lived here for five years.'),
-  fact('grammar', 'ทุกประโยคภาษาอังกฤษต้องมีคนทำ (I, it, they) เสมอ', 'พูดว่า It is fun. ไม่ใช่ Is fun.'),
+  // ── Part 3: expanding your ideas ──
+  fact('part3', 'Part 3 อยากได้คะแนน ต้องขยายคำตอบ', 'Extend your answer: giving reason + giving example'),
+  fact('part3', 'ให้เหตุผลใน Part 3 มีวลีสำเร็จรูป', 'The reason why I said this is because … / My reasoning is that …'),
+  fact('part3', 'ยกตัวอย่างใน Part 3 ได้หลายแบบ', 'For example, / For instance, / Imagine, …'),
+  fact('part3', 'Part 3 ไม่ต้องเลือกข้างเสมอไป', 'Discuss two points of view: on the one hand … on the other hand …'),
+  fact('part3', 'ไม่รู้คำตอบจริง ก็ตอบได้', 'if I have to answer your question, I would say that …'),
+  fact('part3', 'คำถามเรื่องคนในประเทศ ตอบว่าขึ้นอยู่กับ… ได้', 'It depends/ varies … แล้วบอกว่าขึ้นอยู่กับอะไร'),
+  fact('part3', 'มีหลายข้อ เรียงให้ชัด ผู้สอบฟังง่าย', 'The first thing that comes to my mind is that … But most importantly …'),
+  fact('part3', 'ใส่ความรู้สึกลงไป คำตอบจะน่าฟังขึ้น', 'Put your emotions forward: Honestly, … / Personally, …'),
+  fact('part3', 'รู้คำศัพท์ของแต่ละหัวข้อ ช่วยให้ตอบได้ทุกเรื่อง', 'Review vocabulary on each topic: education, social media, …'),
+  fact('part3', 'ฝึก Part 3 ด้วยคำถาม 2 ข้อนี้', 'Think of the WHY? Think of examples'),
 
-  // ── pronunciation: การออกเสียง ──
-  fact('pronunciation', 'สำเนียงไทยไม่โดนหักคะแนน ขอแค่ฟังแล้วเข้าใจ', 'ไม่ต้องเลียนสำเนียงฝรั่ง พูดให้ชัดก็พอ'),
-  fact('pronunciation', 'คนไทยชอบลืมเสียงท้ายคำ อย่าง s, t, d, k', 'ออกเสียงให้ครบ เช่น like, want, friends'),
-  fact('pronunciation', 'พูดเสียงเรียบเท่ากันทั้งประโยค คะแนนออกเสียงจะไม่ขึ้น', 'เน้นเสียงคำสำคัญ เช่น I REALLY love it.'),
-  fact('pronunciation', 'เสียง th ไม่ใช่เสียง t หรือ s', 'think ต้องแลบลิ้นนิดหนึ่ง ไม่ใช่ tink'),
-  fact('pronunciation', 'เสียง r กับ l ถ้าสลับกัน ความหมายเปลี่ยนเลย', 'rice คือข้าว แต่ lice คือเหา'),
-  fact('pronunciation', 'เสียง v ไม่ใช่เสียง w', 'very ต้องเอาฟันบนแตะริมฝีปากล่าง ไม่ใช่ wery'),
-  fact('pronunciation', 'คำยาว ๆ ต้องเน้นให้ถูกพยางค์', 'เช่น PHOtograph แต่ phoTOgraphy'),
-  fact('pronunciation', 'คำที่ลงท้ายด้วย -ed อ่านได้ 3 แบบ', 'watched ลงท้ายเสียง t · played เสียง d · wanted เสียง id'),
-  fact('pronunciation', 'พูดเป็นกลุ่มคำ แล้วหยุดสั้น ๆ ฟังง่ายกว่าพูดรวดเดียว', 'เช่น In my free time, / I usually go / to the gym.'),
-  fact('pronunciation', 'เสียงขึ้นลงช่วยให้ฟังแล้วน่าสนใจ', 'ลองขึ้นเสียงตอนตื่นเต้น ลงเสียงตอนจบประโยค')
+  // ── grammar: Day 1 tenses, Useful phrases, Grammar Self-Check ──
+  fact('grammar', 'Present Simple ใช้กับเรื่องปกติ', 'Generally speaking, I get up at 6 am every morning.'),
+  fact('grammar', 'used to แปลว่า เคย', 'used to + V.infinitive เช่น I used to watch a lot of cartoons'),
+  fact('grammar', 'future แบบมั่นใจ พูดแล้วประโยค natural ขึ้น', 'will + be + V.ing เช่น I will be attending a university next year.'),
+  fact('grammar', 'Present Continuous ก็บอก future ได้', 'เช่น I am planning to move back to live with my parents'),
+  fact('grammar', 'Present Perfect = ทำแล้วในอดีต ตอนนี้ก็ทำอยู่', 'for / since เช่น I have studied at university for 4 years.'),
+  fact('grammar', 'ทำอยู่นานแล้วและจะทำต่อไป ใช้ have been + V.ing', 'เช่น I have been working as a lawyer for 10 years now.'),
+  fact('grammar', 'ประโยค if ในชีทมี 3 แบบ', 'If … / Assuming that … / Unless … + will / would + V.inf'),
+  fact('grammar', 'Although ใช้เชื่อม 2 ความคิดที่ขัดกัน', 'Although I was quite shy when I was younger, I took …'),
+  fact('grammar', 'Instead of ตามด้วย V.ing เสมอ', 'เช่น instead of paying attention to my classes'),
+  fact('grammar', 'which ใช้เติมความรู้สึกท้ายประโยค', '…, which is great / cool / frustrating / annoying')
 ]
 
 /** How many 1.5 s ticks a fact stays on screen (status lines stay for one). */

@@ -32,6 +32,8 @@ import { buildEnrollmentInbox, daysUntil, hasLiveAccess, type EnrollmentLearner 
 import { AdminToday } from './admin/AdminToday'
 import { AdminSupportInbox } from './admin/AdminSupportInbox'
 import { SPEAKING_PHRASE_THAI } from './speakingPhraseThai'
+import { getClassRecommendations } from './speakingClassRecommendations'
+import { EXPECTED_SCORE_OPTIONS } from './speakingExpectedScoreOptions'
 import { SPEAKING_CREDIT_LOW_AT, formatStudentCreditChip, getSpeakingCreditState } from './speakingCredits'
 import { TrialUpsellModal } from './TrialUpsellModal'
 import {
@@ -1403,7 +1405,10 @@ type WindowWithSpeechRecognition = Window & {
 type RecommendationLevel = 'B1' | 'B2' | 'C1'
 
 type RecommendationItem = {
-  level: RecommendationLevel
+  /** Only P'Doy's sample-video cards carry a level; class cards carry their lesson instead. */
+  level?: RecommendationLevel
+  /** The Speaking class sheet the phrase comes from (src/speakingClassRecommendations.ts). */
+  lesson?: string
   phrase: string
   tip: string
   source?: 'sample' | 'topic' | 'intent' | 'general'
@@ -1936,644 +1941,12 @@ const RECOMMENDATION_LEVEL_META: Record<RecommendationLevel, string> = {
   C1: 'Band 7+'
 }
 
-const EXPECTED_SCORE_OPTIONS: Array<{
-  id: string
-  label: string
-  subtitle: string
-  warning?: string
-  bullets?: Array<{
-    point: string
-    example: string
-  }>
-}> = [
-  {
-    id: 'explore',
-    label: 'แค่ต้องการทดสอบเพื่อดูคะแนน',
-    subtitle: 'ขอดูคะแนนคร่าว ๆ ก่อน',
-    warning:
-      'P’Doy’s Recommendation: ไม่ค่อยแนะนำครับ ถ้าตั้งเป้าคะแนนไว้ก่อน นักเรียนจะโฟกัสเทคนิคได้ตรงจุดกว่า และเห็นพัฒนาการชัดกว่า'
-  },
-  {
-    id: 'band5',
-    label: 'Band 5',
-    subtitle: 'Modest',
-    bullets: [
-      {
-        point: 'Grammar: simple tense ยังผิดได้ และ conjunction ยังไม่แม่น แต่ต้องไม่พูดจนคนฟังตามความหมายไม่ทัน',
-        example: `P'Doy's Recommendation: โฟกัสประโยคสั้นให้จบก่อน เช่น "I go there every weekend because it is relaxing." ดีกว่าพยายามใช้ประโยคยากแล้วผิดจนความหมายเพี้ยน`
-      },
-      {
-        point: 'Vocabulary: ใช้ collocation ระดับ A2-B1 ที่คุ้นเคย คำผิดได้บ่อย แต่ประโยคที่ฟังไม่รู้เรื่องไม่ควรเกิน 2-3 ประโยค',
-        example: `P'Doy's Recommendation: ใช้คำง่ายให้ถูกบริบท เช่น "spare time", "art class", "go to work" ดีกว่าฝืนใช้คำยากแล้วคนฟังงง`
-      },
-      {
-        point: 'Fluency: พูดให้จบความคิดได้ แม้จะสะดุดและ referencing ยังไม่ครบ แต่ความหมายโดยรวมต้องยังตามได้',
-        example: `P'Doy's Recommendation: ถ้าคิดไม่ออก ให้ใช้ "To be honest..." แล้วพูดต่อทันที อย่าเงียบจนผู้ฟังตามไม่ทัน`
-      }
-    ]
-  },
-  {
-    id: 'band55',
-    label: 'Band 5.5',
-    subtitle: 'Modest+',
-    bullets: [
-      {
-        point: 'Grammar: simple tense ผิดได้เป็นบางครั้ง conjunction ถูกบ้างผิดบ้าง และ grammar error ประมาณ 5 จุด แต่โดยรวมยังเข้าใจได้',
-        example: `P'Doy's Recommendation: เชื่อมเหตุผลให้ครบอย่างน้อย 1 ครั้ง เช่น "I like it because it helps me relax." แม้ tense จะยังพลาดบ้าง`
-      },
-      {
-        point: 'Vocabulary: collocation ส่วนใหญ่ยังเป็น A2-B1 มีคำผิดได้ค่อนข้างบ่อย แต่ประโยคที่ฟังไม่รู้เรื่องไม่เกิน 1-2 ประโยค',
-        example: `P'Doy's Recommendation: ยึด collocation พื้นฐานให้ถูก เช่น "draw a picture", "in my free time" ก่อนคิดคำยาก`
-      },
-      {
-        point: 'Fluency: referencing มีได้บ้างแม้ผิด และความลื่นไหลสะดุดเป็นบางช่วงได้ ถ้าโดยรวมยังพอเข้าใจ',
-        example: `P'Doy's Recommendation: ใช้ this / that / so เพื่อชี้กลับสิ่งที่พูดไปแล้ว เช่น "I tried it once. That was why I stopped."`
-      }
-    ]
-  },
-  {
-    id: 'band6',
-    label: 'Band 6',
-    subtitle: 'Competent',
-    bullets: [
-      {
-        point: 'Grammar: simple tense ผิดไม่เกิน 3 ครั้ง past tense ยังพลาดได้ conjunction ยังไม่ครบ และ grammar error ได้มากกว่า 5 จุด แต่ยังพอเข้าใจ',
-        example: `P'Doy's Recommendation: ตรวจ present simple ให้ถูกก่อน เช่น "He goes to work every day" ไม่ใช่ "He go to work every day"`
-      },
-      {
-        point: 'Vocabulary: collocation ส่วนใหญ่ A2-B1 มีคำที่ใช้ผิดได้บ่อย แต่คนฟังยังพอเข้าใจความหมาย',
-        example: `P'Doy's Recommendation: ศัพท์ง่ายแต่ใช้ถูกดีกว่าศัพท์ยากแต่ผิด เช่น ใช้ "important" ให้เข้าประโยค ดีกว่าฝืนใช้ "significant" แล้ววางผิด`
-      },
-      {
-        point: 'Fluency: พูดให้ต่อเนื่องพอที่คนฟังตามได้ hesitation และ filler ได้ ถ้าไม่รบกวนความเข้าใจ referencing ยังไม่มีหรือผิดบางครั้งได้',
-        example: `P'Doy's Recommendation: ออกเสียง plural -s, present -s และ past -ed ให้ชัด เช่น "students", "works", "wanted"`
-      }
-    ]
-  },
-  {
-    id: 'band65',
-    label: 'Band 6.5',
-    subtitle: 'Competent+',
-    bullets: [
-      {
-        point: 'Grammar: simple tense ถูกต้องเป็นส่วนใหญ่ พยายามใช้ subordinating conjunction อย่างน้อย 1 ครั้ง และ grammar error เหลือ 4-5 จุดที่ยังเข้าใจได้ตลอด',
-        example: `P'Doy's Recommendation: ใส่ because / although / when ให้เป็นนิสัย เช่น "Although I was tired, I still finished the work."`
-      },
-      {
-        point: 'Vocabulary: มี collocation ระดับ B1+ อย่างน้อย 2-3 จุด และ lexical error ได้ไม่เกิน 1 จุด',
-        example: `P'Doy's Recommendation: ยกระดับคำง่ายเป็น collocation เช่น "free time" เป็น "spare time" หรือ "very tired" เป็น "completely worn out" แบบพอดี`
-      },
-      {
-        point: 'Fluency: ใช้ referencing อย่างน้อย 2 ครั้ง แม้ผิดได้บางครั้ง และมี hesitation ตามธรรมชาติได้',
-        example: `P'Doy's Recommendation: ชี้กลับสิ่งที่พูดแล้วด้วย it / that / this เช่น "I used to draw a lot. I haven't really kept it up though."`
-      }
-    ]
-  },
-  {
-    id: 'band7',
-    label: 'Band 7',
-    subtitle: 'Good',
-    bullets: [
-      {
-        point: 'Grammar: simple tense ต้องถูกต้อง ใช้ subordinating conjunction ได้ และยอมรับ grammar mistakes ที่ไม่รบกวนความเข้าใจได้ไม่เกิน 3 จุด ถ้าเป็น Part 3 ต้องมี passive ถูกต้องอย่างน้อย 1 ครั้ง',
-        example: `P'Doy's Recommendation: ระวัง singular/plural และ present -s เช่น "Students need support" ไม่ใช่ "Student need support" ใน Part 3 ลอง "A lot of information is shared online nowadays."`
-      },
-      {
-        point: 'Vocabulary: มี collocation ระดับ B1+ ประมาณ 2-5 จุด และไม่มี lexical error',
-        example: `P'Doy's Recommendation: ตรวจเฉพาะคำที่ผิดจริง เช่น "those arts" ต้องเป็น "the art" หรือ "those artworks" วลีที่ถูกแล้ว เช่น "prefer something more logical" ไม่ต้องเปลี่ยน`
-      },
-      {
-        point: 'Fluency: ใช้ referencing ถูกต้องอย่างน้อย 2 ครั้ง และมี pause/filler ตามธรรมชาติได้',
-        example: `P'Doy's Recommendation: พูดให้จบเหตุผลแล้วชี้กลับด้วย that / this เช่น "That is the main reason I prefer it."`
-      }
-    ]
-  },
-  {
-    id: 'band75',
-    label: 'Band 7.5',
-    subtitle: 'Good+',
-    bullets: [
-      {
-        point: 'Grammar: simple tense ถูกต้องครบ เริ่มใช้ perfect หรือ past tense ถูกอย่างน้อย 1 ครั้ง subordinating conjunction ต้องถูก และ grammar mistakes ที่ไม่รบกวนความเข้าใจไม่เกิน 2 จุด ถ้าเป็น Part 3 ต้องมี passive อย่างน้อย 1 ครั้ง',
-        example: `P'Doy's Recommendation: แทรก present perfect ตามจริง เช่น "I have always preferred logical subjects." แล้วตามด้วย because / although ให้ครบ`
-      },
-      {
-        point: 'Vocabulary: มี collocation ระดับ B1+ ประมาณ 5-6 จุด มี C1-C2 อย่างน้อย 1 จุด และไม่มี lexical error',
-        example: `P'Doy's Recommendation: ใช้ C1 ให้เข้าบริบทจริง 1 จุดก็พอ เช่น "I don't have a creative bone in my body" หรือ "it has become part of my routine"`
-      },
-      {
-        point: 'Fluency: referencing ถูกต้องอย่างน้อย 3 ครั้ง พูดได้ลื่นต่อเนื่อง และ self-correction เล็กน้อยได้ถ้าทำให้ความหมายชัดขึ้น',
-        example: `P'Doy's Recommendation: ถ้าพูดผิด ให้แก้ทันทีแบบธรรมชาติ เช่น "I was... I have actually been interested in it since high school."`
-      }
-    ]
-  },
-  {
-    id: 'band8',
-    label: 'Band 8',
-    subtitle: 'Very Good',
-    bullets: [
-      {
-        point: 'Grammar: ใช้ perfect tense, past tense และ subordinating conjunction ได้โดยไม่มีข้อผิดพลาด ถ้าเป็น Part 3 ต้องใช้ passive ถูกต้องอย่างน้อย 2 ครั้ง',
-        example: `P'Doy's Recommendation: ใน Part 3 วาง passive ให้เป็นธรรมชาติ 2 จุด เช่น "It is often argued that..." และ "More attention should be given to..."`
-      },
-      {
-        point: 'Vocabulary: มี collocation ระดับ B1+ มากกว่า 4-5 จุด มี C1-C2 อย่างน้อย 1 จุด และไม่มี lexical error',
-        example: `P'Doy's Recommendation: ใช้คำ C1 ให้เข้าเรื่องจริง เช่น "a valuable opportunity" หรือ "a long-term benefit" อย่ายัดคำยากแบบลอย ๆ`
-      },
-      {
-        point: 'Fluency: referencing ถูกต้องมากกว่า 3 ครั้ง พูดได้ต่อเนื่อง และ self-correction ได้ถ้าทำให้ความหมายชัดขึ้น',
-        example: `P'Doy's Recommendation: เชื่อมไอเดียด้วย that / this / those แล้วขยายต่อทันที เช่น "That kind of pressure actually pushed me to manage my time better."`
-      }
-    ]
-  },
-  {
-    id: 'band85',
-    label: 'Band 8.5',
-    subtitle: 'Expert-',
-    bullets: [
-      {
-        point: 'Grammar: ใกล้ Band 9 — ควบคุม conditionals, perfect tense และ past tense ได้แทบไม่มีผิด ถ้าเป็น Part 3 ใช้ passive ถูกต้องอย่างน้อย 2-3 ครั้ง',
-        example: `P'Doy's Recommendation: ใช้ conditional ให้ฟังพูดได้จริง เช่น "If more funding were provided, the system would become far more effective."`
-      },
-      {
-        point: 'Vocabulary: collocation ต้องหนาขึ้น มี C1-C2 หลายจุด และไม่มี lexical error',
-        example: `P'Doy's Recommendation: กระจายคำ C1-C2 ตามคำตอบ เช่น "a valuable opportunity", "a long-term benefit" และ "it is usually overlooked" ให้เข้าบริบท`
-      },
-      {
-        point: 'Fluency: referencing เกือบครบและถูกต้อง ลื่นไหลต่อเนื่อง hesitation ได้เฉพาะแบบธรรมชาติเล็กน้อย',
-        example: `P'Doy's Recommendation: พูดให้เป็นสายความคิดเดียว แล้วชี้กลับด้วย this / that / those โดยไม่สะดุดจนเสียจังหวะ`
-      }
-    ]
-  }
-] as const
-
 const parsePdoyRecommendation = (example: string) => {
   const normalized = String(example || '').trim()
   const match = normalized.match(/^P['’]?Doy['’]?s Recommendation:\s*(.+)$/i)
   if (match) return { tag: "P'Doy", text: match[1].trim() }
   return { tag: null as string | null, text: normalized }
 }
-
-const PART1_GENERIC_RECOMMENDATIONS: RecommendationItem[] = [
-  { level: 'B1', phrase: 'to be honest', tip: 'ใช้เปิดคำตอบให้ฟังเป็นธรรมชาติขึ้น' },
-  { level: 'B1', phrase: 'for me personally', tip: 'ช่วยทำให้คำตอบดูเป็น personal response มากขึ้น' },
-  { level: 'B2', phrase: 'one thing I really like is', tip: 'ใช้ขยายคำตอบให้ไม่สั้นเกินไป' },
-  { level: 'B2', phrase: 'it depends on the situation', tip: 'เหมาะกับคำถาม preference หรือ opinion' },
-  { level: 'C1', phrase: 'if I had to choose, I would say', tip: 'ใช้ตอบแบบมี structure และดูมั่นใจขึ้น' },
-  { level: 'C1', phrase: 'what matters most to me is', tip: 'เหมาะกับคำถาม why / importance' }
-]
-
-const PART1_INTENT_BANKS: Array<{
-  matcher: (question: string) => boolean
-  items: RecommendationItem[]
-}> = [
-  {
-    matcher: (question) => /why|reason|choose/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'the main reason is that', tip: 'ตอบ why question ได้ตรงและชัด' },
-      { level: 'B2', phrase: 'one of the biggest reasons is', tip: 'ช่วยขยายเหตุผลให้ดูเป็นธรรมชาติมากขึ้น' },
-      { level: 'C1', phrase: 'what attracted me to it in the first place was', tip: 'เหมาะกับคำถาม about choosing work, study, hobby' }
-    ]
-  },
-  {
-    matcher: (question) => /how often|usually|often|every day|frequency/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'from time to time', tip: 'ใช้แทน sometimes ได้ดูหลากหลายขึ้น' },
-      { level: 'B2', phrase: 'on a fairly regular basis', tip: 'ใช้ตอบความถี่แบบ band 7 ขึ้นไปได้ดี' },
-      { level: 'C1', phrase: 'it has become part of my routine', tip: 'ช่วยให้คำตอบดูลื่นและ mature ขึ้น' }
-    ]
-  },
-  {
-    matcher: (question) => /prefer|better|rather/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'I would rather', tip: 'ใช้เปรียบเทียบ choice ได้ตรงกว่า I like more' },
-      { level: 'B2', phrase: 'I tend to prefer', tip: 'ฟังเป็นธรรมชาติมากกับ preference question' },
-      { level: 'C1', phrase: 'if I had to pick one, I would definitely go for', tip: 'ช่วยให้คำตอบดู decisive และ fluent' }
-    ]
-  },
-  {
-    matcher: (question) => /future|plan|would like|in the future/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'in the near future', tip: 'ใช้พูดถึงแผนสั้น ๆ ได้ง่าย' },
-      { level: 'B2', phrase: 'I am hoping to', tip: 'ดีกว่า I want to ถ้าอยากให้คำตอบดูดีขึ้น' },
-      { level: 'C1', phrase: 'ideally, I would like to', tip: 'ช่วยให้คำตอบดูเป็นธรรมชาติและ sophisticated ขึ้น' }
-    ]
-  },
-  {
-    matcher: (question) => /child|when you were young|as a child|used to|past/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'when I was younger', tip: 'ช่วยเปิดคำตอบเรื่องอดีตได้ smooth' },
-      { level: 'B2', phrase: 'I used to', tip: 'ใช้ past habit ได้ตรงกว่า before I always' },
-      { level: 'C1', phrase: 'looking back, I would say', tip: 'ดีสำหรับการ reflect เรื่องอดีตสั้น ๆ' }
-    ]
-  }
-]
-
-const PART1_TOPIC_BANKS: Array<{
-  matcher: (question: string) => boolean
-  items: RecommendationItem[]
-}> = [
-  {
-    matcher: (question) => /work|job|study|subject|school|university/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'I am currently involved in', tip: 'ใช้แทน I do / I study ได้ลื่นขึ้น' },
-      { level: 'B1', phrase: 'major in', tip: 'เหมาะมากกับคำถามเรื่องสาขาที่เรียน' },
-      { level: 'B1', phrase: 'work full-time', tip: 'ใช้ตอบสถานะงานแบบตรงและเป็นธรรมชาติ' },
-      { level: 'B2', phrase: 'it is both challenging and rewarding', tip: 'เหมาะกับคำถาม about work or study' },
-      { level: 'B2', phrase: 'gain hands-on experience', tip: 'ใช้กับการเรียนหรือการทำงานที่ได้ฝึกจริง' },
-      { level: 'B2', phrase: 'career path', tip: 'ดีมากสำหรับคำถามเรื่องอนาคตหรือเหตุผลที่เลือกสายนี้' },
-      { level: 'C1', phrase: 'it gives me a strong sense of purpose', tip: 'ช่วยให้คำตอบลึกขึ้น' }
-    ]
-  },
-  {
-    matcher: (question) => /home|hometown|area|city|place/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'I have lived there for', tip: 'ใช้เล่าที่อยู่ได้ตรงและ natural' },
-      { level: 'B2', phrase: 'it has a very relaxed atmosphere', tip: 'ใช้บรรยายสถานที่ได้ดี' },
-      { level: 'C1', phrase: 'it has changed quite a lot over the years', tip: 'ดีสำหรับขยายคำตอบเรื่อง hometown' }
-    ]
-  },
-  {
-    matcher: (question) => /food|meal|cook|restaurant|drink|chocolate/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'I am really into', tip: 'ใช้แทน I like มาก ๆ ได้ดี' },
-      { level: 'B2', phrase: 'it is my go-to choice', tip: 'เหมาะกับคำถาม about favorite food or drink' },
-      { level: 'C1', phrase: 'it is surprisingly satisfying', tip: 'ช่วยเพิ่มสีสันให้คำตอบ' }
-    ]
-  },
-  {
-    matcher: (question) => /fashion|clothes|wear|outfit|uniform|dress/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'casual clothes', tip: 'เป็น collocation พื้นฐานที่ใช้ได้บ่อยมากในหัวข้อ fashion' },
-      { level: 'B1', phrase: 'feel comfortable in', tip: 'ใช้กับคำถามเรื่องเสื้อผ้าที่ใส่แล้วสบาย' },
-      { level: 'B1', phrase: 'dress up for special occasions', tip: 'ใช้เล่าการแต่งตัวในโอกาสพิเศษ' },
-      { level: 'B2', phrase: 'have a good sense of style', tip: 'ใช้พูดเรื่อง taste ด้านแฟชั่นให้ดูธรรมชาติ' },
-      { level: 'B2', phrase: 'follow fashion trends', tip: 'เหมาะกับคำถามว่านักเรียนตามแฟชั่นไหม' },
-      { level: 'B2', phrase: 'smart-casual outfit', tip: 'ใช้ขยายเรื่องประเภทเสื้อผ้าให้เฉพาะขึ้น' },
-      { level: 'C1', phrase: 'express my personality through clothes', tip: 'ช่วยให้คำตอบดู personal และ sophisticated ขึ้น' },
-      { level: 'C1', phrase: 'make a good first impression', tip: 'ดีสำหรับอธิบายว่าทำไมเสื้อผ้าจึงสำคัญ' }
-    ]
-  },
-  {
-    matcher: (question) => /app|technology|computer|internet|social media|online|website|smartphone/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'use it on a daily basis', tip: 'ใช้เล่าความถี่การใช้งาน technology ได้ดี' },
-      { level: 'B1', phrase: 'look things up online', tip: 'เป็น natural collocation สำหรับ internet/app use' },
-      { level: 'B1', phrase: 'stay in touch with', tip: 'ใช้กับ social media หรือ messaging apps ได้ดี' },
-      { level: 'B2', phrase: 'save a lot of time and effort', tip: 'อธิบาย benefit ของ technology ได้ลื่นขึ้น' },
-      { level: 'B2', phrase: 'user-friendly interface', tip: 'เหมาะกับคำถามเกี่ยวกับ app ที่ชอบใช้' },
-      { level: 'B2', phrase: 'rely on it for work or study', tip: 'ดีสำหรับขยายบทบาทของ computer/internet' },
-      { level: 'C1', phrase: 'streamline everyday tasks', tip: 'ยกระดับคำว่า make life easier' },
-      { level: 'C1', phrase: 'be constantly connected', tip: 'เหมาะกับคำถามเรื่องผลของ internet หรือ social media' }
-    ]
-  },
-  {
-    matcher: (question) => /friend|neighbour|social|people|family/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'spend time together', tip: 'ใช้กับคำถามเกี่ยวกับเพื่อนหรือการเข้าสังคมได้บ่อย' },
-      { level: 'B1', phrase: 'have a lot in common', tip: 'ใช้บอกเหตุผลว่าทำไมเข้ากันได้' },
-      { level: 'B2', phrase: 'keep in touch regularly', tip: 'เหมาะกับคำถามเรื่องยังติดต่อกันไหม' },
-      { level: 'B2', phrase: 'a close-knit group of friends', tip: 'ตรงกับหัวข้อ friendship มาก' },
-      { level: 'B2', phrase: 'get along well with', tip: 'ใช้เล่าความสัมพันธ์กับคนรอบตัวได้ดี' },
-      { level: 'C1', phrase: 'build a strong bond', tip: 'ช่วยยกระดับคำตอบเกี่ยวกับความสัมพันธ์' },
-      { level: 'C1', phrase: 'have a positive influence on me', tip: 'เหมาะกับคำถามว่าทำไมถึงชอบใครบางคน' }
-    ]
-  },
-  {
-    matcher: (question) => /animal|pet|wild/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'keep a pet', tip: 'เป็น collocation พื้นฐานที่ใช้บ่อยในหัวข้อสัตว์เลี้ยง' },
-      { level: 'B1', phrase: 'be fond of animals', tip: 'ใช้แทน I like animals' },
-      { level: 'B2', phrase: 'be easy to take care of', tip: 'เหมาะกับคำถามว่าทำไมสัตว์ชนิดนี้นิยม' },
-      { level: 'B2', phrase: 'play an important role in nature', tip: 'ใช้กับ wild animals หรือ environment' },
-      { level: 'B2', phrase: 'provide emotional support', tip: 'ดีสำหรับประโยชน์ของการมีสัตว์เลี้ยง' },
-      { level: 'C1', phrase: 'raise awareness of wildlife conservation', tip: 'ช่วยยกระดับคำตอบเรื่องสัตว์ป่า' },
-      { level: 'C1', phrase: 'form a strong attachment to', tip: 'ใช้พูดความผูกพันกับสัตว์เลี้ยง' }
-    ]
-  },
-  {
-    matcher: (question) => /travel|holiday|transport|bike|bicycle|commute|watch|weather/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'go on holiday', tip: 'ใช้กับหัวข้อ vacation/travel ได้ตรงมาก' },
-      { level: 'B1', phrase: 'get around the city', tip: 'เหมาะกับคำถามเรื่อง transportation' },
-      { level: 'B1', phrase: 'a convenient way to travel', tip: 'ใช้ขยายเรื่อง transport ได้ดี' },
-      { level: 'B2', phrase: 'heavy traffic congestion', tip: 'เหมาะกับคำถามเรื่องการเดินทางในเมือง' },
-      { level: 'B2', phrase: 'public transport system', tip: 'เป็น collocation สำคัญของหัวข้อนี้' },
-      { level: 'B2', phrase: 'make the most of my holiday', tip: 'ดีสำหรับพูดถึงการท่องเที่ยว' },
-      { level: 'C1', phrase: 'be heavily dependent on', tip: 'ใช้กับการพึ่งรถหรือระบบขนส่ง' },
-      { level: 'C1', phrase: 'weather conditions can be unpredictable', tip: 'ช่วยให้คำตอบเรื่อง weather ดูมี range ขึ้น' }
-    ]
-  },
-  {
-    matcher: (question) => /book|read|music|concert|sport|game|science|write|art/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'in my spare time', tip: 'ใช้ขึ้นต้นคำตอบเกี่ยวกับ hobby ได้ง่าย' },
-      { level: 'B1', phrase: 'be interested in', tip: 'ใช้แทน I like ได้เนียนกว่า' },
-      { level: 'B2', phrase: 'broaden my horizons', tip: 'เหมาะกับ books, science, travel, art' },
-      { level: 'B2', phrase: 'help me unwind', tip: 'ดีสำหรับ music, sport, reading after work/study' },
-      { level: 'B2', phrase: 'keep me mentally engaged', tip: 'ใช้กับ reading, science, writing ได้ดี' },
-      { level: 'C1', phrase: 'spark my imagination', tip: 'เหมาะกับ books, music, art, writing' },
-      { level: 'C1', phrase: 'give me a sense of achievement', tip: 'ใช้กับ sport, writing, music practice ได้ดี' }
-    ]
-  },
-  {
-    matcher: (question) => /water|drink|tea|coffee/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'drink plenty of water', tip: 'ตรงหัวข้อ hydration มากและใช้ได้จริง' },
-      { level: 'B1', phrase: 'start my day with coffee', tip: 'ใช้กับ routine เรื่อง drinks ได้ดี' },
-      { level: 'B2', phrase: 'cut down on sugary drinks', tip: 'ช่วยให้คำตอบเรื่องสุขภาพดูดีขึ้น' },
-      { level: 'B2', phrase: 'grab a cup of coffee', tip: 'เป็น natural everyday collocation' },
-      { level: 'C1', phrase: 'stay properly hydrated', tip: 'ยกระดับคำตอบเรื่อง water' },
-      { level: 'C1', phrase: 'have a refreshing drink', tip: 'ใช้ขยายคำตอบให้ไม่ซ้ำ drink water เฉย ๆ' }
-    ]
-  },
-  {
-    matcher: (question) => /environment|garbage|recycling|plastic|clean/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'throw rubbish away properly', tip: 'ใช้ตอบพฤติกรรมพื้นฐานเรื่องความสะอาด' },
-      { level: 'B1', phrase: 'keep the area clean', tip: 'เหมาะกับคำถามเรื่อง neighbourhood/environment' },
-      { level: 'B2', phrase: 'recycle household waste', tip: 'เป็น collocation ที่ตรงหัวข้อ recycling มาก' },
-      { level: 'B2', phrase: 'reduce plastic consumption', tip: 'ช่วยให้คำตอบดูมี range มากขึ้น' },
-      { level: 'C1', phrase: 'take environmental responsibility seriously', tip: 'ดีสำหรับ opinion question' },
-      { level: 'C1', phrase: 'raise public awareness', tip: 'ใช้กับคำถามแนวแก้ปัญหาสิ่งแวดล้อม' }
-    ]
-  }
-]
-
-const PART3_GENERIC_RECOMMENDATIONS: RecommendationItem[] = [
-  { level: 'B1', phrase: 'for example', tip: 'ใช้เติมตัวอย่างให้คำตอบไม่กว้างเกินไป' },
-  { level: 'B1', phrase: 'because of this', tip: 'ใช้เชื่อมเหตุและผลได้ง่าย' },
-  { level: 'B2', phrase: 'from my perspective', tip: 'ช่วยเปิด opinion ให้ดูเป็นธรรมชาติขึ้น' },
-  { level: 'B2', phrase: 'this can lead to', tip: 'ใช้ขยายผลลัพธ์หรือ consequence' },
-  { level: 'C1', phrase: 'to some extent', tip: 'ช่วยทำให้ opinion ฟัง mature ขึ้น' },
-  { level: 'C1', phrase: 'in the long run', tip: 'เหมาะกับคำถามผลกระทบระยะยาว' }
-]
-
-const PART3_INTENT_BANKS: Array<{
-  matcher: (question: string) => boolean
-  items: RecommendationItem[]
-}> = [
-  {
-    matcher: (question) => /why|reason|what causes/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'one possible reason is that', tip: 'ใช้ตอบ why question ให้ตรงจุด' },
-      { level: 'B2', phrase: 'this is largely because', tip: 'เชื่อมเหตุผลได้ smooth ขึ้น' },
-      { level: 'C1', phrase: 'there are several factors behind this', tip: 'เหมาะกับ Part 3 abstract discussion' }
-    ]
-  },
-  {
-    matcher: (question) => /benefit|advantage|positive|good/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'one clear benefit is', tip: 'ใช้เปิดช่วงข้อดีได้ชัด' },
-      { level: 'B2', phrase: 'it can be highly beneficial for', tip: 'ยกระดับคำว่า good for' },
-      { level: 'C1', phrase: 'one long-term advantage is', tip: 'ช่วยขยายผลกระทบได้ดี' }
-    ]
-  },
-  {
-    matcher: (question) => /drawback|disadvantage|negative|problem|risk/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'one major problem is', tip: 'ช่วยตอบด้านลบอย่างตรงไปตรงมา' },
-      { level: 'B2', phrase: 'the downside is that', tip: 'ใช้แทน but it is bad ได้ธรรมชาติกว่า' },
-      { level: 'C1', phrase: 'this may create unintended consequences', tip: 'ดีสำหรับคำถามเชิงวิเคราะห์' }
-    ]
-  },
-  {
-    matcher: (question) => /future|will|in the next|likely/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'I think this will become more common', tip: 'ใช้พยากรณ์อนาคตได้ง่าย' },
-      { level: 'B2', phrase: 'this trend is likely to continue', tip: 'เหมาะกับ future trend questions' },
-      { level: 'C1', phrase: 'I would expect this to become increasingly important', tip: 'ฟังเป็น mature prediction มากขึ้น' }
-    ]
-  },
-  {
-    matcher: (question) => /compare|difference|similar/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'the main difference is', tip: 'ช่วยเปิดประเด็นเปรียบเทียบให้ชัด' },
-      { level: 'B2', phrase: 'compared with the past', tip: 'ดีสำหรับ compare past and present' },
-      { level: 'C1', phrase: 'the distinction becomes clearer when', tip: 'ช่วยให้คำตอบดู analytical ขึ้น' }
-    ]
-  },
-  {
-    matcher: (question) => /should|solution|what can be done|how can/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'one thing that could be done is', tip: 'ใช้เสนอ solution ได้ตรง' },
-      { level: 'B2', phrase: 'a practical solution would be', tip: 'ช่วยให้คำตอบดูมี structure' },
-      { level: 'C1', phrase: 'this issue could be addressed by', tip: 'เหมาะกับคำถามเชิง policy / solution' }
-    ]
-  }
-]
-
-const PART3_TOPIC_BANKS: Array<{
-  matcher: (question: string) => boolean
-  items: RecommendationItem[]
-}> = [
-  {
-    matcher: (question) => /technology|internet|social media|online|digital/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'it plays a big role in daily life', tip: 'ใช้ตอบบทบาทของ technology ได้ง่าย' },
-      { level: 'B2', phrase: 'it has completely changed the way people', tip: 'ดีสำหรับผลกระทบของ technology' },
-      { level: 'B2', phrase: 'be heavily dependent on technology', tip: 'ใช้ขยายการพึ่งพา technology ในสังคม' },
-      { level: 'B2', phrase: 'digital communication tools', tip: 'เป็น collocation ตรงหัวข้อมาก' },
-      { level: 'C1', phrase: 'it has transformed the way society functions', tip: 'ยกระดับคำตอบให้ abstract มากขึ้น' },
-      { level: 'C1', phrase: 'blur the boundary between work and private life', tip: 'เหมาะกับผลกระทบของ technology ต่อชีวิตประจำวัน' }
-    ]
-  },
-  {
-    matcher: (question) => /education|student|school|teacher|learn/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'students can benefit from', tip: 'ใช้พูดผลดีด้านการศึกษาได้ตรง' },
-      { level: 'B2', phrase: 'the education system should focus more on', tip: 'เหมาะกับ opinion question' },
-      { level: 'B2', phrase: 'practical life skills', tip: 'ตรงกับหัวข้อ future learning มาก' },
-      { level: 'B2', phrase: 'equal access to education', tip: 'ใช้กับประเด็น education equality ได้ดี' },
-      { level: 'C1', phrase: 'it would better prepare students for real life', tip: 'ดีสำหรับ solution / improvement' },
-      { level: 'C1', phrase: 'narrow the educational gap', tip: 'เหมาะกับคำถามเรื่อง inequality หรือ policy' }
-    ]
-  },
-  {
-    matcher: (question) => /environment|recycling|pollution|weather|water|climate/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'this has a direct effect on the environment', tip: 'ใช้ขยายผลกระทบให้ชัด' },
-      { level: 'B2', phrase: 'people need to be more aware of', tip: 'เหมาะกับคำถาม about responsibility' },
-      { level: 'B2', phrase: 'environmentally friendly habits', tip: 'ใช้กับ solution question ได้ดี' },
-      { level: 'B2', phrase: 'reduce carbon emissions', tip: 'เป็น collocation สำคัญของ environment topics' },
-      { level: 'C1', phrase: 'it could have serious long-term consequences', tip: 'ช่วยให้คำตอบดู analytical ขึ้น' },
-      { level: 'C1', phrase: 'put pressure on natural resources', tip: 'เหมาะกับ pollution / climate / tourism questions' }
-    ]
-  },
-  {
-    matcher: (question) => /city|urban|infrastructure|housing|transport|public transportation/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'cost of living', tip: 'ใช้กับคำถามเรื่อง city life ได้บ่อยมาก' },
-      { level: 'B1', phrase: 'public services', tip: 'เหมาะกับหัวข้อการวางผังเมืองและคุณภาพชีวิต' },
-      { level: 'B2', phrase: 'traffic congestion', tip: 'ตรงกับปัญหาเมืองใหญ่โดยตรง' },
-      { level: 'B2', phrase: 'urban planning', tip: 'ใช้ตอบเรื่อง infrastructure ได้ดี' },
-      { level: 'B2', phrase: 'affordable housing', tip: 'เหมาะกับหัวข้อ housing and cities' },
-      { level: 'C1', phrase: 'well-developed infrastructure', tip: 'ช่วยยกระดับคำตอบให้ดูแม่นขึ้น' },
-      { level: 'C1', phrase: 'a high standard of living', tip: 'ใช้ประเมิน quality of life ในเมือง' }
-    ]
-  },
-  {
-    matcher: (question) => /fashion|clothing|wear|luxury/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'follow fashion trends', tip: 'เป็น collocation สำคัญของหัวข้อ fashion' },
-      { level: 'B1', phrase: 'wear traditional clothing', tip: 'ใช้กับคำถามเรื่อง culture and clothing' },
-      { level: 'B2', phrase: 'make a fashion statement', tip: 'ช่วยให้คำตอบเรื่อง identity ดูดีขึ้น' },
-      { level: 'B2', phrase: 'designer brands', tip: 'เหมาะกับคำถามเรื่อง luxury fashion' },
-      { level: 'B2', phrase: 'fast fashion industry', tip: 'ใช้กับคำถามด้าน environment หรือ consumerism' },
-      { level: 'C1', phrase: 'reflect social status', tip: 'ดีสำหรับหัวข้อ clothing and identity' },
-      { level: 'C1', phrase: 'consumer-driven culture', tip: 'เหมาะกับการพูดเชิงวิเคราะห์เรื่อง fashion' }
-    ]
-  },
-  {
-    matcher: (question) => /friendship|relationship|family|parent|child|grandparent/i.test(question),
-    items: [
-      { level: 'B1', phrase: 'family support', tip: 'ใช้ขยายบทบาทของครอบครัวได้ง่าย' },
-      { level: 'B1', phrase: 'spend quality time together', tip: 'เหมาะกับคำถามเรื่อง bonds and relationships' },
-      { level: 'B2', phrase: 'maintain strong relationships', tip: 'ใช้กับ friendship/family topics ได้ดี' },
-      { level: 'B2', phrase: 'face parenting challenges', tip: 'ตรงกับหัวข้อ children and parenting' },
-      { level: 'B2', phrase: 'build mutual trust', tip: 'เหมาะกับ friendship and trust' },
-      { level: 'C1', phrase: 'provide emotional stability', tip: 'ช่วยให้คำตอบลึกขึ้น' },
-      { level: 'C1', phrase: 'intergenerational conflict', tip: 'ดีสำหรับ family dynamics and generations' }
-    ]
-  }
-]
-
-const PART2_GENERIC_RECOMMENDATIONS: RecommendationItem[] = [
-  {
-    level: 'B1',
-    phrase: 'what stands out most is',
-    tip: 'ใช้เปิดประเด็นหลักของเรื่องให้ชัดขึ้นทันที'
-  },
-  {
-    level: 'B1',
-    phrase: 'one reason I remember it so clearly is',
-    tip: 'ช่วยขยายความให้คำตอบไม่สั้นเกินไป'
-  },
-  {
-    level: 'B2',
-    phrase: 'it left a lasting impression on me',
-    tip: 'เหมาะกับเรื่องที่มีผลต่อความรู้สึกหรือความทรงจำ'
-  },
-  {
-    level: 'B2',
-    phrase: 'what made it memorable was',
-    tip: 'ใช้ก่อนยกเหตุผลหรือรายละเอียดสำคัญ'
-  },
-  {
-    level: 'C1',
-    phrase: 'looking back, I can say that',
-    tip: 'ใช้สรุปมุมมองส่วนตัวให้ฟังเป็นธรรมชาติและโตขึ้น'
-  },
-  {
-    level: 'C1',
-    phrase: 'if I had to sum it up, I would say',
-    tip: 'เหมาะกับประโยคปิดท้ายช่วงท้ายของ long turn'
-  }
-]
-
-const PART2_RECOMMENDATION_BANKS: Array<{
-  matcher: (context: string) => boolean
-  items: RecommendationItem[]
-}> = [
-  {
-    matcher: (context) => /person|people|teacher|friend|leader|manager|relative|someone|successful/i.test(context),
-    items: [
-      { level: 'B1', phrase: 'I have known this person for quite a while', tip: 'ใช้ตอบส่วน who / how you know them' },
-      { level: 'B1', phrase: 'what I like most about them is', tip: 'ช่วยพาเข้าช่วงเหตุผลได้ตรงคำถาม' },
-      { level: 'B1', phrase: 'set a good example for others', tip: 'เหมาะกับ successful person / role model' },
-      { level: 'B2', phrase: 'they have a very positive influence on me', tip: 'ดีสำหรับหัวข้อ admiration / influence' },
-      { level: 'B2', phrase: 'I really look up to this person', tip: 'เป็น natural phrase สำหรับ describe a person you admire' },
-      { level: 'B2', phrase: 'have a strong work ethic', tip: 'ใช้กับหัวข้อ leader / successful person ได้ดี' },
-      { level: 'C1', phrase: 'their attitude has shaped the way I think', tip: 'ทำให้คำตอบลึกขึ้นและเป็น reflective มากขึ้น' },
-      { level: 'C1', phrase: 'one quality that makes them admirable is', tip: 'ใช้ยกระดับช่วง explain why nicely' }
-    ]
-  },
-  {
-    matcher: (context) => /place|city|home|park|building|restaurant|shop|museum|beach|village|location/i.test(context),
-    items: [
-      { level: 'B1', phrase: 'it is located in', tip: 'ใช้บอก location ได้ชัดและเป็นธรรมชาติ' },
-      { level: 'B1', phrase: 'I often go there because', tip: 'เหมาะกับคำถาม why you go / why you like it' },
-      { level: 'B1', phrase: 'there is a lovely atmosphere', tip: 'ใช้บรรยายสถานที่ให้น่าฟังขึ้น' },
-      { level: 'B2', phrase: 'it has a very peaceful atmosphere', tip: 'ช่วยขยายบรรยากาศของสถานที่' },
-      { level: 'B2', phrase: 'it holds a lot of good memories for me', tip: 'ใช้เพิ่มความ personal ให้คำตอบ' },
-      { level: 'B2', phrase: 'it is one of my favourite spots', tip: 'ใช้กับ place question ได้ธรรมชาติ' },
-      { level: 'C1', phrase: 'what makes it particularly appealing is', tip: 'ฟังเป็น academic but still natural' },
-      { level: 'C1', phrase: 'it has undergone significant change over time', tip: 'เหมาะถ้าต้องพูดเปรียบเทียบอดีตกับปัจจุบัน' }
-    ]
-  },
-  {
-    matcher: (context) => /trip|travel|holiday|journey|visit|event|experience|festival|celebration|wedding|party|day/i.test(context),
-    items: [
-      { level: 'B1', phrase: 'it took place when', tip: 'ใช้เริ่มเล่า timeline ของเรื่อง' },
-      { level: 'B1', phrase: 'the best part was', tip: 'ช่วยเติม detail ได้ง่าย' },
-      { level: 'B1', phrase: 'I was really excited about it', tip: 'ช่วยเพิ่ม feeling ตรง ๆ ได้ดี' },
-      { level: 'B2', phrase: 'it turned out to be much better than I expected', tip: 'ดีสำหรับเล่าเหตุการณ์ที่มี surprise' },
-      { level: 'B2', phrase: 'it was one of the most memorable experiences I have had', tip: 'เชื่อมกับ feeling และ importance ได้ดี' },
-      { level: 'B2', phrase: 'everything went according to plan', tip: 'เหมาะกับเหตุการณ์หรือทริปที่ราบรื่น' },
-      { level: 'C1', phrase: 'what made the occasion so special was', tip: 'เหมาะกับ speaking part 2 มาก' },
-      { level: 'C1', phrase: 'it left me with a strong sense of appreciation', tip: 'ใช้ช่วงท้ายให้คำตอบดู mature ขึ้น' }
-    ]
-  },
-  {
-    matcher: (context) => /object|thing|gift|phone|device|computer|tool|item|book|movie|film|song|app|website/i.test(context),
-    items: [
-      { level: 'B1', phrase: 'I use it on a regular basis', tip: 'ใช้เล่าความถี่ได้เป็นธรรมชาติ' },
-      { level: 'B1', phrase: 'it comes in handy when', tip: 'ดีสำหรับอธิบายประโยชน์แบบ everyday' },
-      { level: 'B1', phrase: 'it is easy to carry around', tip: 'เหมาะกับ object/device questions' },
-      { level: 'B2', phrase: 'it is worth every penny', tip: 'ใช้กับของที่มี value หรือ quality ดี' },
-      { level: 'B2', phrase: 'what makes it so useful is', tip: 'ช่วยอธิบาย feature หรือ benefit ได้ดี' },
-      { level: 'B2', phrase: 'it has a practical purpose', tip: 'ใช้ขยายความเรื่อง usefulness ได้ดี' },
-      { level: 'C1', phrase: 'it has become indispensable in my daily life', tip: 'ยกระดับคำว่า very useful ให้ดู strong ขึ้น' },
-      { level: 'C1', phrase: 'it serves both a practical and personal purpose', tip: 'เหมาะกับของที่มี value มากกว่าหนึ่งด้าน' }
-    ]
-  },
-  {
-    matcher: (context) => /skill|habit|hobby|sport|exercise|activity|study|learn|course|subject/i.test(context),
-    items: [
-      { level: 'B1', phrase: 'I first got into it when', tip: 'เหมาะกับการเล่าจุดเริ่มต้นของกิจกรรม' },
-      { level: 'B1', phrase: 'I spend quite a bit of time on it', tip: 'ใช้บอก commitment ได้ดี' },
-      { level: 'B1', phrase: 'it helps me stay active', tip: 'ใช้กับ hobby or sport ได้ง่าย' },
-      { level: 'B2', phrase: 'it keeps me motivated and engaged', tip: 'อธิบายผลทางอารมณ์ได้ลื่นขึ้น' },
-      { level: 'B2', phrase: 'it has had a positive impact on my life', tip: 'เหมาะกับ explain why it matters' },
-      { level: 'B2', phrase: 'it pushes me out of my comfort zone', tip: 'เหมาะกับ skill/sport/activity questions' },
-      { level: 'C1', phrase: 'it has gradually become part of my routine', tip: 'ฟังเป็นธรรมชาติและโตขึ้นกว่าคำว่าง่าย ๆ' },
-      { level: 'C1', phrase: 'it gives me a real sense of accomplishment', tip: 'ดีสำหรับช่วงท้ายที่พูดถึง value ของกิจกรรม' }
-    ]
-  },
-  {
-    matcher: (context) => /fashion|clothes|wear|outfit|uniform|dress/i.test(context),
-    items: [
-      { level: 'B1', phrase: 'dress up for special occasions', tip: 'เหมาะกับ cue card เรื่อง clothes/fashion' },
-      { level: 'B1', phrase: 'feel comfortable wearing', tip: 'ใช้บอกสไตล์ที่ชอบได้ตรงมาก' },
-      { level: 'B2', phrase: 'have a good sense of style', tip: 'ช่วยให้คำตอบเรื่อง fashion ดูมี range ขึ้น' },
-      { level: 'B2', phrase: 'follow current fashion trends', tip: 'ใช้กับหัวข้อเสื้อผ้าได้เป็นธรรมชาติ' },
-      { level: 'C1', phrase: 'express my personality through clothes', tip: 'ยกระดับคำตอบให้ personal และ sophisticated ขึ้น' },
-      { level: 'C1', phrase: 'make a strong first impression', tip: 'ดีสำหรับอธิบายว่าทำไม clothing matters' }
-    ]
-  },
-  {
-    matcher: (context) => /food|meal|dish|drink|restaurant|cooking/i.test(context),
-    items: [
-      { level: 'B1', phrase: 'home-cooked meal', tip: 'เป็น collocation ใช้ได้บ่อยมากใน Part 2' },
-      { level: 'B1', phrase: 'my go-to dish', tip: 'เหมาะกับ cue card เรื่องอาหาร' },
-      { level: 'B2', phrase: 'packed with flavour', tip: 'ใช้บรรยายรสชาติให้ vivid ขึ้น' },
-      { level: 'B2', phrase: 'bring people together', tip: 'ดีสำหรับอธิบายความสำคัญของ food' },
-      { level: 'C1', phrase: 'hold sentimental value', tip: 'เหมาะกับอาหารหรือมื้อที่มีความหมายส่วนตัว' },
-      { level: 'C1', phrase: 'leave a lasting impression', tip: 'ใช้สรุปประสบการณ์อาหาร/ร้านอาหารได้ดี' }
-    ]
-  },
-  {
-    matcher: (context) => /technology|app|computer|phone|internet|website|digital/i.test(context),
-    items: [
-      { level: 'B1', phrase: 'use it almost every day', tip: 'ใช้เล่าความถี่ของ device/app ได้ดี' },
-      { level: 'B1', phrase: 'make life easier', tip: 'อธิบาย benefit แบบตรงไปตรงมา' },
-      { level: 'B2', phrase: 'save time and effort', tip: 'เป็น collocation สำคัญของ technology topic' },
-      { level: 'B2', phrase: 'fit into my daily routine', tip: 'ช่วยให้คำตอบลื่นขึ้น' },
-      { level: 'C1', phrase: 'streamline everyday tasks', tip: 'ยกระดับจากคำง่าย ๆ ได้ดี' },
-      { level: 'C1', phrase: 'become an essential part of my life', tip: 'เหมาะกับ object/app cue card' }
-    ]
-  }
-]
 
 const markRecommendationSource = (
   items: RecommendationItem[],
@@ -2589,16 +1962,16 @@ const RECOMMENDATION_SOURCE_META: Record<
     detail: 'คำศัพท์และไวยากรณ์ที่ไฮไลต์ในวิดีโอตัวอย่าง'
   },
   topic: {
-    label: 'Topic-specific vocabulary',
-    detail: 'คำ/วลีเฉพาะหัวข้อ'
+    label: 'Topic vocabulary from class',
+    detail: 'คำศัพท์ตามหัวข้อ จากชีทเรียน Speaking'
   },
   intent: {
-    label: 'Question-specific support',
-    detail: 'คำ/วลีตามหน้าที่ของคำถาม'
+    label: 'Pattern for this question',
+    detail: 'รูปแบบคำตอบจากคลาส ตามชนิดคำถาม'
   },
   general: {
-    label: 'General support',
-    detail: 'วลีช่วยให้ตอบลื่นและดูเป็นธรรมชาติ'
+    label: "P'Doy's class techniques",
+    detail: 'เทคนิคหลักจากคลาส Speaking ของพี่ดอย'
   }
 }
 
@@ -2612,27 +1985,12 @@ const RECOMMENDATION_SOURCE_ORDER: Array<NonNullable<RecommendationItem['source'
 const dedupeRecommendations = (items: RecommendationItem[]) => {
   const seen = new Set<string>()
   return items.filter((item) => {
-    const key = `${item.level}:${item.phrase.toLowerCase()}`
+    const key = item.phrase.toLowerCase()
     if (seen.has(key)) return false
     seen.add(key)
     return true
   })
 }
-
-const pickBestMatchingBankItems = <T extends { matcher: (text: string) => boolean; items: RecommendationItem[] }>(
-  banks: T[],
-  text: string
-) => {
-  const matchedBanks = banks.filter((bank) => bank.matcher(text))
-  if (!matchedBanks.length) return []
-  return matchedBanks[0]?.items || []
-}
-
-const buildRecommendationContext = (primary: string, extraContext: string[] = []) =>
-  [primary, ...extraContext]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase()
 
 const buildPart1RecommendationExtras = (topic: SpeakingTopic | null, question: string) => {
   if (!topic) return [question]
@@ -2660,14 +2018,8 @@ const buildFullExamPart3RecommendationExtras = (topic: SpeakingTopic | null, que
   return [topic?.title || '', 'Part 3', ...siblingQuestions]
 }
 
-const getPart2Recommendations = (prompt: string, cues: string[] = []) => {
-  const context = [prompt, ...cues].join(' ').toLowerCase()
-  const matched = pickBestMatchingBankItems(PART2_RECOMMENDATION_BANKS, context)
-  return dedupeRecommendations([
-    ...markRecommendationSource(matched, 'topic'),
-    ...markRecommendationSource(PART2_GENERIC_RECOMMENDATIONS, 'general')
-  ]).slice(0, 14)
-}
+const getPart2Recommendations = (prompt: string, cues: string[] = []): RecommendationItem[] =>
+  getClassRecommendations('part2', prompt, cues)
 
 const mergePart2RecommendationsWithSample = (
   base: RecommendationItem[],
@@ -2681,27 +2033,11 @@ const mergePart2RecommendationsWithSample = (
   return dedupeRecommendations([...sampleItems, ...base]).slice(0, 16)
 }
 
-const getPart1Recommendations = (question: string, extraContext: string[] = []) => {
-  const normalized = buildRecommendationContext(String(question || ''), extraContext)
-  const matchedIntent = PART1_INTENT_BANKS.filter((bank) => bank.matcher(normalized)).flatMap((bank) => bank.items)
-  const matchedTopic = pickBestMatchingBankItems(PART1_TOPIC_BANKS, normalized)
-  return dedupeRecommendations([
-    ...markRecommendationSource(matchedTopic, 'topic'),
-    ...markRecommendationSource(matchedIntent, 'intent'),
-    ...markRecommendationSource(PART1_GENERIC_RECOMMENDATIONS, 'general')
-  ]).slice(0, 14)
-}
+const getPart1Recommendations = (question: string, extraContext: string[] = []): RecommendationItem[] =>
+  getClassRecommendations('part1', String(question || ''), extraContext)
 
-const getPart3Recommendations = (question: string, extraContext: string[] = []) => {
-  const normalized = buildRecommendationContext(String(question || ''), extraContext)
-  const matchedIntent = PART3_INTENT_BANKS.filter((bank) => bank.matcher(normalized)).flatMap((bank) => bank.items)
-  const matchedTopic = pickBestMatchingBankItems(PART3_TOPIC_BANKS, normalized)
-  return dedupeRecommendations([
-    ...markRecommendationSource(matchedTopic, 'topic'),
-    ...markRecommendationSource(matchedIntent, 'intent'),
-    ...markRecommendationSource(PART3_GENERIC_RECOMMENDATIONS, 'general')
-  ]).slice(0, 14)
-}
+const getPart3Recommendations = (question: string, extraContext: string[] = []): RecommendationItem[] =>
+  getClassRecommendations('part3', String(question || ''), extraContext)
 
 const renderRecommendationCard = ({
   title,
@@ -2744,13 +2080,22 @@ const renderRecommendationCard = ({
             </div>
             <div className="epRecoGrid">
               {group.items.map((item, index) => (
-                <article key={`${group.source}-${item.level}-${item.phrase}-${index}`} className={`epRecoItem epRecoItem-${item.level}`}>
+                <article
+                  key={`${group.source}-${item.level || 'class'}-${item.phrase}-${index}`}
+                  className={`epRecoItem epRecoItem-${item.level || 'B2'}`}
+                >
                   <div className="epRecoMetaRow">
-                    <span className="epRecoLevel">{item.level}</span>
-                    <span className="epRecoBand">{RECOMMENDATION_LEVEL_META[item.level]}</span>
+                    {item.lesson ? (
+                      <span className="epRecoBand">📘 {item.lesson}</span>
+                    ) : item.level ? (
+                      <>
+                        <span className="epRecoLevel">{item.level}</span>
+                        <span className="epRecoBand">{RECOMMENDATION_LEVEL_META[item.level]}</span>
+                      </>
+                    ) : null}
                   </div>
                   <p className="epRecoPhrase">{item.phrase}</p>
-                  <p className="epRecoTip">{SPEAKING_PHRASE_THAI[item.phrase] || item.tip}</p>
+                  <p className="epRecoTip">{item.lesson ? item.tip : SPEAKING_PHRASE_THAI[item.phrase] || item.tip}</p>
                 </article>
               ))}
             </div>

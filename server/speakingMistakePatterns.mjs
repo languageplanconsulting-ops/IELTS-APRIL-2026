@@ -35,7 +35,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
     cue: 'the เกิน',
     type: 'article',
     label: 'ใส่ the เกิน',
-    tipTh: 'พูดแบบทั่วไป คำนามนับไม่ได้ ชื่อแอป ชื่อภาษา ไม่ต้องมี the',
+    tipTh: 'พูดแบบทั่วไป: คำนามนับไม่ได้ → ไม่มี s ไม่มี the (I love drinking water) · ชื่อแอป ชื่อภาษา ก็ไม่ต้องมี the',
     wrong: 'I use the YouTube to learn the English.',
     right: 'I use YouTube to learn English.'
   },
@@ -59,7 +59,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
     cue: '-s',
     type: 'plural',
     label: 'ลืม -s เวลาพูดถึงหลายอัน',
-    tipTh: 'พูดถึงของหลายชิ้น หรือพูดแบบทั่วไป ให้ใช้พหูพจน์ (students, smartphones)',
+    tipTh: 'พูดแบบทั่วไป: คำนามนับได้ → เติม s ไม่มี the (I love animals) · ของหลายชิ้นก็ใช้พหูพจน์ (students, smartphones)',
     wrong: 'Student should use smartphone carefully.',
     right: 'Students should use smartphones carefully.'
   },
@@ -75,7 +75,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
     cue: 'it has / they are',
     type: 'subject-verb',
     label: 'กริยาไม่ตรงกับประธาน (it has / they are)',
-    tipTh: 'ประธานสิ่งเดียว (he, she, it, English) → กริยาเติม -s, has, is · หลายสิ่ง → ไม่เติม -s, have, are',
+    tipTh: 'Present Simple: ประธานเอกพจน์ (he, she, it, English) + verb เติม s, has, is · ประธานพหูพจน์ → ไม่เติม s, have, are',
     wrong: 'It have a big garden and my parents is very kind.',
     right: 'It has a big garden and my parents are very kind.'
   },
@@ -91,7 +91,7 @@ export const SPEAKING_MISTAKE_PATTERNS = {
     cue: 'past',
     type: 'tense',
     label: 'เล่าเรื่องที่จบแล้ว ไม่ใช้ past',
-    tipTh: 'เรื่องที่เกิดไปแล้ว (last year, when I was young, yesterday) กริยาต้องเป็นช่อง 2',
+    tipTh: 'เรื่องที่เกิดไปแล้ว (last year, yesterday) ใช้ V.2 (walked, talked) · เคยทำแต่ตอนนี้ไม่ทำแล้ว ใช้ used to + v.infinitive',
     wrong: 'Last year I go to Japan and I eat a lot of sushi.',
     right: 'Last year I went to Japan and I ate a lot of sushi.'
   },

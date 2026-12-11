@@ -108,3 +108,34 @@ extra clause tacked on (no `presenting …`, `allowing … to be identified`,
   transition list, the Overview opener, comma before `respectively`); Task 2 examples
   follow the dictated templates. Enforced by `npm run verify:writing-coach`, which
   runs as part of `npm run build`.
+
+## Speaking — class techniques (authoritative; do not improvise)
+
+Every Speaking recommendation teaches what P'Doy teaches in the Speaking class
+("SPEAKING INTENSIVE FOR IELTS" on Thinkific) — 100%, nothing less, nothing more.
+The class is the 29 study sheets in `public/speaking-course-docs/` (text copy:
+`scripts/fixtures/speaking-class-sheets.txt`). Enforced by
+`npm run verify:speaking-class`, which runs as part of `npm run build`.
+
+- The technique list lives in `server/speakingClassTechniques.mjs`: Part 1
+  patterns (`I used to… However, I….`, `Currently… However, in the future, I…`,
+  `Many things actually…`, `Yes/no, because, for example…`), the tenses + Grammar
+  Self-Check, opinion openers, fluency connectors (`When it comes to`, `In terms of`,
+  `As for` …), the 4-part Part 2 (`Generally speaking,` → `To start off,` →
+  `Moving on to the` → `In the near future, hopefully`) and Part 3 reason/example
+  (`The reason why I said this is because`, `For example,`, `on the one hand …`).
+  Every phrase and example there must be word-for-word in the sheets.
+- Recommendation cards (`src/speakingClassRecommendations.ts`), P'Doy's
+  Recommendation lines (`src/speakingExpectedScoreOptions.ts`), band tips
+  (`src/speakingBandTips.ts`), loading tips (`src/speakingLoadingFactData.ts`) and
+  the report's next-focus / Part 3 lines (`server/speakingClassCoaching.mjs`) only
+  use those techniques. English in quotes must be from the sheets.
+- Not taught, so never recommended: idioms, "more natural"/native-like wording,
+  C1/C2 word swaps, "complex sentence"/"ยกระดับคำศัพท์" upgrades, intonation or
+  word-stress drills, and stock phrases that are not in the sheets.
+- Every AI coaching prompt in `server/index.mjs` includes
+  `buildClassTechniquePromptBlock(…)`; AI rewrites must name a class `techniqueId`
+  and are dropped otherwise (`filterClassRewrites`).
+- Grammar corrections of real mistakes are still allowed (📌 rules, mistake patterns).
+  Scoring rubrics are not recommendations and are unchanged.
+- P'Doy's own sample-video phrase cards are her teaching and stay.

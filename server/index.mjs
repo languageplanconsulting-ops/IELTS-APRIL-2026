@@ -30,6 +30,14 @@ import {
 } from './speakingMistakeReminder.mjs'
 import { matchSpeakingMistakeRule, speakingMistakeRuleById } from './speakingMistakeRules.mjs'
 import {
+  PART3_CLASS_EXAMPLE_PATTERN,
+  PART3_CLASS_EXPLANATION_PATTERN,
+  PART3_CLASS_TRANSITION_PATTERN,
+  SPEAKING_NEXT_FOCUS_TH,
+  SPEAKING_PART3_COACHING_TH
+} from './speakingClassCoaching.mjs'
+import { buildClassTechniquePromptBlock, filterClassRewrites } from './speakingClassTechniques.mjs'
+import {
   ENROLLMENT_RECORDS_PATH,
   appendEnrollmentEvent,
   computeEnrollmentAccess,
@@ -622,6 +630,10 @@ Rules:
 - strengths: 2-4 bullet-sized strings
 - improvements: 2-4 actionable strings
 - modelNotes <= 70 words
+- strengths: name the class techniques the learner already used (in Thai, quoting their words).
+- improvements and every plusOnePlan.fix: either correct a real mistake, or teach ONE technique from P'Doy's class list below in Thai, quoting its English phrase exactly as written there. Never suggest idioms, "more natural"/"native-like" wording, C1/C2 word swaps or any phrase that is not in the list.
+
+${buildClassTechniquePromptBlock(testMode)}
 
 Topic: ${topic}
 Prompt: ${prompt}
@@ -739,6 +751,10 @@ Rules:
 - strengths: 2-4 bullet-sized strings
 - improvements: 2-4 actionable strings
 - modelNotes <= 70 words
+- strengths: name the class techniques the learner already used (in Thai, quoting their words).
+- improvements and every plusOnePlan.fix: either correct a real mistake, or teach ONE technique from P'Doy's class list below in Thai, quoting its English phrase exactly as written there. Never suggest idioms, "more natural"/"native-like" wording, C1/C2 word swaps or any phrase that is not in the list.
+
+${buildClassTechniquePromptBlock('part2')}
 
 Topic: ${topic}
 Prompt: ${prompt}
@@ -918,6 +934,10 @@ Rules for the JSON:
 - strengths: 2-4 short points
 - improvements: 2-4 actionable points
 - modelNotes <= 80 words
+- strengths: name the class techniques the learner already used (in Thai, quoting their words).
+- improvements and every plusOnePlan.fix: either correct a real mistake, or teach ONE technique from P'Doy's class list below in Thai, quoting its English phrase exactly as written there. Never suggest idioms, "more natural"/"native-like" wording, C1/C2 word swaps or any phrase that is not in the list.
+
+${buildClassTechniquePromptBlock('full')}
 - analysisSignals.meaningImpact must be one of "none", "minor", "major"
 - Use "none" when mistakes are noticeable but understanding stays clear
 - Use "minor" when awkwardness exists but intent remains understandable overall
@@ -1070,8 +1090,11 @@ Rules:
 - analysisThai should explain what the mistakes suggest about the student's grammar foundation.
 - mistakes should contain concrete Evidence -> Suggestion items.
 - mistakes.suggestion must be Thai.
+- mistakes.suggestion corrects the mistake; when it adds a tip, the tip must be a grammar point from P'Doy's class list below (quote it exactly), never other advice.
 - If there are no clear mistakes, return an empty mistakes array and say that grammar foundation looked stable.
 - Maximum 20 mistakes.
+
+${buildClassTechniquePromptBlock('part1')}
 
 Part 1 questions:
 ${part1Questions.length ? part1Questions.map((item, index) => `${index + 1}. ${item}`).join('\n') : '(none)'}
@@ -1187,7 +1210,7 @@ Return only valid JSON with this schema:
 {
   "items": [
     {
-      "requirement": string,
+      "techniqueId": string,
       "originalText": string,
       "improvedText": string,
       "reasonThai": string
@@ -1204,12 +1227,15 @@ Rules:
 - Choose the portions of the transcript where a rewrite would most clearly raise the ${criterionLabel} band.
 - originalText MUST be copied verbatim from the learner transcript — one clause or one full sentence, no edits, no ellipsis.
 - Never reuse the same originalText for two items.
-- improvedText is the SAME idea rewritten in natural spoken English so it now reaches Band ${targetBand}.
+- improvedText is the SAME idea rewritten by applying ONE technique from P'Doy's class list below, so it now reaches Band ${targetBand}.
+- "techniqueId" is the id in [brackets] of the class technique the rewrite applies. Items without a valid id are dropped.
+- improvedText must use that technique's English phrase exactly as written in the list. Do not add idioms, "more natural" wording or C1/C2 words.
 - Keep improvedText close to the learner's own content and length. It must sound sayable out loud, not like a written essay.
-- "requirement" is a SHORT Thai label (a few words) naming what this fix improves, e.g. "ใช้ complex sentence", "เพิ่มคำเชื่อม", "ยกระดับคำศัพท์".
-- reasonThai explains in Thai what changed and why it earns the higher band, in one or two sentences.
+- reasonThai explains in Thai which class technique was used and what changed, in one or two sentences.
 - Use the polite Thai register with "ครับ" and never "ค่ะ".
 - In Thai text, call the learner "นักเรียน" (never "คุณ" or "น้อง").
+
+${buildClassTechniquePromptBlock(testMode)}
 
 Test mode: ${testMode}
 Full punctuated transcript:
@@ -1254,7 +1280,7 @@ Rules:
 - highlightText must appear verbatim inside that answer's punctuated transcript.
 - issueType should be one of: grammar, vocabulary, fluency, explanation, example, transition.
 - label should be short, such as "Need example", "Awkward wording", "Weak reason", "Grammar slip".
-- commentThai must be short, practical Thai coaching.
+- commentThai must be short, practical Thai coaching: correct the mistake, or name ONE technique from P'Doy's class list below and quote its English phrase exactly. Never suggest idioms, "more natural" wording, C1/C2 words or phrases that are not in the list.
 - Use the polite Thai register with "ครับ" and never "ค่ะ".
 - In Thai text, call the learner "นักเรียน" (never "คุณ" or "น้อง").
 - Add 0-3 annotations per answer.
@@ -1262,6 +1288,8 @@ Rules:
 - If an answer lacks explanation or example, prefer issueType "explanation" or "example" over generic fluency.
 - For Part 3, use the coaching priorities below when relevant.
 - Do not invent highlights that are not in the transcript.
+
+${buildClassTechniquePromptBlock(testMode)}
 
 Test mode: ${testMode}
 
@@ -10127,34 +10155,29 @@ const buildStandardChecklistTicks = ({
 }
 
 const buildNextAttemptFocusThai = ({ testMode, criteria, componentReports, questionBreakdown }) => {
+  // Every line is a technique from P'Doy's class sheets (server/speakingClassCoaching.mjs).
   if (testMode === 'part1') {
-    if (Number(criteria?.grammar || 0) <= 6) {
-      return 'โฟกัสรอบถัดไป: แก้การใช้ article และโครงสร้างประโยคสั้น ๆ ให้แม่นขึ้นในทุกคำตอบ'
-    }
-    return 'โฟกัสรอบถัดไป: ขยายคำตอบสั้น ๆ ด้วยเหตุผล 1 ข้อและรายละเอียดเพิ่มอีก 1 ประโยค'
+    if (Number(criteria?.grammar || 0) <= 6) return SPEAKING_NEXT_FOCUS_TH.part1Grammar
+    return SPEAKING_NEXT_FOCUS_TH.part1
   }
 
   if (testMode === 'part3') {
     const weakFluency = Number(criteria?.fluency || 0) <= 6
     const weakGrammar = Number(criteria?.grammar || 0) <= 6.5
-    if (weakFluency || weakGrammar) {
-      return 'โฟกัสรอบถัดไป: ขยายทุกคำตอบด้วยเหตุผล 1 ข้อและตัวอย่าง 1 ข้อให้ครบก่อนจบคำตอบ'
-    }
-    return 'โฟกัสรอบถัดไป: เพิ่ม transitional words และเชื่อมเหตุผลกับตัวอย่างให้ลื่นไหลขึ้น'
+    if (weakFluency || weakGrammar) return SPEAKING_NEXT_FOCUS_TH.part3Weak
+    return SPEAKING_NEXT_FOCUS_TH.part3
   }
 
   if (testMode === 'part2') {
-    if (Number(componentReports?.fluency?.band || criteria?.fluency || 0) <= 6) {
-      return 'โฟกัสรอบถัดไป: เล่าให้ต่อเนื่องขึ้นโดยเรียงเหตุการณ์ให้ชัด แล้วปิดท้ายด้วยความรู้สึกหรือข้อสรุป'
-    }
-    return 'โฟกัสรอบถัดไป: เพิ่มรายละเอียดเฉพาะเจาะจงและตัวอย่างจริงเพื่อให้เรื่องเล่าดูน่าสนใจขึ้น'
+    if (Number(componentReports?.fluency?.band || criteria?.fluency || 0) <= 6) return SPEAKING_NEXT_FOCUS_TH.part2Weak
+    return SPEAKING_NEXT_FOCUS_TH.part2
   }
 
   if (Array.isArray(questionBreakdown) && questionBreakdown.length > 0) {
-    return 'โฟกัสรอบถัดไป: ขยายแต่ละคำตอบด้วยเหตุผล 1 ข้อและตัวอย่าง 1 ข้อ'
+    return SPEAKING_NEXT_FOCUS_TH.withQuestions
   }
 
-  return 'โฟกัสรอบถัดไป: พูดให้ชัดขึ้นและเพิ่มรายละเอียดสนับสนุนในแต่ละประเด็นสำคัญ'
+  return SPEAKING_NEXT_FOCUS_TH.general
 }
 
 const buildPart3AnswerCoaching = (questionBreakdown) => {
@@ -10165,27 +10188,25 @@ const buildPart3AnswerCoaching = (questionBreakdown) => {
       const answer = String(item?.punctuatedTranscript || item?.rawTranscript || '').trim()
       const words = countWords(answer)
       const missing = []
-      if (words < 22 || !explanationPattern.test(answer)) {
+      // Detection accepts any reason/example/connector; the advice is always the class phrase.
+      const hasExplanation = explanationPattern.test(answer) || PART3_CLASS_EXPLANATION_PATTERN.test(answer)
+      const hasExample = examplePattern.test(answer) || PART3_CLASS_EXAMPLE_PATTERN.test(answer)
+      const hasTransition = transitionPattern.test(answer) || PART3_CLASS_TRANSITION_PATTERN.test(answer)
+      if (words < 22 || !hasExplanation) {
         missing.push('lack explanation')
       }
-      if (words < 30 || !examplePattern.test(answer)) {
+      if (words < 30 || !hasExample) {
         missing.push('lack example')
       }
-      if (words < 26 || !transitionPattern.test(answer)) {
+      if (words < 26 || !hasTransition) {
         missing.push('lack transtional words')
       }
       if (missing.length === 0) return null
 
       const suggestionParts = []
-      if (missing.includes('lack explanation')) {
-        suggestionParts.push('เติมประโยคเหตุผลด้วย because / since เพื่อขยายความคิดหลักให้ชัดขึ้น')
-      }
-      if (missing.includes('lack example')) {
-        suggestionParts.push('ตามด้วยตัวอย่างสั้น ๆ เช่น for example เพื่อให้คำตอบจับต้องได้')
-      }
-      if (missing.includes('lack transtional words')) {
-        suggestionParts.push('เชื่อมประโยคด้วย however, moreover, as a result หรือ in addition เพื่อให้คำตอบลื่นขึ้น')
-      }
+      if (missing.includes('lack explanation')) suggestionParts.push(SPEAKING_PART3_COACHING_TH.explanation)
+      if (missing.includes('lack example')) suggestionParts.push(SPEAKING_PART3_COACHING_TH.example)
+      if (missing.includes('lack transtional words')) suggestionParts.push(SPEAKING_PART3_COACHING_TH.transition)
 
       return {
         question: String(item?.question || 'Question'),
@@ -10332,7 +10353,7 @@ const buildUnlockRewrites = async ({
 }
 
 /**
- * Keep only the model's rewrites that quote the learner verbatim. The model now
+ * Keep only the model's rewrites that apply a class technique and quote the learner verbatim. The model now
  * picks 1-4 portions of the learner's own transcript rather than answering a
  * fixed requirement bank, so we preserve the order it returned and drop any
  * quote that isn't really in the transcript (a hallucination) or that "rewrites"
@@ -10343,7 +10364,9 @@ const filterUnlockRewrites = (items, comparableSource) => {
   const rewrites = []
   const usedOriginals = new Set()
 
-  for (const item of Array.isArray(items) ? items : []) {
+  // Only rewrites that apply one of P'Doy's class techniques survive; the label shown to the
+  // student is the class's own line for that technique, not the model's wording.
+  for (const item of filterClassRewrites(items)) {
     const requirement = String(item?.requirement || '').replace(/\s+/g, ' ').trim()
     const originalText = String(item?.originalText || '').replace(/\s+/g, ' ').trim()
     const improvedText = String(item?.improvedText || '').replace(/\s+/g, ' ').trim()
@@ -10356,6 +10379,7 @@ const filterUnlockRewrites = (items, comparableSource) => {
     if (normalizeForQuoteMatch(improvedText) === comparableQuote) continue
     usedOriginals.add(comparableQuote)
     rewrites.push({
+      techniqueId: item.techniqueId,
       requirement: normalizeThaiRegisterText(requirement),
       originalText,
       improvedText,
