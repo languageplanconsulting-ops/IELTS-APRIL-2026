@@ -166,6 +166,16 @@ const validateIntroduction = (
   if (forbidden) {
     failures.push(`${label}: forbidden introduction reporting verb “${forbidden}”`)
   }
+  // SOP (CLAUDE.md, 11 Dec 2026): taught Introduction shapes, nothing tacked on.
+  if (/included in the data|across the categories/i.test(introduction)) {
+    failures.push(`${label}: introduction filler “across the categories included in the data” is not taught`)
+  }
+  if (kind === 'timeline' && !/ over a \d+-year period from \d{4} to \d{4}, measured in [^,.]+\.$/.test(introduction)) {
+    failures.push(`${label}: timeline introduction must end “over a N-year period from YEAR to YEAR, measured in UNIT.”`)
+  }
+  if (kind === 'snapshot' && (!/ in \d{4}(?: and \d{4})?\.$/.test(introduction) || /such as|measured in/i.test(introduction))) {
+    failures.push(`${label}: no-timeline introduction must end at “in YEAR.” (no “such as” / “measured in”)`)
+  }
   const fillerClause = introduction.match(forbiddenIntroFillerClause)?.[0]
   if (fillerClause) {
     failures.push(`${label}: introduction must not have a trailing filler clause “${fillerClause.trim()}”`)
@@ -194,6 +204,12 @@ for (const prompt of prompts) {
   if (words < 160 || words > 190) failures.push(`${prompt.id}: ${words} words (expected 160–190)`)
   const introduction = paragraphs.find((paragraph) => paragraph.role === 'intro')?.text ?? ''
   validateIntroduction(prompt.id, introduction, failures, prompt.kind)
+  if (prompt.kind === 'timeline') {
+    const overview = paragraphs.find((paragraph) => paragraph.role === 'overview')?.text ?? ''
+    if (!/^Overall, it can be clearly observed that .+ experienced an upward trend, while .+ showed a downward trend over the given period\.$/.test(overview)) {
+      failures.push(`${prompt.id}: timeline overview must be “Overall, it can be clearly observed that X experienced an upward trend, while Y showed a downward trend over the given period.”`)
+    }
+  }
 
   if (prompt.kind === 'process' && prompt.id === 'process-instant-coffee') {
     const overview = paragraphs.find((paragraph) => paragraph.role === 'overview')?.text ?? ''

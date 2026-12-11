@@ -43,7 +43,8 @@ import { getDenseWritingTask2Builder } from './writingTask2Dense'
 import { WritingTask2Practice } from './WritingTask2Practice'
 import { WritingTask2VocabQuiz } from './VocabUsageQuiz'
 import { hardenAcademicTask2Exercise } from './writingTask2Harden'
-import { hardenTask1Exercise, getTask1BlankExplain } from './writingTask1Harden'
+import { collectTask1ChartWords, hardenTask1Exercise, getTask1BlankExplain } from './writingTask1Harden'
+import { addPromptContextToExplains } from './writingLetterHint'
 import { LetterHintBlankInput, isLetterHintBlank } from './LetterHintBlankInput'
 import { matchesLetterHintAnswer, resolveThaiMeaning } from './writingLetterHint'
 import { VocabMeaningButton } from './VocabMeaningButton'
@@ -1976,7 +1977,13 @@ export function WritingGuidePage({
         {flow.step === 'task1-drill' && activeCategory && activePrompt ? (
           (() => {
             const rawExercise = getWritingGuidedBuilder(activePrompt.id)
-            const exercise = rawExercise ? hardenTask1Exercise(rawExercise, { maxLetterHints: 14 }) : null
+            const exercise = rawExercise
+              ? addPromptContextToExplains(hardenTask1Exercise(rawExercise, { maxLetterHints: 14 }), {
+                  promptText: activePrompt.title,
+                  chartWords: collectTask1ChartWords(activePrompt),
+                  task: 1
+                })
+              : null
             const prompt = activePrompt
             const category = activeCategory
             return (
@@ -2235,11 +2242,14 @@ export function WritingGuidePage({
             const rawExercise = getDenseWritingTask2Builder(activeTask2Prompt.id)
             const prompt = activeTask2Prompt
               const exercise = rawExercise
-                ? hardenAcademicTask2Exercise(rawExercise, prompt.vocab, {
-                    maxVocabMcq: 20,
-                    vocabFillMode: 'letter-hint',
-                    preferLetterHint: true
-                  })
+                ? addPromptContextToExplains(
+                    hardenAcademicTask2Exercise(rawExercise, prompt.vocab, {
+                      maxVocabMcq: 20,
+                      vocabFillMode: 'letter-hint',
+                      preferLetterHint: true
+                    }),
+                    { promptText: prompt.questionText, task: 2 }
+                  )
                 : rawExercise
             const baseTypeTitle =
               prompt.track === 'general-training' && prompt.typeId === 'to-what-extent'

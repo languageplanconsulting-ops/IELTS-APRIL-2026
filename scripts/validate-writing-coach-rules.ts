@@ -55,11 +55,12 @@ const checkExamples = (ruleId: string, task: 1 | 2, examples: CoachExample[] | u
     if (ruleId === 'overview' || ruleId === 'trend') {
       assert.ok(example.en.startsWith(OVERVIEW_OPENER), `${where} — an Overview must open with "${OVERVIEW_OPENER}…".`)
       assert.ok(!/\d/.test(example.en), `${where} — an Overview has no numbers.`)
-      assert.ok(!/contrasting with|leaving other sources/i.test(example.en), `${where} — banned Overview phrase.`)
+      assert.ok(!/contrasting with|leaving other sources|highlighting/i.test(example.en), `${where} — banned Overview phrase.`)
     } else if (ruleId === 'intro' || ruleId === 'paraphrase') {
       assert.ok(example.en.startsWith('The '), `${where} — an Introduction starts with "The [chart]".`)
       assert.ok(!/[.!?]\s+[A-Z]/.test(example.en), `${where} — an Introduction is ONE sentence.`)
       assert.ok(!/presenting|allowing|highlighting/i.test(example.en), `${where} — no extra clause after the Introduction.`)
+      assert.ok(!/included in the data|across the categories/i.test(example.en), `${where} — filler "included in the data" is not taught.`)
     } else {
       assert.ok(
         ALLOWED_TASK1_STARTS.some((start) => example.en.startsWith(start)),

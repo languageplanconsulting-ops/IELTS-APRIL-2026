@@ -47,20 +47,20 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     stepsTh: [
       'Task 1: เริ่มด้วยชนิดกราฟ + compares เช่น "The line graph compares …"',
       'เปลี่ยนคำจากโจทย์เป็นคำใหม่ที่ความหมายเท่าเดิม (synonym)',
-      'Task 1: ปิดด้วยช่วงเวลา (between … and …) หรือหน่วย (measured in …) แล้วจบประโยค',
+      'Task 1 กราฟตามปี: … over a 10-year period from ปี to ปี, measured in หน่วย แล้วจบ · ไม่มีช่วงเวลา: จบที่ in ปี',
       'Task 2: บอกว่าคนมองเรื่องนี้ยังไง แล้ววางจุดยืนของเรา'
     ],
-    avoidTh: 'Task 1 ห้ามมีประโยคที่ 2 และห้ามต่อท้ายด้วย presenting … / highlighting …',
+    avoidTh: 'Task 1 ห้ามมีประโยคที่ 2 และห้ามต่อท้ายด้วยคำเติม เช่น across the categories included in the data / presenting … / highlighting …',
     task1: [
       {
-        en: 'The line graph compares the proportion of students using online learning platforms and in-person classes between 2014 and 2024 across the categories included in the data.',
-        mark: 'between 2014 and 2024',
-        noteTh: 'กราฟตามปี: ชนิดกราฟ + compares + เรื่อง + between ปี and ปี'
+        en: 'The line graph compares the percentage of students using online learning platforms and attending in-person classes over a 10-year period from 2014 to 2024, measured in percentages.',
+        mark: 'over a 10-year period from 2014 to 2024',
+        noteTh: 'กราฟตามปี: ชนิดกราฟ + compares + the number/amount/percentage of … + over a …-year period from ปี to ปี, measured in หน่วย'
       },
       {
-        en: 'The two pie charts compare the value of goods traded between the US and Vietnam, such as coffee and aircraft parts, measured in millions of dollars.',
-        mark: 'measured in millions of dollars',
-        noteTh: 'ภาพเดียวช่วงเวลาเดียว: … such as ตัวอย่าง, measured in หน่วย แล้วจบ'
+        en: 'The two pie charts compare the value of goods traded between the US and Vietnam by product category in 2023.',
+        mark: 'in 2023',
+        noteTh: 'ไม่มีช่วงเวลา: ชนิดกราฟ + compares + เรื่อง + in ปี แล้วจบเลย'
       },
       {
         en: 'The maps compare the transformation of a town centre from 2005 to 2025.',
@@ -100,7 +100,7 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     avoidTh: 'อย่าเขียน contrasting with หรือ leaving other sources — ใช้ ", while" แทน',
     task1: [
       {
-        en: 'Overall, it can be clearly observed that online learning experienced an upward trend, while in-person classes showed a downward trend.',
+        en: 'Overall, it can be clearly observed that online learning experienced an upward trend, while in-person classes showed a downward trend over the given period.',
         mark: 'while',
         noteTh: 'กราฟตามปี: บอกทิศทางของแต่ละเส้น แล้วเชื่อมด้วย while'
       },
@@ -561,7 +561,7 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     oneLineTh: 'เปลี่ยนคำโจทย์เป็น synonym หรือเปลี่ยนโครงสร้าง ความหมายต้องเท่าเดิม',
     stepsTh: [
       'หา synonym: shows → compares · number → proportion / value · changes → transformation',
-      'หรือเปลี่ยนโครงสร้าง: from … to … → between … and …',
+      'หรือเปลี่ยนโครงสร้าง: between … and … → over a 10-year period from … to …',
       'เช็คว่าความหมายไม่เพี้ยน (value = มูลค่า ไม่ใช่ weight = น้ำหนัก)'
     ],
     beforeLabelTh: 'โจทย์',
@@ -574,8 +574,8 @@ export const WRITING_COACH_RULES: CoachRule[] = [
       },
       {
         before: 'The graph shows changes in the number of people using the internet.',
-        en: 'The line graph compares the proportion of internet users between 2010 and 2020.',
-        mark: 'between 2010 and 2020',
+        en: 'The line graph compares the percentage of internet users over a 10-year period from 2010 to 2020.',
+        mark: 'over a 10-year period',
         noteTh: 'เปลี่ยนโครงสร้าง + ใส่ช่วงเวลา'
       },
       {

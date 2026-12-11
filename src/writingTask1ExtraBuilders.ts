@@ -35,7 +35,10 @@ type TimelineSpec = {
   id: string
   promptId: string
   chartNoun: 'line graph' | 'bar chart' | 'table'
+  /** "the number of … / the amount of … / the percentage of …" */
   subject: string
+  /** Unit after "measured in", e.g. "percentages" / "millions of people" */
+  unit: string
   fromYear: string
   midYear: string
   peakYear: string
@@ -86,9 +89,9 @@ function buildTimelineExercise(spec: TimelineSpec): WgbExercise {
         segments: [
           t(`The ${spec.chartNoun} `),
           sel(`${p}-i1`, ['compares', 'argues', 'decides'], 'compares', 'paraphrase', 'The + ชื่อกราฟเอกพจน์ ใช้ compares เพื่อบอกว่ากราฟเปรียบเทียบข้อมูล'),
-          t(` ${spec.subject} between ${spec.fromYear} `),
-          sel(`${p}-i2`, ['and', 'until', 'with'], 'and', 'word-choice', 'between X and Y'),
-          t(` ${spec.toYear} across the categories included in the data.`)
+          t(` ${spec.subject} over a ${Number(spec.toYear) - Number(spec.fromYear)}-year period from ${spec.fromYear} `),
+          sel(`${p}-i2`, ['to', 'and', 'with'], 'to', 'word-choice', 'from … to … มาคู่กันเสมอ: from 2014 to 2024'),
+          t(` ${spec.toYear}, measured in ${spec.unit}.`)
         ]
       },
       {
@@ -105,34 +108,34 @@ function buildTimelineExercise(spec: TimelineSpec): WgbExercise {
               'experienced an upward trend',
               'showed an upward trend',
               'fluctuated',
-              'remained unchanged over the given period'
+              'remained unchanged'
             ],
             'experienced an upward trend',
             'trend-phrase',
             'Timeline ขาขึ้นต้องใช้ experienced an upward trend — ห้ามใช้ showed'
           ),
-          t(`, ${spec.fallingNoun} `),
+          t(', '),
+          sel(
+            `${p}-o4`,
+            ['while', 'because', 'so'],
+            'while',
+            'transition',
+            'while เชื่อมสองแนวโน้มที่สวนทางกันในประโยคเดียว: อันหนึ่งขึ้น while อีกอันลง'
+          ),
+          t(` ${spec.fallingNoun} `),
           sel(
             `${p}-o3`,
             [
               'showed a downward trend',
               'experienced an upward trend',
               'fluctuated',
-              'remained unchanged over the given period'
+              'remained unchanged'
             ],
             'showed a downward trend',
             'trend-phrase',
             'ขาลงใช้ showed a downward trend'
           ),
-          t(', '),
-          sel(
-            `${p}-o4`,
-            ['highlighting', 'highlighted', 'highlight'],
-            'highlighting',
-            'ving-clause',
-            'ใช้ V-ing clause ขยายประโยคหลัก จึงใช้ highlighting'
-          ),
-          t(' the clear contrast between their directions.')
+          t(' over the given period.')
         ]
       },
       {
@@ -221,11 +224,10 @@ type SnapshotSpec = {
   id: string
   promptId: string
   chartNoun: 'pie chart' | 'pie charts' | 'bar chart' | 'table'
+  /** "the percentage of … / the number of … / the amount of …" (place included) */
   subject: string
-  /** e.g. "GrabFood and Line Man" — fed into "such as …" in the introduction */
-  examples: string
-  /** e.g. "percentage of the share" — fed into "measured in …" in the introduction */
-  unit: string
+  /** Year of the data: the intro ends "… in [year]." */
+  year: string
   visualCount: 1 | 2
   leadingItem: string
   leadingShare: string
@@ -293,7 +295,7 @@ function buildSnapshotExercise(spec: SnapshotSpec): WgbExercise {
             'paraphrase',
             `The ${spec.chartNoun} ใช้ ${pluralChart ? 'compare' : 'compares'} ให้ตรงกับประธาน`
           ),
-          t(` ${spec.subject}, such as ${spec.examples}, measured in ${spec.unit}.`)
+          t(` ${spec.subject} in ${spec.year}.`)
         ]
       },
       {
@@ -438,7 +440,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-online-learning',
     promptId: 'timeline-online-learning',
     chartNoun: 'line graph',
-    subject: 'the proportion of students using online learning platforms and in-person classes',
+    subject: 'the percentage of students using online learning platforms and attending in-person classes',
+    unit: 'percentages',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2024',
@@ -462,6 +465,7 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     promptId: 'timeline-food-delivery',
     chartNoun: 'line graph',
     subject: 'the number of petrol-powered and electric cars sold',
+    unit: 'thousands of cars',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2024',
@@ -484,7 +488,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-work-from-home',
     promptId: 'timeline-work-from-home',
     chartNoun: 'bar chart',
-    subject: 'the number of people working from home and those commuting to an office',
+    subject: 'the number of people working from home and commuting to an office',
+    unit: 'millions of people',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2020',
@@ -510,7 +515,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-electric-bicycles',
     promptId: 'timeline-electric-bicycles',
     chartNoun: 'bar chart',
-    subject: 'spending on public libraries and digital reading services',
+    subject: 'the amount of money spent on public libraries and digital reading services',
+    unit: 'millions of dollars',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2024',
@@ -533,7 +539,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-smart-tvs',
     promptId: 'timeline-smart-tvs',
     chartNoun: 'table',
-    subject: 'household ownership of smart TVs, laptops and desktops',
+    subject: 'the percentage of households owning smart TVs, laptops and desktop computers',
+    unit: 'percentages',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2024',
@@ -556,7 +563,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-online-shopping-3country',
     promptId: 'timeline-online-shopping-3country',
     chartNoun: 'line graph',
-    subject: 'average monthly online shopping spend in the UK, the USA and Australia',
+    subject: 'the average monthly amount spent on online shopping by adults in the UK, the USA and Australia',
+    unit: 'dollars',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2024',
@@ -579,7 +587,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-social-media-4region',
     promptId: 'timeline-social-media-4region',
     chartNoun: 'line graph',
-    subject: 'social media users in four regions',
+    subject: 'the number of social media users in four regions',
+    unit: 'millions of people',
     fromYear: '2010',
     midYear: '2016',
     peakYear: '2024',
@@ -602,7 +611,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-renewable-energy',
     promptId: 'timeline-renewable-energy',
     chartNoun: 'line graph',
-    subject: 'the share of electricity from renewables and fossil fuels',
+    subject: 'the percentage of electricity generated from renewable and fossil-fuel sources',
+    unit: 'percentages',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2024',
@@ -625,7 +635,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-cinema-streaming',
     promptId: 'timeline-cinema-streaming',
     chartNoun: 'line graph',
-    subject: 'cinema ticket sales and streaming subscriptions',
+    subject: 'the number of cinema tickets sold and streaming-service subscriptions',
+    unit: 'millions',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2024',
@@ -650,7 +661,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-public-transport',
     promptId: 'timeline-public-transport',
     chartNoun: 'bar chart',
-    subject: 'average daily public-transport and private-car trips in one city',
+    subject: 'the average number of daily public-transport and private-car trips in one city',
+    unit: 'millions of trips',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2024',
@@ -673,7 +685,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-coffee-tea-spend',
     promptId: 'timeline-coffee-tea-spend',
     chartNoun: 'table',
-    subject: 'average weekly spending on coffee and tea',
+    subject: 'the average weekly amount spent on coffee and tea by adults',
+    unit: 'dollars',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2024',
@@ -696,7 +709,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-tourism-arrivals',
     promptId: 'timeline-tourism-arrivals',
     chartNoun: 'line graph',
-    subject: 'international tourist arrivals in Thailand, Japan and Vietnam',
+    subject: 'the number of international tourist arrivals in Thailand, Japan and Vietnam',
+    unit: 'millions of tourists',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2024',
@@ -721,7 +735,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-remote-work-office',
     promptId: 'timeline-remote-work-office',
     chartNoun: 'line graph',
-    subject: 'the share of office-based and remote employees',
+    subject: 'the percentage of employees working in an office and working remotely',
+    unit: 'percentages',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2020',
@@ -747,7 +762,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-book-ebook-sales',
     promptId: 'timeline-book-ebook-sales',
     chartNoun: 'line graph',
-    subject: 'sales of printed books and e-books',
+    subject: 'the number of printed books and e-books sold',
+    unit: 'millions of copies',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2024',
@@ -770,7 +786,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-city-bike-share',
     promptId: 'timeline-city-bike-share',
     chartNoun: 'bar chart',
-    subject: 'bike-share and short private-car trips in one city',
+    subject: 'the number of bike-share trips and short private-car trips in one city',
+    unit: 'millions of trips',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2024',
@@ -793,7 +810,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-meat-plant-protein',
     promptId: 'timeline-meat-plant-protein',
     chartNoun: 'table',
-    subject: 'weekly spending on meat and plant-based protein',
+    subject: 'the average weekly amount spent on meat and plant-based protein',
+    unit: 'dollars',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2024',
@@ -817,6 +835,7 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     promptId: 'timeline-rail-air-passengers',
     chartNoun: 'line graph',
     subject: 'the number of rail and air passengers',
+    unit: 'millions of passengers',
     fromYear: '2014',
     midYear: '2018',
     peakYear: '2024',
@@ -842,9 +861,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-phone-brands',
     promptId: 'snapshot-phone-brands',
     chartNoun: 'pie chart',
-    subject: 'smartphone market share by brand in 2024',
-    examples: 'Apple and Oppo',
-    unit: 'percentage of the share',
+    subject: 'the percentage of the smartphone market held by each brand in one country',
+    year: '2024',
     visualCount: 1,
     leadingItem: 'Apple',
     leadingShare: '34%',
@@ -859,23 +877,22 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-student-majors',
     promptId: 'snapshot-student-majors',
     chartNoun: 'bar chart',
-    subject: 'university enrolments by major in Japan and South Korea',
-    examples: 'engineering and education',
-    unit: 'percentage of total enrolments',
+    subject: 'the percentage of university students enrolled in five majors in Japan and South Korea',
+    year: '2023',
     visualCount: 1,
     leadingItem: 'engineering in South Korea',
     leadingShare: '30%',
     contrastItem: 'education in South Korea',
     contrastShare: '10%',
-    contrastLinker: 'while'
+    contrastLinker: 'while',
+    extraBodyDetail: 'In contrast, business was the most popular major in Japan at 26%.'
   }),
   buildSnapshotExercise({
     id: 'gb-commute-modes',
     promptId: 'snapshot-commute-modes',
     chartNoun: 'pie charts',
-    subject: 'how workers in Singapore and Bangkok travelled to work',
-    examples: 'public transport and private cars',
-    unit: 'percentage of commuters',
+    subject: 'the percentage of workers in Singapore and Bangkok who used each type of transport to get to work',
+    year: '2023',
     visualCount: 2,
     leadingItem: 'public transport in Singapore',
     leadingShare: '58%',
@@ -890,23 +907,22 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-hotel-ratings',
     promptId: 'snapshot-hotel-ratings',
     chartNoun: 'table',
-    subject: 'guest ratings for five hotels across four categories',
-    examples: 'Hotel Orchid and Budget Inn',
-    unit: 'average score out of 10',
+    subject: 'the average scores given by guests to five hotels in four categories',
+    year: '2024',
     visualCount: 1,
     leadingItem: 'Hotel Orchid for location',
     leadingShare: '9.2',
     contrastItem: 'Budget Inn for cleanliness',
     contrastShare: '6.4',
-    contrastLinker: 'while'
+    contrastLinker: 'while',
+    extraBodyDetail: 'Interestingly, Budget Inn received the highest score for value at 8.6.'
   }),
   buildSnapshotExercise({
     id: 'gb-water-use',
     promptId: 'snapshot-water-use',
     chartNoun: 'bar chart',
-    subject: 'water use by sector in Australia and Canada',
-    examples: 'agriculture and energy use',
-    unit: 'percentage of total water use',
+    subject: 'the percentage of water used by each sector in Australia and Canada',
+    year: '2022',
     visualCount: 1,
     leadingItem: 'agriculture in Australia',
     leadingShare: '65%',
@@ -976,9 +992,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-food-delivery-apps',
     promptId: 'snapshot-food-delivery-apps',
     chartNoun: 'pie chart',
-    subject: 'food-delivery app market share in 2024',
-    examples: 'GrabFood and Line Man',
-    unit: 'percentage of the share',
+    subject: 'the percentage of the food-delivery market held by each app in one city',
+    year: '2024',
     visualCount: 1,
     leadingItem: 'GrabFood',
     leadingShare: '38%',
@@ -994,9 +1009,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-device-ownership',
     promptId: 'snapshot-device-ownership',
     chartNoun: 'bar chart',
-    subject: 'device ownership among adults in Sweden and Italy',
-    examples: 'smartphones and smartwatches',
-    unit: 'percentage of adults',
+    subject: 'the percentage of adults in Sweden and Italy who owned each type of device',
+    year: '2023',
     visualCount: 1,
     leadingItem: 'smartphones in Sweden',
     leadingShare: '92%',
@@ -1011,9 +1025,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-energy-bills',
     promptId: 'snapshot-energy-bills',
     chartNoun: 'pie charts',
-    subject: 'household energy bill breakdown in France and Poland',
-    examples: 'electricity and heating',
-    unit: 'percentage of the bill',
+    subject: 'the percentage of household energy bills spent on each type of energy in France and Poland',
+    year: '2022',
     visualCount: 2,
     leadingItem: 'electricity in France',
     leadingShare: '42%',
@@ -1028,24 +1041,22 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     id: 'gb-airport-scores',
     promptId: 'snapshot-airport-scores',
     chartNoun: 'table',
-    subject: 'passenger ratings for five airports',
-    examples: 'Changi and City West',
-    unit: 'average score out of 10',
+    subject: 'the average scores given by passengers to five airports in four categories',
+    year: '2024',
     visualCount: 1,
     leadingItem: 'Changi for cleanliness',
     leadingShare: '9.4',
     contrastItem: 'City West for security',
     contrastShare: '6.2',
     contrastLinker: 'while',
-    extraBodyDetail: 'Interestingly, this ranking remained clear.'
+    extraBodyDetail: 'Interestingly, Heathrow received a low score of 7.4 for security.'
   }),
   buildSnapshotExercise({
     id: 'gb-study-hours',
     promptId: 'snapshot-study-hours',
     chartNoun: 'bar chart',
-    subject: 'weekly study hours by subject in Finland and Mexico',
-    examples: 'mathematics and arts',
-    unit: 'hours per week',
+    subject: 'the average number of hours secondary students in Finland and Mexico spent on each subject per week',
+    year: '2023',
     visualCount: 1,
     leadingItem: 'mathematics in Mexico',
     leadingShare: '6.5 hours',

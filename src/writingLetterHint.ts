@@ -168,6 +168,146 @@ type ExplainInput = {
   authoredExplain?: string
 }
 
+/** Add lines to an explanation, skipping empty lines and lines it already has (explains get rebuilt at answer time). */
+const joinExplain = (base: string, extras: string[]): string => {
+  let out = base.trim()
+  for (const extra of extras) {
+    const line = extra.trim()
+    if (!line || out.includes(line)) continue
+    out = out ? `${out}\n${line}` : line
+  }
+  return out
+}
+
+/** Letters of `answer` the student left out, and letters they added (longest-common-subsequence diff). */
+const letterDiff = (answer: string, typed: string): { missing: string[]; extra: string[] } => {
+  const a = [...answer]
+  const b = [...typed]
+  const dp = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0))
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1])
+    }
+  }
+  const missing: string[] = []
+  const extra: string[] = []
+  let i = 0
+  let j = 0
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      i++
+      j++
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      missing.push(a[i++])
+    } else {
+      extra.push(b[j++])
+    }
+  }
+  while (i < a.length) missing.push(a[i++])
+  while (j < b.length) extra.push(b[j++])
+  return { missing, extra }
+}
+
+/** What exactly went wrong in the student's answer — e.g. petro-powered → ขาดตัว "l". */
+export const wrongAnswerNoteTh = (answer: string, userAnswer?: string): string => {
+  const typed = userAnswer?.trim() || ''
+  if (!typed || typed.toLowerCase() === answer.trim().toLowerCase()) return ''
+  const lowerAnswer = answer.trim().toLowerCase()
+  const lowerTyped = typed.toLowerCase()
+  if (lowerAnswer.startsWith(lowerTyped) && lowerAnswer.length - lowerTyped.length <= 4) {
+    return `นักเรียนพิมพ์ "${typed}" — ขาด "-${lowerAnswer.slice(lowerTyped.length)}" ท้ายคำ → ที่ถูกคือ "${answer}"`
+  }
+  const { missing, extra } = letterDiff(lowerAnswer, lowerTyped)
+  const close = missing.length + extra.length <= 3 && missing.length + extra.length < answer.trim().length / 2
+  if (!close) return `นักเรียนตอบ "${typed}" — คำที่ถูกคือ "${answer}"`
+  const quote = (chars: string[]) => chars.map((c) => `"${c === ' ' ? 'เว้นวรรค' : c}"`).join(' ')
+  const bits = [
+    missing.length ? `ขาดตัว ${quote(missing)}` : '',
+    extra.length ? `เกินตัว ${quote(extra)}` : ''
+  ].filter(Boolean)
+  return `นักเรียนพิมพ์ "${typed}" — สะกดผิด ${bits.join(', ')} → ที่ถูกคือ "${answer}"`
+}
+
+const partOfSpeechTh = (word: string): string => {
+  const w = word.toLowerCase()
+  if (/ly$/.test(w)) return 'adverb'
+  if (/(?:tion|sion|ment|ness|ity|ance|ence|ship)s?$/.test(w)) return 'คำนาม'
+  if (/(?:ous|ful|ive|able|ible|al|ic|less)$/.test(w)) return 'adjective'
+  return ''
+}
+
+const escapeForRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const hasWholeWord = (text: string, word: string) =>
+  new RegExp(`(^|[^a-z])${escapeForRegExp(word.toLowerCase())}($|[^a-z])`).test(text.toLowerCase())
+const sharedPrefixLength = (a: string, b: string) => {
+  let n = 0
+  while (n < a.length && n < b.length && a[n] === b[n]) n++
+  return n
+}
+
+/**
+ * Why THIS word, told from the question itself (teacher's rule):
+ * - the question already uses it → a normal word, no synonym needed, the score comes from grammar;
+ * - it is written on the chart → use it as it is;
+ * - the question uses another form of it → same word, different form;
+ * - otherwise it is our own describing word.
+ */
+export const promptContextNoteTh = (
+  answer: string,
+  context: { promptText: string; chartWords?: string[]; task: 1 | 2 }
+): string => {
+  const word = answer.trim()
+  const lower = word.toLowerCase()
+  if (!word || !context.promptText.trim()) return ''
+  if (hasWholeWord(context.promptText, lower)) {
+    return [
+      `โจทย์ใช้คำว่า "${word}" อยู่แล้ว เป็นคำธรรมดา ไม่ต้องหา synonym (คำพ้องความหมาย) — ใช้คำเดิมจากโจทย์ได้เลย`,
+      'ข้อนี้เราเพิ่มคะแนนด้วยการเปลี่ยนโครงสร้างประโยค (grammar) แทน ถ้าไม่แน่ใจ ไม่ต้องลองคำศัพท์ใหม่ — นี่คือทางลัดสู่ Band 7'
+    ].join('\n')
+  }
+  if ((context.chartWords || []).some((label) => hasWholeWord(label, lower))) {
+    return `"${word}" เป็นชื่อที่เขียนอยู่ในกราฟ — ใช้ตามกราฟได้เลย ไม่ต้องเปลี่ยนคำ`
+  }
+  // Taught Introduction paraphrase: the question "shows", our sentence "compares".
+  if (/^compares?$/.test(lower) && /\bshows?\b/i.test(context.promptText)) {
+    return `โจทย์ใช้คำว่า "shows" — ใน Introduction เราเปลี่ยนเป็น "${word}" ทุกครั้ง (กราฟเดียว → compares · หลายกราฟ → compare)`
+  }
+  const pos = partOfSpeechTh(word)
+  const promptWords = [...new Set(context.promptText.toLowerCase().match(/[a-z][a-z-]{3,}/g) || [])]
+  const family = promptWords.find(
+    (candidate) =>
+      candidate !== lower &&
+      sharedPrefixLength(candidate, lower) >= Math.max(4, Math.min(candidate.length, lower.length) - 2)
+  )
+  if (family) {
+    return `โจทย์ใช้คำว่า "${family}" — ตรงนี้ใช้รูป "${word}"${pos ? ` (${pos})` : ''} ให้เข้ากับตำแหน่งในประโยค เป็นคำเดิมจากโจทย์ แค่เปลี่ยนรูปคำ ไม่ต้องหาคำใหม่`
+  }
+  return `"${word}" ไม่มีในโจทย์ — เป็นคำที่เราใช้${context.task === 1 ? 'บรรยายกราฟ' : 'เขียนเรียงความเรื่องนี้'}${pos ? ` (${pos})` : ''}`
+}
+
+type ExerciseWithBlanks = {
+  steps: { segments: Array<{ kind: string; blank?: { focus?: string; explain?: string; answers?: string[]; answer?: unknown } }> }[]
+}
+
+/** Put the question-based "why this word" line first on every letter-hint blank. */
+export const addPromptContextToExplains = <E extends ExerciseWithBlanks>(
+  exercise: E,
+  context: { promptText: string; chartWords?: string[]; task: 1 | 2 }
+): E => ({
+  ...exercise,
+  steps: exercise.steps.map((step) => ({
+    ...step,
+    segments: step.segments.map((segment) => {
+      const blank = segment.kind === 'blank' ? segment.blank : undefined
+      if (!blank || blank.focus !== LETTER_HINT_FOCUS) return segment
+      const answer = blank.answers?.[0] ?? (typeof blank.answer === 'string' ? blank.answer : '')
+      const note = promptContextNoteTh(answer, context)
+      if (!note) return segment
+      return { ...segment, blank: { ...blank, explain: joinExplain(note, [blank.explain || '']) } }
+    })
+  }))
+})
+
 const pastSimpleHint = (answer: string) => {
   const lower = answer.toLowerCase()
   if (/ed$/i.test(lower)) {
@@ -212,19 +352,6 @@ const adverbHint = (answer: string) =>
 const adjectiveHint = (answer: string) =>
   `ต้องการ adjective ขยายคำนาม หรือหลัง linking verb (is/was/remain + adj) — อย่าเลือก noun/adverb — คำตอบที่ถูกคือ "${answer}"`
 
-const letterHintExplain = (answer: string, thaiMeaning?: string, userAnswer?: string) => {
-  const mask = buildLetterHintMask(answer)
-  const wrongBit = userAnswer?.trim()
-    ? `\nคุณพิมพ์ว่า "${userAnswer.trim()}" ซึ่งไม่ตรงกับคำเต็ม`
-    : ''
-  const meaning = thaiMeaning ? `\nความหมาย: ${thaiMeaning}` : ''
-  return (
-    `เติมคำศัพท์ให้ครบจากตัวใบ้ "${mask.spacedMask}" (ขึ้นต้น ${mask.prefix}- แล้วตามด้วย ${mask.missingCount} ตัวอักษร)` +
-    `${wrongBit}` +
-    `\nคำที่ถูกคือ "${answer}"${meaning}` +
-    `\nทริค: นับช่องว่าง/ขีดให้ครบจำนวนตัวอักษรที่หาย แล้วสะกดคำให้ตรงบริบทประโยค`
-  )
-}
 
 /**
  * Detailed Thai explanation for a wrong blank — not a generic "ลองใหม่".
@@ -243,9 +370,13 @@ export const buildDetailedThaiExplain = ({
     /ตรวจดูความหมาย|ลองใหม่|ไม่ถูกต้อง|เลือกคำศัพท์\/รูปคำที่เหมาะ/.test(authored)
 
   if (focus === LETTER_HINT_FOCUS || focus === 'letter-hint' || focus === 'word-choice') {
-    const core = letterHintExplain(answer, thaiMeaning, userAnswer)
-    if (authored && !looksGeneric) return `${authored}\n\n${core}`
-    return core
+    // No generic "count the letters" tip: the question-based reason is added by
+    // addPromptContextToExplains; here only the meaning, the answer and what the student got wrong.
+    return joinExplain(authored && !looksGeneric ? authored : '', [
+      thaiMeaning ? `ความหมาย: ${thaiMeaning}` : '',
+      `คำที่ถูกคือ "${answer}"`,
+      wrongAnswerNoteTh(answer, userAnswer)
+    ])
   }
 
   let structure = ''
@@ -300,7 +431,7 @@ export const buildDetailedThaiExplain = ({
   }
 
   if (authored && !looksGeneric) {
-    return `${authored}\n\n${structure}`
+    return joinExplain(authored, [structure])
   }
   return structure
 }

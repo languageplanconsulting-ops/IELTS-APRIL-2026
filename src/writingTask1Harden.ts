@@ -202,3 +202,27 @@ export const getTask1BlankExplain = (blank: WgbBlank, userAnswer?: string): stri
     userAnswer,
     authoredExplain: blank.explain
   })
+
+/** Words printed on the chart itself (labels, categories, table headers…) — not the question, not our paraphrases. */
+const CHART_LABEL_KEYS = new Set(['label', 'categories', 'tableHeaders', 'entity', 'name', 'slices', 'series', 'pies', 'tableRows', 'panels', 'zones', 'stages'])
+export const collectTask1ChartWords = (prompt: unknown): string[] => {
+  const out: string[] = []
+  const walk = (value: unknown, key: string | null) => {
+    if (typeof value === 'string') {
+      if (key && ['label', 'categories', 'tableHeaders', 'entity', 'name'].includes(key)) out.push(value)
+      return
+    }
+    if (Array.isArray(value)) {
+      value.forEach((item) => walk(item, key))
+      return
+    }
+    if (value && typeof value === 'object') {
+      for (const [childKey, child] of Object.entries(value)) {
+        if (CHART_LABEL_KEYS.has(childKey)) walk(child, childKey)
+      }
+    }
+  }
+  walk(prompt, null)
+  return out
+}
+

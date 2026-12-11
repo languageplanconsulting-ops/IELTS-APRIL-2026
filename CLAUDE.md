@@ -43,17 +43,26 @@ Overall, it can be clearly observed that …
 No-timeline overviews then use `…, while …` mid-sentence to join the two
 features. Never `contrasting with` or `leaving other sources`.
 
+Timeline overviews are exactly this, nothing more:
+
+```
+Overall, it can be clearly observed that [X] experienced an upward trend, while [Y] showed a downward trend over the given period.
+```
+
+No tail after it (never `, highlighting the clear contrast between their directions`).
+
 ### Introduction
 
 Every Introduction — all prompt kinds — is exactly **one sentence**, with no
 extra clause tacked on (no `presenting …`, `allowing … to be identified`,
 `highlighting …`, etc.). The shape differs by kind:
 
-- **Timeline**: `The [chart] compares [subject] between [year] and [year]
-  across the categories included in the data.`
+- **Timeline**: `The [chart] compares the number/amount/percentage of [subject]
+  over a [N]-year period from [year] to [year], measured in [unit].`
+  No filler — never `across the categories included in the data`.
 - **No-timeline / snapshot** (pie/bar/table, single or paired charts):
-  `The [chart] compares [subject], such as [examples], measured in [unit].`
-  That's it — nothing after `measured in [unit].`
+  `The [chart] compares the percentage/number/amount of [subject] in [year].`
+  That's it — nothing after the year (no `such as …`, no `measured in …`).
 - **Map**: `The maps compare [subject] …` (existing pattern; one sentence).
 - **Process**: `This chart shows the process of … from start to completion.`
 
