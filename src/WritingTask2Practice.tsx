@@ -18,6 +18,7 @@ import {
 import type { WritingTask2Prompt, WritingTask2VocabItem } from './writingTask2Data'
 import { WritingCoachRules } from './WritingCoachRulesPanel'
 import { getTask2CoachRules, type CoachRuleSelection } from './writingCoachRules'
+import { TASK2_FOCUS_LESSON, task2StepLesson, writingSourceLine } from './writingCourseSources'
 import type { WritingTask2ReportParagraph } from './writingReportTypes'
 import { VocabHighlightText } from './VocabHighlightText'
 import { COUNTABILITY_LABEL_TH, getCountability } from './nounCountability'
@@ -39,12 +40,15 @@ const wgb2Normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLow
 function Wgb2CoachBubble({
   coachKey,
   message,
+  source,
   isBlankFocus,
   showArticleGuide,
   rules
 }: {
   coachKey: string
   message: string
+  /** "📺 เรียนในบท … · วิดีโอ …" — where this tip is taught in the Thinkific course. */
+  source?: string
   isBlankFocus: boolean
   showArticleGuide?: boolean
   rules: CoachRuleSelection
@@ -80,6 +84,7 @@ function Wgb2CoachBubble({
             {message}
           </p>
         )}
+        {source ? <p className="wgbCoachSource">{source}</p> : null}
         <WritingCoachRules task={2} selection={rules} />
       </div>
     </div>
@@ -392,6 +397,9 @@ export function WritingTask2Practice({
 
   const activeBlank = activeBlankId ? stepBlanks.find((blank) => blank.id === activeBlankId) ?? null : null
   const coachMessage = activeBlank ? WGB2_BLANK_COACH_TH[activeBlank.focus] : WGB2_STEP_COACH_TH[step.role]
+  const coachSource = writingSourceLine(
+    activeBlank ? TASK2_FOCUS_LESSON[activeBlank.focus] : task2StepLesson(prompt.typeId, step.role)
+  )
   const coachKey = activeBlank ? activeBlank.id : `step-${step.id}`
   const coachRules = getTask2CoachRules(step.role, activeBlank?.focus ?? null)
 
@@ -448,6 +456,7 @@ export function WritingTask2Practice({
         <Wgb2CoachBubble
           coachKey={coachKey}
           message={coachMessage}
+          source={coachSource}
           isBlankFocus={!!activeBlank}
           showArticleGuide={activeBlank?.focus === 'article'}
           rules={coachRules}

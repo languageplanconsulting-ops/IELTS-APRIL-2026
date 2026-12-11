@@ -43,7 +43,6 @@ for (const course of COURSES) {
   const videoIds = loadJson(path.join(root, 'src', `${course.id}VideoIds.json`), {});
   // Lesson worksheets pulled from Thinkific. Keyed by lesson key; absent for
   // most lessons, which is normal — only some lessons ship a handout.
-  const docs = loadJson(path.join(root, 'src', `${course.id}CourseDocs.json`), {});
 
   if (manifest.length === 0) {
     warnings.push(`${course.id}: manifest missing or empty — course omitted`);
@@ -69,7 +68,6 @@ for (const course of COURSES) {
       seconds: entry.seconds ?? null,
       minutes: entry.seconds ? Math.max(1, Math.round(entry.seconds / 60)) : null,
       bunnyVideoId: bunnyVideoId ?? null,
-      documents: docs[entry.key] ?? [],
     };
   });
 

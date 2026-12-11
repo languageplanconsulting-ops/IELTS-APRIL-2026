@@ -5425,6 +5425,19 @@
   font-size: .9rem;
 }
 
+/* Where the tip is taught in the Thinkific course: "📺 เรียนในบท … · วิดีโอ …" (no link, no sheet). */
+.wgbCoachSource {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #5a6478;
+}
+
+.wgbRuleBody .wgbCoachSource {
+  margin-top: 10px;
+}
+
 /* ===================== P'Doy rule cards (click-to-open dropdowns) ===================== */
 .wgbCoachMessage {
   animation: wgbCoachIn 260ms cubic-bezier(0.22, 1, 0.36, 1);

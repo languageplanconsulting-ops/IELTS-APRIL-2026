@@ -122,8 +122,8 @@ extra clause tacked on (no `presenting …`, `allowing … to be identified`,
 
 Every Speaking recommendation teaches what P'Doy teaches in the Speaking class
 ("SPEAKING INTENSIVE FOR IELTS" on Thinkific) — 100%, nothing less, nothing more.
-The class is the course's 29 study sheets (the PDFs in `public/speaking-course-docs/`,
-offered as lesson downloads on the course page). The repo is public and the course is
+The class is the course's 29 study sheets (reference only: `course-reference/`, gitignored,
+never served — see "Course sheets (PDFs)" below). The repo is public and the course is
 paid, so never commit the sheets' text: the check uses
 `scripts/fixtures/speaking-class-allowlist.json`, which holds only the exact
 phrases the app quotes. To add a phrase, check it word-for-word on the sheet, then
@@ -154,3 +154,13 @@ add it to the allowlist. Enforced by
   line may require it (Part 3 included). A correct passive is never marked wrong,
   and a wrong one is still corrected.
 - P'Doy's own sample-video phrase cards are her teaching and stay.
+
+## Course sheets (PDFs) — reference only
+
+- The teacher's course sheets are **never served, linked or committed**. They live on the
+  owner's Mac in `course-reference/` (gitignored) for writing tips and checks. `vercel.json`
+  keeps the old `/*-course-docs/` URLs out of the SPA fallback, so they return 404.
+- A tip never links to a sheet. It names where it is taught in the Thinkific course, with the
+  real titles from `src/courseLessonSources.json`: `📺 เรียนในบท [chapter] · วิดีโอ [video]`.
+  Writing: `src/writingCourseSources.ts` (checked by `npm run verify:writing-coach`, which also
+  fails if anything in `src/` points at `*-course-docs/`).

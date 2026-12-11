@@ -1269,21 +1269,6 @@ function LessonPanel({
         <p className="cwBonusNote">บทนี้เป็นบทเสริม ไม่ได้อยู่ในแผน{trackLabel}ของคุณ — ดูได้ตามสบาย ไม่กระทบความคืบหน้า</p>
       )}
 
-      {lesson.documents && lesson.documents.length > 0 && (
-        <div className="cwLessonDocs">
-          <b>เอกสารประกอบบทเรียน</b>
-          <ul>
-            {lesson.documents.map((doc) => (
-              <li key={doc.path}>
-                <a href={doc.path} download target="_blank" rel="noreferrer">
-                  📄 {doc.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       {checkOpen ? (
         <div className="cwCheckPanel">
           <b>ก่อนติ๊กว่าจบ — ลองนึกดูก่อน</b>

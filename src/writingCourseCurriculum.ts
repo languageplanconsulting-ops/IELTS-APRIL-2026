@@ -16,7 +16,6 @@
 // `priority` breaks ties within tier 2/3 (lower goes first).
 
 import BUNNY_VIDEO_IDS from './bunnyVideoIds.json'
-import WRITING_COURSE_DOCS from './writingCourseDocs.json'
 
 export type CourseArea = 'foundation' | 'task1' | 'task2' | 'exam'
 
@@ -93,11 +92,7 @@ export type CourseLesson = {
   band75Only?: boolean
   /** Bunny Stream video GUID, once the lesson's video has been migrated off Thinkific. */
   bunnyVideoId?: string
-  /** Downloadable worksheets/study sheets attached to this lesson on Thinkific, if any. */
-  documents?: CourseLessonDocument[]
 }
-
-export type CourseLessonDocument = { name: string; path: string }
 
 type RawLesson = [title: string, minutes: number, tier: 1 | 2 | 3, priority: number, questionType: QuestionTypeId, band75Only?: true]
 
@@ -314,8 +309,7 @@ export const WRITING_COURSE_LESSONS: CourseLesson[] = RAW_CHAPTERS.flatMap((chap
       priority: lesson[3],
       questionType: lesson[4],
       band75Only: lesson[5],
-      bunnyVideoId: bunnyVideoIdFor(id),
-      documents: (WRITING_COURSE_DOCS as Record<string, CourseLessonDocument[]>)[id]
+      bunnyVideoId: bunnyVideoIdFor(id)
     }
   })
 )
