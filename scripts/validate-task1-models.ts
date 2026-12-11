@@ -62,7 +62,9 @@ const forbiddenFillerPhrases = [
   /this (?:ranking|pattern|distinction) remained clear/i,
   /\bMeanwhile\b/,
   /included in the data/i,
-  /contrasting with that of/i
+  /contrasting with that of/i,
+  // The course sheets say "compared to", never "compared with".
+  /\bcompared with\b/i
 ]
 
 /**

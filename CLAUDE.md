@@ -103,6 +103,15 @@ extra clause tacked on (no `presenting …`, `allowing … to be identified`,
 - `respectively` always takes a preceding comma.
 - Timeline bodies must state real chart years.
 - Blank counts: every Overview has **at least 5** blanks.
+- The "P'Doy แนะนำ" bubble (`STEP_COACH_TH_BY_KIND` / `BLANK_COACH_TH` in
+  `src/writingGuidedBuilder.ts`, `WGB2_*_COACH_TH` + `WGB2_ARTICLE_GUIDE` in
+  `src/writingTask2Builder.ts`) and its rule cards teach only what the course sheets
+  teach: Task 1 = the openers and lists above; Task 2 = Body = Main idea → Explanation →
+  Example → Mini conclusion, the phrase bank (To begin with / To explain it simply, this
+  is because / For example / From this perspective, it is evident that), Proper noun +
+  Year + Number examples, the 5 complex structures, and the article rule (general plural
+  / uncountable = no "the"; "the" for noun of noun). Never moreover / furthermore /
+  As a result / compared with (the course says "compared to").
 - P'Doy's click-to-open rule cards (`src/writingCoachRules.ts`) hold example
   sentences too. Task 1 examples obey every rule above (taught openers, the closed
   transition list, the Overview opener, comma before `respectively`); Task 2 examples

@@ -9,7 +9,7 @@ import {
   getTask2CoachRules,
   type CoachExample
 } from '../src/writingCoachRules'
-import { BLANK_COACH_TH, STEP_COACH_TH } from '../src/writingGuidedBuilder'
+import { BLANK_COACH_TH, STEP_COACH_TH, STEP_COACH_TH_BY_KIND } from '../src/writingGuidedBuilder'
 import { WGB2_BLANK_COACH_TH, WGB2_STEP_COACH_TH } from '../src/writingTask2Builder'
 
 // tsx uses the classic JSX transform for the component file, which expects React in scope.
@@ -24,7 +24,7 @@ const ALLOWED_TASK1_STARTS = [
   'Starting with',
   'In terms of',
   'Starting in',
-  'Whereas',
+  'From ',
   'However,',
   'On the other hand,',
   'In contrast,',
@@ -33,6 +33,7 @@ const ALLOWED_TASK1_STARTS = [
   'Interestingly,',
   'Surprisingly,',
   'It is interesting to note that ',
+  'It is noticeable that ',
   'Overall, it can be clearly observed that '
 ]
 const BANNED_TASK1_STARTS =
@@ -135,6 +136,21 @@ const checkCoach = (label: string, map: Record<string, string>, keys: readonly s
     assert.ok(text.length <= MAX_COACH_CHARS, `${label}.${key}: ${text.length} chars — keep it under ${MAX_COACH_CHARS}.`)
   })
 checkCoach('STEP_COACH_TH', STEP_COACH_TH, TASK1_ROLES)
+Object.entries(STEP_COACH_TH_BY_KIND).forEach(([kind, map]) => checkCoach(`STEP_COACH_TH_BY_KIND.${kind}`, map, TASK1_ROLES))
+// Course study sheets: the coach never teaches words the course rejects.
+const NOT_TAUGHT = /\b(Meanwhile|Moreover|Furthermore|By contrast|As a result|compared with|broken down by|smallest in share|replaced into)\b/
+;[STEP_COACH_TH, BLANK_COACH_TH, WGB2_STEP_COACH_TH, WGB2_BLANK_COACH_TH, ...Object.values(STEP_COACH_TH_BY_KIND)].forEach((map) =>
+  Object.entries(map).forEach(([key, text]) => {
+    const hit = NOT_TAUGHT.exec(text.replace(/ห้าม[^·—]*/g, ''))
+    assert.ok(!hit, `coach text "${key}" teaches "${hit?.[0]}", which is not on the course sheets.`)
+  })
+)
+WRITING_COACH_RULES.forEach((rule) =>
+  [...(rule.task1 || []), ...(rule.task2 || [])].forEach((example) => {
+    const hit = NOT_TAUGHT.exec(example.en)
+    assert.ok(!hit, `${rule.id}: example "${example.en.slice(0, 50)}…" uses "${hit?.[0]}", which is not on the course sheets.`)
+  })
+)
 checkCoach('BLANK_COACH_TH', BLANK_COACH_TH, TASK1_FOCUS)
 checkCoach('WGB2_STEP_COACH_TH', WGB2_STEP_COACH_TH, TASK2_ROLES)
 checkCoach('WGB2_BLANK_COACH_TH', WGB2_BLANK_COACH_TH, TASK2_FOCUS)

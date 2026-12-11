@@ -167,47 +167,51 @@ export const WGB2_STEP_SHORT: Record<WritingTask2Role, string> = {
 }
 
 // ── coach copy — one message per role / per focus, reused across every essay ──────────
-// Short and plain on purpose: the step-by-step "how to use it" and the 3 examples per rule live
-// in src/writingCoachRules.ts and open from the coach's dropdown.
+// Follows the teacher's Thinkific Task 2 study sheets (Task 2 basics: Grammar → Transitions →
+// Task Achievement → Good Examples; Writing an introduction; To what extent / Discuss both views
+// patterns). The step-by-step "how to use it" and the 3 examples per rule live in
+// src/writingCoachRules.ts and open from the coach's dropdown.
 export const WGB2_STEP_COACH_TH: Record<WritingTask2Role, string> = {
   intro:
-    'Introduction = วางจุดยืน: บอกว่าคนมองเรื่องนี้ยังไง แล้วบอกว่าเรามองยังไง — ก่อนตอบแต่ละช่อง ให้อ่านทั้งประโยครอบช่องก่อน',
+    'Introduction = ① อธิบายโจทย์ด้วยคำของเรา (while / whereas / although + synonym + สลับโครงสร้าง) ② บอกจุดยืนของเรา และบอกว่า essay จะเขียนอะไร — ตอบตรงคำสำคัญในโจทย์',
   body1:
-    'Body 1 = มุมตรงข้ามกับเรา (ยอมรับว่ามีเหตุผล) — ไล่ทีละช่อง: คำเชื่อม → รูปกริยา → ชนิดคำ → a/the → เครื่องหมาย',
+    'Body = 4 ส่วนเรียงตามนี้: ① Main idea (To begin with, …) ② อธิบาย (To explain it simply, this is because …) ③ ตัวอย่าง (For example, …) ④ สรุปย่อ (From this perspective, …) — 1 ย่อหน้า = 1 ไอเดีย',
   body2:
-    'Body 2 = ความเห็นของเรา + เหตุผล — เช็ค: คำเชื่อม · -ing ที่ขนานกัน · passive/active · comma หน้า which',
+    'Body 2 เรียง 4 ส่วนเหมือนเดิม: Main idea (However, …) → อธิบาย → ตัวอย่าง (ชื่อเฉพาะ + ปี + ตัวเลข) → สรุปย่อ (In this respect, it is evident that …) — ขยายไอเดียเดิม ห้าม moreover / furthermore',
   body3:
-    'Body 3 = ขยายด้วยตัวอย่างเจาะจง — เช็คเหมือนย่อหน้าอื่น และระวังประธานยาว ๆ กับกริยาให้ตรงกัน',
+    'Body 3 = ความเห็นของเรา: Personally, I would argue in favor of … → อธิบาย (My reasoning is that …) → ตัวอย่าง (To illustrate, … ชื่อเฉพาะ + ปี + ตัวเลข)',
   conclusion:
-    'Conclusion = สรุปจุดยืนใน 1 ประโยค (In conclusion, although … , I am of the opinion that …) — เช็ค plural · a/the · comma'
+    'Conclusion = 1 ประโยค: In conclusion, although it is undeniable that …, I am of the opinion that … — ตอบตรงคำถามของโจทย์'
 }
 
 export const WGB2_BLANK_COACH_TH: Record<Wgb2Focus, string> = {
   'verb-tense':
-    'ดูโครงสร้างก่อนผัน: passive = be + V3 · หลัง modal/to = base form · หลัง by/for/on = V-ing · ประธานพหูพจน์ไม่เติม -s',
+    'ส่วนใหญ่ใช้ Present Simple · ตัวอย่างที่มีปีในอดีต = Past Simple · passive = be + V3 (should be + V3) · หลัง modal / to = base form · หลัง by / for / on = V-ing',
   plural:
-    'ดูคำบอกจำนวน: many/these/several → พหูพจน์ · a/each/every → เอกพจน์ · information, research ไม่เติม -s',
-  noun: 'ช่องนี้ต้องการ “คำนาม” — มักอยู่หลัง a/the หรือหลัง adjective (practical advice)',
+    'พูดถึงคน / สิ่งของแบบทั่วไป → พหูพจน์ (people, plastic bags) · many / these / several → พหูพจน์ · a / each / every → เอกพจน์ · นับไม่ได้ (money, research) ไม่เติม -s',
+  noun: 'ช่องนี้ต้องการ “คำนาม” — มักอยู่หลัง a / the หรือหลัง adjective (practical advice)',
   adjective:
-    'ช่องนี้ต้องการ “คำคุณศัพท์” — ขยายคำนามที่ตามมา หรืออยู่หลัง is/remains (cultural identity, remains essential)',
+    'ช่องนี้ต้องการ “คำคุณศัพท์” — ขยายคำนามที่ตามมา หรืออยู่หลัง is / remains (cultural identity, remains essential)',
   adverb:
     'ช่องนี้ต้องการ “กริยาวิเศษณ์” — ขยายกริยา มักลงท้าย -ly (widely argued, personally believe)',
   transition:
-    'อ่านประโยคก่อนและหลัง แล้วเลือกคำเชื่อมให้ตรงความหมาย: ขัดแย้ง = However · ยกตัวอย่าง = For example · ผลลัพธ์ = Therefore',
-  article: 'ช่องนี้ทดสอบ a / an / the — ดูกฎ The แบบง่ายด้านล่าง',
+    'ทุกประโยคขึ้นต้นด้วยคำเชื่อม เรียง ตอบ → อธิบาย → ยกตัวอย่าง → สรุปย่อ: To begin with / To explain it simply / For example / From this perspective — ห้าม moreover, furthermore',
+  article:
+    'ทั่วไป + นับได้ = พหูพจน์ ไม่มี the · นับไม่ได้ (happiness, money, education) ไม่มี the · ใช้ the กับ noun of noun (the happiness of others) — ดูกฎด้านล่าง',
   comma:
-    'แตะช่องว่างที่ควรมี comma: หลังคำเปิดประโยค (However, …) · ก่อน which · ห้ามคั่นประธานกับกริยาตรง ๆ',
+    'comma ตาม 5 โครงสร้าง: S + V, V-ing · S + V, which + V · S + V, and + S + V · S + V; however, S + V · Although S + V, S + V — และหลังคำเปิดประโยค (However, …)',
   participle:
-    'V-ing หรือ V3 หน้าคำนาม? V-ing = กำลังเกิด (growing population) · V3 = ถูกทำแล้ว (preserved buildings)',
-  punct: 'เลือกเครื่องหมายให้ตรงจังหวะ: “.” จบความคิด · “,” คั่นส่วนขยาย · “;” เชื่อมสองประโยคที่เกี่ยวกัน',
-  'word-choice': 'อ่านทั้งประโยคก่อน แล้วเลือกคำที่ความหมายและชนิดคำถูก และเข้ากับคำข้างเคียง',
+    'ขยายคำนามด้วย V-ing = ทำเอง / กำลังเกิด (growing population) · V3 = ถูกทำ (preserved buildings) · หรือ S + V, V-ing ต่อท้ายประโยค',
+  punct:
+    'เลือกเครื่องหมาย: “.” จบประโยค · “,” หน้า V-ing / which / and + S + V · “; however,” และ “; therefore,” = เซมิโคลอนนำหน้า คอมมาตามหลัง',
+  'word-choice': 'อ่านทั้งประโยคก่อน แล้วเลือกคำที่ความหมายและชนิดคำถูก และเข้ากับคำข้างเคียง — ศัพท์ B2 ที่ใช้ถูกก็พอสำหรับ Band 7',
   'letter-hint': 'ช่องใบ้ตัวอักษร: เห็น 2–3 ตัวแรกแล้วเติมให้ครบทั้งคำ ให้ตรงกับบริบท (เช่น mot_ _ _ _ _ _ _ → motivation)'
 }
 
 /** Beautiful article mini-guide — shown when focusing an article blank. */
 export const WGB2_ARTICLE_GUIDE = {
   titleTh: 'กฎ The แบบง่าย',
-  subtitleTh: 'นามทั่วไป — เมื่อไหร่ไม่ใส่ the',
+  subtitleTh: 'นามทั่วไป — ใส่ the ไหม?',
   rows: [
     {
       whenTh: 'นับได้ + พหูพจน์',
@@ -218,11 +222,17 @@ export const WGB2_ARTICLE_GUIDE = {
     {
       whenTh: 'นับไม่ได้',
       ruleTh: 'ไม่ใส่ the',
-      exampleEn: 'education · research · society',
+      exampleEn: 'happiness · money · education',
       exampleTh: 'นามเอกพจน์แบบนามธรรม/ทั่วไป'
+    },
+    {
+      whenTh: 'noun of noun',
+      ruleTh: 'ใส่ the',
+      exampleEn: 'the happiness of others',
+      exampleTh: 'ข้อยกเว้นที่ใช้ the กับคำทั่วไป'
     }
   ],
-  tipTh: 'ใส่ the เฉพาะเมื่อเจาะจงสิ่งที่รู้กันแล้ว เช่น the past, the best way, the following paragraphs'
+  tipTh: 'ใส่ the เมื่อเป็น noun of noun หรือเจาะจงสิ่งที่รู้กันแล้ว (the past, the following paragraphs) · ระวัง: the society, the technology = ผิด'
 } as const
 
 const looksUncountableExplain = (explain: string) =>

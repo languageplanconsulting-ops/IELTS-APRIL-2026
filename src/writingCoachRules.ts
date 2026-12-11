@@ -6,6 +6,11 @@ import type { WritingTask2Role } from './writingTask2Data'
  * P'Doy's rule cards — the click-to-open "how to use it" dropdowns shown under the coach
  * bubble in both Writing builders.
  *
+ * Source: the teacher's Thinkific course "IELTS ACADEMIC WRITING - INTENSIVE" study sheets
+ * (Grammar Foundation for Band 7, Line Graph step-by-step, Bar/Pie/Table samples, Map sheet,
+ * Article sheet, Vocabulary for describing data, Task 2 basics + introduction + pattern sheets).
+ * A step or example the course does not teach does not belong here.
+ *
  * Each rule has a few plain steps plus 3 example sentences for Task 1 and/or 3 for Task 2.
  * A rule that only exists in one task (e.g. the Task 1 Overview) simply has no list for the
  * other one — we never invent a fake example.
@@ -45,10 +50,11 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     titleTh: 'Introduction: เขียนแค่ 1 ประโยค',
     oneLineTh: 'บอกว่าเรื่องนี้เกี่ยวกับอะไร ด้วยคำของเราเอง แล้วหยุด',
     stepsTh: [
-      'Task 1: เริ่มด้วยชนิดกราฟ + compares เช่น "The line graph compares …"',
+      'Task 1 สูตร What + Compare + Where + When: กราฟอะไร + compares + อะไร + ที่ไหน + ปีไหน',
+      'เริ่มด้วยชนิดกราฟ + compares เช่น "The line graph compares …"',
       'เปลี่ยนคำจากโจทย์เป็นคำใหม่ที่ความหมายเท่าเดิม (synonym)',
       'Task 1 กราฟตามปี: … over a 10-year period from ปี to ปี, measured in หน่วย แล้วจบ · ไม่มีช่วงเวลา: จบที่ in ปี',
-      'Task 2: บอกว่าคนมองเรื่องนี้ยังไง แล้ววางจุดยืนของเรา'
+      'Task 2: ① อธิบายโจทย์ด้วย while / whereas / although + synonym ② บอกจุดยืน + บอกว่า essay จะเขียนอะไร'
     ],
     avoidTh: 'Task 1 ห้ามมีประโยคที่ 2 และห้ามต่อท้ายด้วยคำเติม เช่น across the categories included in the data / presenting … / highlighting …',
     task1: [
@@ -93,11 +99,12 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     oneLineTh: 'บอกภาพรวมที่สำคัญที่สุด — ไม่ใส่ตัวเลข',
     stepsTh: [
       'เปิดด้วย "Overall, it can be clearly observed that" ทุกครั้ง',
-      'ตามด้วยสิ่งที่ใหญ่ที่สุด หรือทิศทางหลักของกราฟ (ไม่ใส่ตัวเลข)',
-      'มี 2 สิ่งให้เทียบกัน เชื่อมกลางประโยคด้วย ", while"',
-      'จบที่ 1 ประโยคเท่านั้น'
+      'กราฟตามปี: X experienced an upward trend, while Y showed a downward trend over the given period',
+      'ไม่มีปี: อะไรมากที่สุด (accounted for the largest proportion) while / whereas อะไรน้อยที่สุด',
+      'แผนที่: various transformations took place, including the addition of …, the … of …, and the … of …',
+      'ไม่ใส่ตัวเลข และจบที่ 1 ประโยคเท่านั้น'
     ],
-    avoidTh: 'อย่าเขียน contrasting with หรือ leaving other sources — ใช้ ", while" แทน',
+    avoidTh: 'อย่าเขียน contrasting with / leaving other sources / was the smallest in share — ใช้ ", while" แทน',
     task1: [
       {
         en: 'Overall, it can be clearly observed that online learning experienced an upward trend, while in-person classes showed a downward trend over the given period.',
@@ -105,14 +112,14 @@ export const WRITING_COACH_RULES: CoachRule[] = [
         noteTh: 'กราฟตามปี: บอกทิศทางของแต่ละเส้น แล้วเชื่อมด้วย while'
       },
       {
-        en: 'Overall, it can be clearly observed that coffee was the largest share of Vietnam’s exports to the US, while aircraft parts were the largest share of US exports to Vietnam.',
-        mark: 'the largest share',
-        noteTh: 'สองภาพ: บอกสิ่งที่ใหญ่ที่สุดของแต่ละภาพ'
+        en: 'Overall, it can be clearly observed that agriculture accounted for the largest proportion of water use in Australia, whereas industry made up the largest proportion in Canada.',
+        mark: 'accounted for the largest proportion',
+        noteTh: 'สองภาพ: บอกสิ่งที่มากที่สุดของแต่ละภาพ เชื่อมด้วย whereas'
       },
       {
-        en: 'Overall, it can be clearly observed that a number of transformations took place, including new housing and a civic centre and the demolition of the shopping mall.',
-        mark: 'a number of transformations',
-        noteTh: 'แผนที่: บอกการเปลี่ยนแปลงหลัก ๆ รวมกันในประโยคเดียว'
+        en: 'Overall, it can be clearly observed that various transformations took place, including the addition of residential housing and a civic centre, the demolition of the shopping mall, and the transformation of the industrial zone into a tech park.',
+        mark: 'various transformations took place, including',
+        noteTh: 'แผนที่: the addition of … / the demolition of … / the transformation of … into …'
       }
     ]
   },
@@ -151,26 +158,26 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     titleTh: 'ประโยคแรกของ Body: ใช้คำเปิดที่กำหนด',
     oneLineTh: 'ประโยคแรกเปิดด้วยคำของครู — ประโยคหลังจากนั้นใช้ linking word',
     stepsTh: [
-      'Pie chart / Map: Body 1 = "Starting with …" · Body 2 = "In terms of …"',
+      'Pie / Bar / Table / Map: Body 1 = "Starting with …" · Body 2 = "In terms of …"',
       'Map: Body 1 พูดถึงฝั่ง northern หรือ western · Body 2 พูดถึงฝั่ง eastern หรือ southern',
       'กราฟตามปี: Body 1 = "Starting in ปี, at ตัวเลข, …" · Body 2 = "From ปี onwards, …" (ใส่ปีจริงจากกราฟทุกครั้ง)',
       'ประโยคที่ 2 เป็นต้นไป ต้องขึ้นต้นด้วย linking word (ดูกฎถัดไป)'
     ],
     task1: [
       {
-        en: 'Starting with Vietnam’s exports to the US, coffee was the most valuable category at $23 million.',
+        en: 'Starting in 2014, at 82%, the figure for in-person classes was much higher than that of online learning, which stood at only 18%.',
+        mark: 'Starting in 2014, at 82%,',
+        noteTh: 'กราฟตามปี Body 1 → Starting in ปี, at ตัวเลข'
+      },
+      {
+        en: 'From 2018 onwards, the figure for online learning continued to grow and reached a peak at 74% in 2024.',
+        mark: 'From 2018 onwards,',
+        noteTh: 'กราฟตามปี Body 2 → From ปี onwards'
+      },
+      {
+        en: 'Starting with Australia, at 65%, agriculture accounted for the highest proportion of water use, followed by industry and households at 18% and 12%, respectively.',
         mark: 'Starting with',
-        noteTh: 'Pie chart Body 1 → Starting with'
-      },
-      {
-        en: 'In terms of the southern section of the map, a market and an open space were replaced by a library and a park.',
-        mark: 'In terms of the southern section',
-        noteTh: 'Map Body 2 → In terms of + eastern/southern'
-      },
-      {
-        en: 'Starting in 2014 at 18%, online learning rose steadily, climbing to 34% by 2018.',
-        mark: 'Starting in 2014 at 18%',
-        noteTh: 'กราฟตามปี Body 1 → ใส่ปีจริง + ตัวเลข'
+        noteTh: 'Pie / Bar / Table Body 1 → Starting with (Body 2 → In terms of)'
       }
     ]
   },
@@ -183,25 +190,25 @@ export const WRITING_COACH_RULES: CoachRule[] = [
       'ดูประโยคก่อนหน้า แล้วถามว่า "ประโยคนี้ตรงข้ามกันไหม?" (ตัวหนึ่งใหญ่ ตัวหนึ่งเล็ก)',
       'ถ้าตรงข้าม ให้ขึ้นต้นด้วย However / On the other hand / In contrast',
       'ใส่ comma หลังคำเชื่อม แล้วเขียนข้อมูลที่ตรงข้าม',
-      'Task 2 ใช้ while / whereas กลางประโยคได้ด้วย'
+      'กลางประโยคใช้ ", while / whereas" เทียบสองอย่างได้ (ทั้ง Task 1 และ Task 2)'
     ],
     avoidTh: 'Task 1 ห้ามใช้ By contrast / Meanwhile — ใช้ได้เฉพาะคำในลิสต์ของครู',
     task1: [
       {
-        before: 'Coffee was the most valuable category at $23 million.',
-        en: 'However, seafood and rice accounted for markedly smaller shares, at $4.4 and $4.3 million, respectively.',
+        before: 'In 2014, the figure for in-person classes was 82%, while that of online learning was 18%.',
+        en: 'However, the figure for online learning increased dramatically to 34% in 2018, while that of in-person classes decreased steadily from 82% to 66%.',
         mark: 'However,',
-        noteTh: 'ก่อนหน้า = ใหญ่ · ประโยคนี้ = เล็ก → However'
+        noteTh: 'เปลี่ยนจากตัวเลขเริ่มต้น ไปเล่าการเปลี่ยนแปลง → However'
       },
       {
-        before: 'Online learning increased dramatically, reaching 74% in 2024.',
-        en: 'On the other hand, in-person classes dropped sharply, reaching 26% in 2024.',
+        before: 'From 2018 onwards, the figure for online learning continued to grow and reached a peak at 74% in 2024.',
+        en: 'On the other hand, the figure for in-person classes dropped sharply from 66% in 2018 and reached the lowest point at 26% in 2024.',
         mark: 'On the other hand,',
         noteTh: 'เส้นหนึ่งขึ้น อีกเส้นลง → On the other hand'
       },
       {
-        before: 'Aircraft parts dominated the chart at $72 million.',
-        en: 'In contrast, cars made up the smallest share at just $6 million.',
+        before: 'Aircraft parts dominated at $72 million.',
+        en: 'In contrast, cars made up the smallest proportion, at just $6 million.',
         mark: 'In contrast,',
         noteTh: 'ใหญ่สุด vs เล็กสุด → In contrast'
       }
@@ -236,42 +243,22 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     ],
     task1: [
       {
-        before: 'Chinese students accounted for the largest share at 32%.',
-        en: 'Similarly, Japanese students made up a high share at 21%.',
+        before: 'From 2018 onwards, the figure for smart TVs continued to grow and reached a peak at 76% in 2024.',
+        en: 'Similarly, laptop ownership rose steadily to 64% in 2024.',
         mark: 'Similarly,',
-        noteTh: 'สองกลุ่มสูงทั้งคู่ → Similarly'
+        noteTh: 'สองเส้นขึ้นเหมือนกัน → Similarly'
       },
       {
-        before: 'Online learning climbed dramatically to 34% in 2018.',
-        en: 'Likewise, remote working climbed sharply to 41% over the same period.',
+        before: 'GrabFood and Foodpanda together made up 65% of the market.',
+        en: 'Similarly, Line Man and other apps together accounted for 35% of all orders.',
+        mark: 'Similarly,',
+        noteTh: 'เล่าแบบเดียวกันกับอีกกลุ่ม → Similarly'
+      },
+      {
+        before: 'The garden to the west of the main building was turned into a sports hall.',
+        en: 'Likewise, the garden to the east of the main building was transformed into a science block.',
         mark: 'Likewise,',
-        noteTh: 'สองเส้นขึ้นเหมือนกัน → Likewise'
-      },
-      {
-        before: 'The northern area gained a new housing estate.',
-        en: 'Similarly, the western area was redeveloped into a shopping centre.',
-        mark: 'Similarly,',
-        noteTh: 'สองพื้นที่เปลี่ยนไปทางเดียวกัน → Similarly'
-      }
-    ],
-    task2: [
-      {
-        before: 'Many students in Japan study at private tutoring schools.',
-        en: 'Similarly, a large number of South Korean pupils attend after-school academies.',
-        mark: 'Similarly,',
-        noteTh: 'ตัวอย่างที่สองไปทางเดียวกับตัวอย่างแรก'
-      },
-      {
-        before: 'Singapore has reduced congestion by charging drivers to enter the city centre.',
-        en: 'Likewise, London has introduced a congestion charge to discourage car use.',
-        mark: 'Likewise,',
-        noteTh: 'อีกเมืองที่ทำเหมือนกัน → Likewise'
-      },
-      {
-        before: 'Cycling has become part of daily life in the Netherlands.',
-        en: 'Similarly, Denmark has built extensive bicycle lanes in its cities.',
-        mark: 'Similarly,',
-        noteTh: 'อีกประเทศที่ทำคล้ายกัน → Similarly'
+        noteTh: 'สองพื้นที่เปลี่ยนไปทางเดียวกัน → Likewise'
       }
     ]
   },
@@ -283,63 +270,63 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     stepsTh: [
       'หาตัวเลขหรือข้อเท็จจริงที่เด่น หรือน่าแปลกใจ',
       'ขึ้นต้นด้วย Interestingly, หรือ Surprisingly, (ใช้ Surprisingly เมื่อมันคาดไม่ถึงจริง ๆ)',
-      'หรือใช้ "It is interesting to note that" แล้วเขียนประโยคเต็มต่อเลย (ไม่ต้องมี comma)',
+      'หรือใช้ "It is interesting to note that" / "It is noticeable that" แล้วเขียนประโยคเต็มต่อเลย (ไม่ต้องมี comma)',
       'อย่าใช้ซ้ำทุกประโยค — ใช้พอเหมาะ'
     ],
     task1: [
       {
-        before: 'Chinese students accounted for the largest share at 32%.',
-        en: 'Interestingly, General English attracted the most students, at 420.',
+        before: 'At 34%, Apple accounted for the highest proportion of sales, followed by Samsung at 28%.',
+        en: 'Interestingly, Apple and Samsung together made up 62% of the market, which was more than half of all sales.',
         mark: 'Interestingly,',
-        noteTh: 'ข้อเท็จจริงใหม่ที่น่าสนใจ → Interestingly'
+        noteTh: 'ตัวเลขที่เด่น → Interestingly'
       },
       {
-        before: 'The shopping mall and the car park were replaced.',
-        en: 'Surprisingly, the former commercial area has also been demolished and replaced by housing.',
+        before: 'In US exports to Vietnam, machinery stood at $30.5 million.',
+        en: 'Surprisingly, other goods reached $35 million, which was higher than the figure for machinery.',
         mark: 'Surprisingly,',
         noteTh: 'เรื่องที่คาดไม่ถึง → Surprisingly'
       },
       {
-        before: 'The British Museum received 180,000 visitors per month.',
-        en: 'It is interesting to note that this figure was almost twice that of the Science Museum.',
+        before: 'The figure for in-person classes reached the lowest point at 26% in 2024.',
+        en: 'It is interesting to note that the figure for online learning in 2024 was more than four times that recorded in 2014.',
         mark: 'It is interesting to note that',
-        noteTh: 'ตามด้วยประโยคเต็ม ไม่มี comma'
+        noteTh: 'ตามด้วยประโยคเต็ม ไม่มี comma (ใช้ It is noticeable that ได้เหมือนกัน)'
       }
     ]
   },
   {
     id: 'participle',
     icon: '🔗',
-    titleTh: 'ต่อท้ายประโยค: reaching / followed by',
+    titleTh: 'ต่อท้ายประโยค: S + V, V-ing / followed by / before + V-ing',
     oneLineTh: 'เติมวลี V-ing หรือ V3 ท้ายประโยค แทนการเริ่มประโยคใหม่',
     stepsTh: [
-      'V-ing = บอกสิ่งที่เกิดต่อ เช่น reaching, climbing, peaking at',
-      'V3 = ถูกจัดอันดับ/ถูกเทียบ เช่น followed by, compared with, broken down by',
-      'ใส่ comma ก่อนวลีนั้น',
-      'Task 2: V-ing หน้านาม = กำลังเกิด (growing population) · V3 หน้านาม = เสร็จแล้ว/ถูกทำ (preserved buildings)'
+      'S + V, V-ing = บอกสิ่งที่เกิดต่อ เช่น reaching, peaking at',
+      'before / after + V-ing = ก่อน / หลังจากนั้น เช่น before falling to … · after dropping to …',
+      'followed by … at …, respectively = อันดับถัดไป',
+      'Task 2: S + V, V-ing (…, reducing traffic) · ขยายคำนาม: V-ing = กำลังเกิด (growing population) · V3 = ถูกทำ (preserved buildings)'
     ],
     task1: [
       {
-        en: 'In terms of US exports to Vietnam, aircraft parts dominated the chart, reaching $72 million.',
-        mark: 'reaching $72 million',
-        noteTh: 'V-ing: บอกว่าไปถึงเท่าไร'
+        en: 'Interestingly, the number then recovered strongly, reaching a new high of 48,000 in 2023.',
+        mark: 'reaching a new high of 48,000',
+        noteTh: 'S + V, V-ing: บอกว่าไปถึงเท่าไร'
       },
       {
-        en: 'Starting with Vietnam’s exports to the US, coffee was the most valuable category, followed by fruit and vegetables at $16 million.',
+        en: 'Starting with Vietnam’s exports to the US, at $23 million, coffee accounted for the highest value, followed by fruit and vegetables at $16 million.',
         mark: 'followed by',
         noteTh: 'V3: ต่อด้วยอันดับถัดไปโดยไม่ต้องเริ่มประโยคใหม่'
       },
       {
-        en: 'Starting in 2014 at 18%, online learning rose steadily, peaking at 74% in 2024.',
-        mark: 'peaking at 74% in 2024',
-        noteTh: 'V-ing: บอกจุดสูงสุด'
+        en: 'From 2018 onwards, the figure for remote work continued to grow and reached a peak at 58% in 2020, before falling to 45% in 2024.',
+        mark: 'before falling to 45% in 2024',
+        noteTh: 'before + V-ing: บอกสิ่งที่เกิดหลังจุดสูงสุด'
       }
     ],
     task2: [
       {
-        en: 'Cities should encourage a shift away from private cars, preventing congestion from returning.',
-        mark: 'preventing congestion from returning',
-        noteTh: 'ใช้ comma + V-ing บอกผลที่ตามมา'
+        en: 'Governments should invest in public transport, reducing traffic in major cities.',
+        mark: 'reducing traffic in major cities',
+        noteTh: 'S + V, V-ing: บอกผลที่ตามมา'
       },
       {
         en: 'A growing population is putting pressure on public services.',
@@ -367,19 +354,19 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     avoidTh: 'ห้ามลืม comma หน้า respectively',
     task1: [
       {
-        en: 'In terms of US exports to Vietnam, fertiliser and cotton followed closely, at $16.5 and $12 million, respectively.',
+        en: 'Starting with Australia, at 65%, agriculture accounted for the highest proportion of water use, followed by industry and households at 18% and 12%, respectively.',
         mark: ', respectively',
-        noteTh: 'fertiliser = $16.5M · cotton = $12M'
+        noteTh: 'industry = 18% · households = 12%'
       },
       {
-        en: 'Starting with nationality, Japanese and Brazilian students made up 21% and 15% of learners, respectively.',
+        en: 'Starting in 2014, at 58%, the figure for desktops was the highest among all three devices, followed by laptops and smart TVs at 42% and 12%, respectively.',
         mark: ', respectively',
-        noteTh: 'Japanese = 21% · Brazilian = 15%'
+        noteTh: 'laptops = 42% · smart TVs = 12%'
       },
       {
-        en: 'Starting with the museums, the British Museum and the Natural History Museum received 180,000 and 145,000 visitors per month, respectively.',
+        en: 'Starting with the monthly averages, at 180,000, the British Museum attracted the largest number of visitors, followed by the Natural History Museum and the Science Museum at 145,000 and 95,000, respectively.',
         mark: ', respectively',
-        noteTh: 'British = 180,000 · Natural History = 145,000'
+        noteTh: 'Natural History = 145,000 · Science = 95,000'
       }
     ]
   },
@@ -389,17 +376,17 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     titleTh: 'this figure / that of / those of',
     oneLineTh: 'ใช้แทนคำนามที่เพิ่งพูดไป จะได้ไม่ต้องพูดซ้ำ',
     stepsTh: [
-      'อ้างถึงตัวเลขที่เพิ่งพูด → this figure / this number',
-      'เทียบกับของอีกอย่าง (เอกพจน์) → that of + สิ่งที่เทียบ  (that of = the number/value of)',
-      'ถ้าของที่อ้างถึงเป็นพหูพจน์ → those of',
-      'Task 2: ใช้ this / that ชี้กลับเหตุผลที่เพิ่งพูด'
+      'พูดถึงตัวเลขของสิ่งหนึ่ง → the figure for + สิ่งนั้น',
+      'อ้างถึงตัวเลขที่เพิ่งพูด → this figure',
+      'เทียบกับของอีกอย่าง (เอกพจน์) → that of + สิ่งที่เทียบ · พหูพจน์ → those of',
+      'Task 2: ใช้ this + คำนาม (this action, this situation) ชี้กลับสิ่งที่เพิ่งพูด'
     ],
     task1: [
       {
-        before: 'The British Museum received 180,000 visitors per month.',
-        en: 'Interestingly, this figure was almost twice that of the Science Museum.',
-        mark: 'that of',
-        noteTh: 'that of = จำนวนผู้เข้าชมของ …'
+        before: 'The British Museum attracted 180,000 visitors per month.',
+        en: 'Interestingly, the figure for the British Museum was almost twice that of the Science Museum.',
+        mark: 'the figure for',
+        noteTh: 'the figure for … = ตัวเลขของ … · that of = ตัวเลขของอีกอัน'
       },
       {
         en: 'Starting in 2014, at 82%, the figure for in-person classes was much higher than that of online learning, which stood at only 18%.',
@@ -414,16 +401,15 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     ],
     task2: [
       {
-        before: 'Many young people move to big cities for better jobs.',
-        en: 'This is the main reason why urban populations keep growing.',
-        mark: 'This is the main reason',
-        noteTh: 'This ชี้กลับประโยคก่อนหน้า'
+        before: 'The government has introduced new policies to reduce pollution.',
+        en: 'This action is expected to lower carbon emissions significantly.',
+        mark: 'This action',
+        noteTh: 'This + คำนาม ชี้กลับประโยคก่อนหน้า'
       },
       {
-        before: 'Students sit an exam at the end of every term.',
-        en: 'That kind of pressure pushes many of them to study harder.',
-        mark: 'That kind of pressure',
-        noteTh: 'That + คำนามใหม่ สรุปสิ่งที่พูดไป'
+        en: 'The working hours in the UK are shorter than those of Japan.',
+        mark: 'those of',
+        noteTh: 'those of = the working hours of … (พหูพจน์)'
       },
       {
         before: 'Public transport is cheaper and cleaner than driving.',
@@ -439,26 +425,26 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     titleTh: 'Adverb บอกความเร็วของการเปลี่ยน',
     oneLineTh: 'วางหลัง verb เพื่อบอกว่าเปลี่ยนเร็วหรือช้า',
     stepsTh: [
-      'เปลี่ยนแรง/เร็ว → dramatically, sharply',
-      'เปลี่ยนสม่ำเสมอ → steadily',
-      'เปลี่ยนช้า ๆ → gradually, slightly',
-      'วางหลัง verb: rose steadily · fell gradually'
+      'มาก / เร็ว → dramatically, drastically, sharply, significantly',
+      'สม่ำเสมอ → steadily · ค่อย ๆ → gradually',
+      'น้อย → slightly, marginally',
+      'วางหลัง verb: rose steadily · dropped sharply'
     ],
     task1: [
       {
-        en: 'In contrast, remote working increased dramatically, reaching 41% in 2024.',
+        en: 'However, the figure for online learning increased dramatically to 34% in 2018, while that of in-person classes decreased steadily from 82% to 66%.',
         mark: 'increased dramatically',
-        noteTh: 'dramatically = เร็วและแรงมาก'
+        noteTh: 'dramatically = เปลี่ยนมาก · steadily = สม่ำเสมอ'
       },
       {
-        en: 'Starting in 2014 at 18%, online learning rose steadily, climbing to 34% by 2018.',
+        en: 'Similarly, laptop ownership rose steadily to 64% in 2024.',
         mark: 'rose steadily',
         noteTh: 'steadily = ขึ้นสม่ำเสมอ'
       },
       {
-        en: 'On the other hand, the number of visitors fell gradually over the five years.',
-        mark: 'fell gradually',
-        noteTh: 'gradually = ค่อยเป็นค่อยไป'
+        en: 'Interestingly, spending in the UK rose slightly to a peak at $55 in 2020, before falling to $53 in 2024.',
+        mark: 'rose slightly',
+        noteTh: 'slightly = เปลี่ยนน้อย'
       }
     ]
   },
@@ -466,12 +452,12 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     id: 'verb-tense',
     icon: '⏱️',
     titleTh: 'ผันกริยาให้ถูก (tense / รูปกริยา)',
-    oneLineTh: 'Task 1 = อดีตเสมอ · Task 2 = ดูโครงสร้างก่อนผัน',
+    oneLineTh: 'Task 1 = ดูปีในโจทย์ · Task 2 = Present เป็นหลัก',
     stepsTh: [
-      'Task 1: ข้อมูลเกิดไปแล้ว → past simple (was, rose, dominated)',
+      'Task 1: ปีในอดีต → past simple (was, rose) · แผนที่ถึงปัจจุบัน → present perfect (has been added) · อนาคต → will',
       'เช็คประธาน: เอกพจน์ = was · พหูพจน์ = were',
-      'Task 2 passive = be + V3 เช่น has been argued · should be given',
-      'หลัง modal (should/could) ใช้ base form · หลัง by/for/on ใช้ V-ing'
+      'Task 2: Present Simple ~85% · ตัวอย่างที่มีปีในอดีต = Past Simple ~15%',
+      'passive = be + V3 (should be + V3) · หลัง modal ใช้ base form · หลัง by / for / on ใช้ V-ing'
     ],
     task1: [
       {
@@ -480,14 +466,14 @@ export const WRITING_COACH_RULES: CoachRule[] = [
         noteTh: 'ประธาน coffee เอกพจน์ + อดีต → was'
       },
       {
-        en: 'However, in 2018, online learning rose dramatically to 34%.',
+        en: 'Similarly, laptop ownership rose steadily to 64% in 2024.',
         mark: 'rose',
         noteTh: 'rise → rose (อดีตไม่ปกติ)'
       },
       {
-        en: 'In terms of US exports to Vietnam, aircraft parts dominated the chart.',
-        mark: 'dominated',
-        noteTh: 'dominate + ed = dominated'
+        en: 'Interestingly, a new entrance has been added on the western edge, leading in from Eldon Street.',
+        mark: 'has been added',
+        noteTh: 'แผนที่ 1920 → ปัจจุบัน = present perfect (has been + V3)'
       }
     ],
     task2: [
@@ -497,9 +483,9 @@ export const WRITING_COACH_RULES: CoachRule[] = [
         noteTh: 'passive: has been + V3'
       },
       {
-        en: 'Governments could reduce pollution by investing in public transport.',
-        mark: 'could reduce',
-        noteTh: 'หลัง could ใช้ base form · หลัง by ใช้ V-ing'
+        en: 'For example, London introduced a congestion charge in 2003.',
+        mark: 'introduced',
+        noteTh: 'ตัวอย่างที่มีปีในอดีต → Past Simple'
       },
       {
         en: 'More attention should be given to preventive healthcare.',
@@ -512,17 +498,17 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     id: 'article',
     icon: '📖',
     titleTh: 'a / an / the',
-    oneLineTh: 'เจาะจง = the · ทั่วไปครั้งแรก = a/an · พหูพจน์/นับไม่ได้ทั่วไป = ไม่ใส่',
+    oneLineTh: 'เอกพจน์ต้องมี a / an / the · พหูพจน์ / นับไม่ได้ทั่วไป = ไม่ใส่',
     stepsTh: [
-      'ชี้เฉพาะ หรือมีอันเดียวในบริบท → the (the largest share)',
-      'นามนับได้เอกพจน์ ที่พูดถึงครั้งแรก → a / an',
-      'an ใช้หน้าเสียงสระ (an upward trend)',
-      'นามพหูพจน์ทั่วไป หรือนามนับไม่ได้ทั่วไป → ไม่ใส่ (cities, education)'
+      'คำนามเอกพจน์มี a / an / the เสมอ (ยกเว้นชื่อเฉพาะ เช่น ชื่อประเทศ)',
+      'a / an = พูดครั้งแรก ไม่เจาะจง · an ใช้หน้าเสียงสระ (an upward trend)',
+      'the = พูดถึงซ้ำ / เจาะจง / The … of … (the figure for Sweden)',
+      'พหูพจน์ทั่วไป หรือนับไม่ได้ทั่วไป → ไม่ใส่ (people, plastic bags, money) · Task 2 ใช้ the กับ noun of noun'
     ],
     task1: [
       {
-        en: 'Overall, it can be clearly observed that coffee was the largest share of Vietnam’s exports to the US.',
-        mark: 'the largest share',
+        en: 'Overall, it can be clearly observed that coffee accounted for the largest proportion of Vietnam’s exports to the US.',
+        mark: 'the largest proportion',
         noteTh: 'ที่สุดมีอันเดียว → the'
       },
       {
@@ -531,9 +517,9 @@ export const WRITING_COACH_RULES: CoachRule[] = [
         noteTh: 'upward ขึ้นต้นเสียงสระ → an'
       },
       {
-        en: 'Starting with the northern part of the map, a library replaced the old market.',
-        mark: 'a library',
-        noteTh: 'ครั้งแรก = a · the northern part / the old market = ระบุเฉพาะ'
+        en: 'Starting with the northern part of the map, while the shopping mall was replaced by residential housing, the car park was turned into a civic centre.',
+        mark: 'a civic centre',
+        noteTh: 'ครั้งแรก = a · the shopping mall / the car park = อยู่ในแผนที่แล้ว (เจาะจง)'
       }
     ],
     task2: [
@@ -548,9 +534,9 @@ export const WRITING_COACH_RULES: CoachRule[] = [
         noteTh: 'cities พหูพจน์ทั่วไป → ไม่ใส่ the'
       },
       {
-        en: 'The government should spend more on scientific research.',
-        mark: 'The government',
-        noteTh: 'รัฐบาลของประเทศนั้น ระบุเฉพาะ → the'
+        en: 'People should prioritise the happiness of others over money.',
+        mark: 'the happiness of others',
+        noteTh: 'noun of noun → the · money นับไม่ได้ทั่วไป → ไม่ใส่'
       }
     ]
   },
@@ -560,9 +546,10 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     titleTh: 'Paraphrase = เรื่องเดิม คำใหม่',
     oneLineTh: 'เปลี่ยนคำโจทย์เป็น synonym หรือเปลี่ยนโครงสร้าง ความหมายต้องเท่าเดิม',
     stepsTh: [
-      'หา synonym: shows → compares · number → proportion / value · changes → transformation',
+      'หา synonym: shows → compares / illustrates / represents · number → proportion / value · changes → transformation',
       'หรือเปลี่ยนโครงสร้าง: between … and … → over a 10-year period from … to …',
-      'เช็คว่าความหมายไม่เพี้ยน (value = มูลค่า ไม่ใช่ weight = น้ำหนัก)'
+      'เช็คว่าความหมายไม่เพี้ยน (value = มูลค่า ไม่ใช่ weight = น้ำหนัก)',
+      'Task 2: ใช้ while / whereas / although + synonym + สลับโครงสร้างประโยค'
     ],
     beforeLabelTh: 'โจทย์',
     task1: [
@@ -615,30 +602,30 @@ export const WRITING_COACH_RULES: CoachRule[] = [
       'อ่านทั้งประโยค ไม่ใช่แค่คำรอบช่อง',
       'ตัดตัวเลือกที่ความหมายผิดออกก่อน (เช่น weight ใช้กับเงินไม่ได้)',
       'เช็คชนิดคำ: ช่องนี้ต้องเป็น noun, verb หรือ adjective?',
-      'เช็คคำที่ชอบมาคู่กัน เช่น account for · followed by · play a role'
+      'เช็คคำที่ชอบมาคู่กัน เช่น account for · make up · followed by · play a crucial role'
     ],
     task1: [
       {
-        en: 'Starting with Vietnam’s exports to the US, coffee was the most valuable category at $23 million.',
-        mark: 'valuable',
-        noteTh: 'valuable = มีมูลค่า (valueless = ไร้ค่า ผิดความหมาย)'
-      },
-      {
-        en: 'However, seafood and rice accounted for markedly smaller shares, at $4.4 and $4.3 million, respectively.',
+        en: 'Starting with Australia, at 65%, agriculture accounted for the highest proportion of water use, followed by industry and households at 18% and 12%, respectively.',
         mark: 'accounted for',
         noteTh: 'account for = คิดเป็นสัดส่วน (คำคู่)'
       },
       {
-        en: 'In contrast, cars made up the smallest share at just $6 million.',
+        en: 'In contrast, cars made up the smallest proportion, at just $6 million.',
         mark: 'made up',
         noteTh: 'make up = ประกอบเป็น (คำคู่)'
+      },
+      {
+        en: 'In terms of the southern section of the map, while the industrial zone located in the southwest was transformed into a tech park, the market and the open space were replaced by a library and a park.',
+        mark: 'replaced by',
+        noteTh: 'replaced by = ถูกแทนที่ด้วย (ไม่ใช่ replaced into)'
       }
     ],
     task2: [
       {
-        en: 'Schools can play a key role in promoting healthy habits.',
-        mark: 'play a key role',
-        noteTh: 'play a role = มีบทบาท (ไม่ใช่ do / make)'
+        en: 'Individual efforts such as cleaning the streets play a crucial role in fostering a more habitable society.',
+        mark: 'play a crucial role',
+        noteTh: 'play a crucial role = มีบทบาทสำคัญ (ไม่ใช่ do / make)'
       },
       {
         en: 'Governments should take measures to reduce pollution.',
@@ -798,26 +785,25 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     oneLineTh: 'comma = จังหวะหยุดสั้น ๆ',
     stepsTh: [
       'หลังคำเปิดประโยค: However, … / In contrast, …',
-      'ก่อน which ที่เพิ่มข้อมูล: … museum, which received …',
+      '5 โครงสร้าง: S + V, V-ing · S + V, which + V · S + V, and + S + V · S + V; however, S + V · Although S + V, S + V',
       'ก่อน respectively เสมอ',
       'ห้ามใส่ comma คั่นระหว่างประธานกับกริยาตรง ๆ'
     ],
     task1: [
       {
-        before: 'The British Museum received 180,000 visitors per month.',
-        en: 'Interestingly, this figure was almost twice that of the Science Museum, which received 95,000 visitors.',
+        en: 'Starting in 2014, at 82%, the figure for in-person classes was much higher than that of online learning, which stood at only 18%.',
         mark: ', which',
-        noteTh: 'comma ก่อน which ที่เพิ่มข้อมูล'
+        noteTh: 'comma หลังปี หลังตัวเลขที่เปิดประโยค และก่อน which'
       },
       {
-        en: 'However, seafood and rice accounted for markedly smaller shares, at $4.4 and $4.3 million, respectively.',
+        en: 'However, seafood and rice were worth much less, at $4.4 and $4.3 million, respectively.',
         mark: ', respectively',
         noteTh: 'comma ก่อน respectively เสมอ'
       },
       {
-        en: 'Starting in 2014 at 18%, online learning rose steadily, climbing to 34% by 2018.',
-        mark: '2018.',
-        noteTh: 'comma หลังวลีเปิด และก่อนวลี V-ing'
+        en: 'Interestingly, the number then recovered strongly, reaching a new high of 48,000 in 2023.',
+        mark: ', reaching',
+        noteTh: 'S + V, V-ing: comma ก่อนวลี V-ing'
       }
     ],
     task2: [
@@ -846,7 +832,7 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     stepsTh: [
       '"." = จบความคิดที่สมบูรณ์แล้ว',
       '"," = คั่นส่วนขยายในประโยคเดียวกัน',
-      '";" = เชื่อมสองประโยคที่เกี่ยวกันมาก (มักตามด้วย therefore,)',
+      '";" ใช้ในรูป "; however," และ "; therefore," (เซมิโคลอนนำหน้า คอมมาตามหลัง)',
       'ถ้าไม่ต้องใส่อะไรเลย ให้เลือกตัวเลือกว่าง'
     ],
     task2: [
@@ -856,9 +842,9 @@ export const WRITING_COACH_RULES: CoachRule[] = [
         noteTh: 'semicolon เชื่อมสองประโยค + comma หลัง therefore'
       },
       {
-        en: 'Many people prefer cycling to work. It is cheap, healthy and fast.',
-        mark: 'work. It',
-        noteTh: 'จบความคิดแรกด้วยจุด แล้วเริ่มความคิดใหม่'
+        en: 'Online learning is convenient; however, it reduces social interaction.',
+        mark: '; however,',
+        noteTh: 'semicolon นำหน้า however + comma ตามหลัง'
       },
       {
         en: 'Although some people prefer roads, others favour railways.',
@@ -870,14 +856,15 @@ export const WRITING_COACH_RULES: CoachRule[] = [
   {
     id: 't2-body-claim',
     icon: '🚪',
-    titleTh: 'ประโยคแรกของ Body (Task 2)',
-    oneLineTh: 'บอกตั้งแต่ประโยคแรกว่าย่อหน้านี้พูดถึงมุมไหน',
+    titleTh: 'Body (Task 2) = Main idea → อธิบาย → ตัวอย่าง → สรุปย่อ',
+    oneLineTh: 'ประโยคแรก = Main idea ตอบตรงคำถาม — 1 ย่อหน้า = 1 ไอเดียหลัก',
     stepsTh: [
-      'มุมตรงข้าม → "To begin with, it might seem sensible for some to claim that …"',
-      'อีกฝั่ง → "However, some might argue that …"',
+      'ขีดเส้นใต้คำสำคัญในโจทย์ แล้วใช้คำเดียวกันในประโยค Main idea',
+      'มุมตรงข้าม → "To begin with, it might seem sensible for some to claim that …" · อีกฝั่ง → "However, some might argue that …"',
       'ความเห็นของเรา → "Personally, I would argue in favor of the idea that …"',
-      'แล้วตามด้วยเหตุผล และตัวอย่าง (กฎถัดไป)'
+      'แล้วขยายไอเดียเดิมด้วย อธิบาย + ตัวอย่าง + สรุปย่อ (กฎถัดไป)'
     ],
+    avoidTh: 'ห้ามใช้ moreover / furthermore / additionally / in addition เพิ่มไอเดียใหม่ — ย่อหน้าจะตื้น และติดอยู่ที่ Band 6',
     task2: [
       {
         en: 'To begin with, it might seem sensible for some to claim that old buildings should be demolished to free up land.',
@@ -899,12 +886,12 @@ export const WRITING_COACH_RULES: CoachRule[] = [
   {
     id: 't2-reason',
     icon: '💡',
-    titleTh: 'เหตุผล: To put it simply …',
+    titleTh: 'อธิบาย: To explain it simply, this is because …',
     oneLineTh: 'ประโยคที่ 2 อธิบายว่า "ทำไม" ด้วยภาษาง่าย ๆ',
     stepsTh: [
-      'ขึ้นต้นด้วย "To explain it simply," หรือ "To put it simply,"',
-      'ตามด้วย "this is because …" หรือ "this is due to the fact that …"',
-      'เหตุผลต้องตอบว่า "ทำไมถึงคิดแบบนั้น"'
+      'ขึ้นต้นด้วย "To explain it simply, this is because …" หรือ "To put it simply, …"',
+      'หรือ "This is due to the fact that …" / "One of the main reasons is that …"',
+      'เหตุผลต้องตอบว่า "ทำไมถึงคิดแบบนั้น" — ต่อผลลัพธ์ด้วย "; therefore," ได้'
     ],
     task2: [
       {
@@ -928,17 +915,18 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     id: 't2-example',
     icon: '📌',
     titleTh: 'ตัวอย่าง: For example / For instance',
-    oneLineTh: 'ตัวอย่างต้องเจาะจง — มีชื่อเมือง/ประเทศ ปี หรือตัวเลข',
+    oneLineTh: 'ตัวอย่างต้องเจาะจง: Proper noun + Year + Number',
     stepsTh: [
-      'ขึ้นต้นด้วย For example, / For instance, / To illustrate,',
-      'ใส่ชื่อสถานที่ ปี หรือตัวเลขจริง ไม่ใช่คำกว้าง ๆ',
-      'จบด้วยผลลัพธ์ที่โยงกลับไปที่เหตุผล'
+      'ขึ้นต้นด้วย For example, / For instance, / To illustrate, หรือแทรก "S, for example, V"',
+      'ใส่ชื่อเฉพาะ (ขึ้นต้นตัวใหญ่) + ปี + ตัวเลข ไม่ใช่คำกว้าง ๆ',
+      'เลือกปีที่ผ่านมาแล้ว → ใช้ Past Simple',
+      'นึกตัวอย่างจริงไม่ออก → "Studies show that …" / "Studies in 2010 showed that …" แล้วใส่ตัวเลข'
     ],
     task2: [
       {
-        en: 'For example, Tokyo’s rail network carries millions of passengers every day, which helps keep its roads relatively clear.',
-        mark: 'Tokyo’s rail network',
-        noteTh: 'มีชื่อเมืองเจาะจง + ผลลัพธ์'
+        en: 'Sweden, for example, banned plastic bags in 2010 and reduced waste significantly.',
+        mark: ', for example,',
+        noteTh: 'S, for example, V = แทรกกลางประโยค (ชื่อเฉพาะ + ปี)'
       },
       {
         en: 'For instance, London introduced a congestion charge in 2003, and traffic in the city centre fell afterwards.',
@@ -946,41 +934,41 @@ export const WRITING_COACH_RULES: CoachRule[] = [
         noteTh: 'มีเมือง + ปี + ผลลัพธ์'
       },
       {
-        en: 'To illustrate, Singapore charges drivers to enter its city centre, which has helped to limit congestion.',
-        mark: 'Singapore',
-        noteTh: 'ชื่อประเทศ + นโยบาย + ผลที่ตามมา'
+        en: 'To illustrate, studies in 2010 showed that dogs that spent time outdoors every day were 30% calmer.',
+        mark: 'studies in 2010 showed that',
+        noteTh: 'ทริค studies + ปี + ตัวเลข'
       }
     ]
   },
   {
-    id: 't2-link-result',
+    id: 't2-mini-conclusion',
     icon: '➡️',
-    titleTh: 'คำ "ผลลัพธ์": Therefore / As a result',
-    oneLineTh: 'ใช้เมื่อประโยคนี้เป็นผลที่เกิดจากประโยคก่อนหน้า',
+    titleTh: 'สรุปย่อ: From this perspective / In this sense / Therefore',
+    oneLineTh: 'ประโยคสุดท้ายของ Body = สรุปย่อ (paraphrase Main idea)',
     stepsTh: [
-      'ถามว่า "เพราะประโยคก่อนหน้า จึงเกิดอะไรขึ้น?"',
-      'ถ้าเป็นผลลัพธ์ ขึ้นต้นด้วย Therefore, หรือ As a result,',
-      'ใส่ comma ตามหลัง',
-      'ถ้าเป็นแค่ข้อมูลเสริม ไม่ใช่ผลลัพธ์ อย่าใช้คำนี้'
+      'ตัวเปิด: From this perspective, … · In this sense, … · Therefore, …',
+      'ตัวปิด: it is apparent that … · it is evident that … · it is clear that … · it can be concluded that …',
+      'พูด Main idea ของย่อหน้าอีกครั้งด้วยคำใหม่',
+      'Therefore ใช้ต่อผลลัพธ์กลางประโยคได้ด้วย: "; therefore, …"'
     ],
     task2: [
       {
+        before: 'For example, many councils find that old buildings cost more to repair than to replace.',
+        en: 'From this perspective, it is understandable why some would believe that old buildings should be demolished.',
+        mark: 'From this perspective,',
+        noteTh: 'ปิด Body มุมตรงข้าม (To what extent)'
+      },
+      {
+        before: 'For instance, London introduced a congestion charge in 2003.',
+        en: 'In this respect, it is evident that charging drivers can reduce traffic in city centres.',
+        mark: 'it is evident that',
+        noteTh: 'ปิด Body ความเห็นของเรา'
+      },
+      {
         before: 'Public transport is cheap and frequent.',
-        en: 'Therefore, more commuters leave their cars at home.',
-        mark: 'Therefore,',
-        noteTh: 'ถูกและบ่อย → จึงมีคนทิ้งรถ'
-      },
-      {
-        before: 'The new tax made plastic bags more expensive.',
-        en: 'As a result, supermarkets sold far fewer of them.',
-        mark: 'As a result,',
-        noteTh: 'แพงขึ้น → ผลคือขายน้อยลง'
-      },
-      {
-        before: 'Many older buildings are costly to repair.',
-        en: 'Therefore, councils sometimes find demolition cheaper.',
-        mark: 'Therefore,',
-        noteTh: 'ซ่อมแพง → จึงรื้อถูกกว่า'
+        en: 'Therefore, it can be concluded that more commuters will leave their cars at home.',
+        mark: 'Therefore, it can be concluded that',
+        noteTh: 'Therefore + it can be concluded that = สรุปย่อ'
       }
     ]
   },
@@ -1084,8 +1072,8 @@ const TASK2_BODY_RULES = [
   't2-body-claim',
   't2-reason',
   't2-example',
+  't2-mini-conclusion',
   'link-contrast',
-  't2-link-result',
   'participle',
   'comma',
   'punct'
@@ -1121,7 +1109,7 @@ export const getTask2CoachRules = (role: WritingTask2Role, focus: Wgb2Focus | nu
         ? ['link-contrast']
         : role === 'conclusion'
           ? ['t2-conclusion']
-          : ['link-contrast', 'link-same', 't2-link-result', 't2-example']
+          : ['t2-body-claim', 't2-reason', 't2-example', 't2-mini-conclusion', 'link-contrast']
   } else if (focus) {
     focusIds = TASK2_FOCUS_RULES[focus] ?? []
   }

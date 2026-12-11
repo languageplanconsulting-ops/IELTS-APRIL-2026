@@ -498,7 +498,7 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     declineAdv: 'steadily',
     increaseAdv: 'dramatically',
     dropAdv: 'sharply',
-    extraAfterFalling: 'It is interesting to note that the figure for online learning in 2024 was more than four times that recorded in 2014, at 74% compared with 18%.'
+    extraAfterFalling: 'It is interesting to note that the figure for online learning in 2024 was more than four times that recorded in 2014, at 74% compared to 18%.'
   }),
   buildTimelineExercise({
     id: 'gb-food-delivery',
@@ -987,7 +987,7 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
       rest: [{ name: 'Xiaomi', value: '14%' }],
       last: { name: 'Oppo', value: '9%' },
       lastClaim: { verb: { base: 'make', past: 'made', particle: ' up' }, sup: 'smallest', obj: 'proportion of the market' },
-      extra: 'Similarly, Xiaomi and Oppo together accounted for less than a quarter of the market, at 23%. It is interesting to note that the figure for Apple was almost four times that of Oppo, at 34% compared with 9%.'
+      extra: 'Similarly, Xiaomi and Oppo together accounted for less than a quarter of the market, at 23%. It is interesting to note that the figure for Apple was almost four times that of Oppo, at 34% compared to 9%.'
     }
   }),
   buildSnapshotExercise({
@@ -1012,7 +1012,7 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
       rest: [{ name: 'arts', value: '22%' }, { name: 'engineering', value: '18%' }],
       last: { name: 'medicine', value: '12%' },
       lastClaim: { verb: { base: 'make', past: 'made', particle: ' up' }, sup: 'smallest', obj: 'proportion of students' },
-      extra: 'Interestingly, the figure for arts in Japan was almost twice that of South Korea, at 22% compared with 12%.'
+      extra: 'Interestingly, the figure for arts in Japan was almost twice that of South Korea, at 22% compared to 12%.'
     },
     body2: {
       topic: 'South Korea',
@@ -1114,7 +1114,7 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
       rest: [{ name: 'industry', value: '18%' }, { name: 'households', value: '12%' }],
       last: { name: 'energy', value: '5%' },
       lastClaim: { verb: { base: 'make', past: 'made', particle: ' up' }, sup: 'smallest', obj: 'proportion of water use' },
-      extra: 'Interestingly, the figure for industry in Canada was more than twice that of Australia, at 42% compared with 18%.'
+      extra: 'Interestingly, the figure for industry in Canada was more than twice that of Australia, at 42% compared to 18%.'
     },
     body2: {
       topic: 'Canada',
@@ -1212,7 +1212,7 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
       rest: [],
       last: { name: 'other apps', value: '17%' },
       lastClaim: { verb: { base: 'make', past: 'made', particle: ' up' }, sup: 'smallest', obj: 'proportion of the market' },
-      extra: 'Similarly, Line Man and other apps together accounted for 35% of all orders. It is interesting to note that the figure for GrabFood was more than twice that of Line Man, at 38% compared with 18%.'
+      extra: 'Similarly, Line Man and other apps together accounted for 35% of all orders. It is interesting to note that the figure for GrabFood was more than twice that of Line Man, at 38% compared to 18%.'
     }
   }),
   buildSnapshotExercise({
@@ -1237,7 +1237,7 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
       rest: [{ name: 'laptops', value: '78%' }, { name: 'tablets', value: '54%' }],
       last: { name: 'smartwatches', value: '28%' },
       lastClaim: { verb: { base: 'have', past: 'had' }, sup: 'lowest', obj: 'ownership rate' },
-      extra: 'Interestingly, more than half of adults in Sweden owned a tablet, at 54%, compared with only 41% in Italy.'
+      extra: 'Interestingly, more than half of adults in Sweden owned a tablet, at 54%, compared to only 41% in Italy.'
     },
     body2: {
       topic: 'Italy',
@@ -1246,7 +1246,7 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
       rest: [{ name: 'laptops', value: '62%' }, { name: 'tablets', value: '41%' }],
       last: { name: 'smartwatches', value: '18%' },
       lastClaim: { verb: { base: 'have', past: 'had' }, sup: 'lowest', obj: 'ownership rate' },
-      extra: 'It is interesting to note that the figures for Sweden were higher than those of Italy in every category, especially for laptops, at 78% compared with 62%.'
+      extra: 'It is interesting to note that the figures for Sweden were higher than those of Italy in every category, especially for laptops, at 78% compared to 62%.'
     }
   }),
   buildSnapshotExercise({

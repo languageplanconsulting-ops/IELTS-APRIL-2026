@@ -111,34 +111,101 @@ const HINT_PARAPHRASE = 'เลือกคำ paraphrase ที่เหมา�
 const HINT_CONJUGATE = 'พิมพ์คำกริยาที่ผันรูปให้ถูกต้อง — คำในวงเล็บคือรูปพื้นฐาน'
 
 // ── coach copy ───────────────────────────────────────────────────────
-// P'Doy's one-line message. Kept short and plain on purpose: the full "how to use it" steps and the
-// 3 examples per rule live in src/writingCoachRules.ts and open from the coach's dropdown.
-// Shown by default for the current step.
+// P'Doy's one-line message. Every line follows the teacher's Thinkific course study sheets
+// ("IELTS ACADEMIC WRITING - INTENSIVE"): Line Graph step-by-step, Bar/Pie/Table samples, Map sheet,
+// Article sheet, Vocabulary for describing data. The full "how to use it" steps and the 3 examples
+// per rule live in src/writingCoachRules.ts and open from the coach's dropdown.
+// Shown by default for the current step when the chart kind is unknown.
 export const STEP_COACH_TH: Record<WgbStep['role'], string> = {
   intro:
-    'Introduction = 1 ประโยคเท่านั้น: บอกว่ากราฟนี้เกี่ยวกับอะไร ด้วยคำของเราเอง (ไม่ลอกโจทย์) แล้วหยุด ห้ามมีประโยคที่ 2',
+    'Introduction = 1 ประโยคตามสูตร What + Compare + Where + When: กราฟอะไร compares อะไร ที่ไหน ปีไหน — ใช้คำของเราเอง ไม่ลอกโจทย์ แล้วหยุด',
   overview:
     'Overview = 1 ประโยค เปิดด้วย “Overall, it can be clearly observed that …” แล้วบอกภาพรวมที่ใหญ่ที่สุด — ไม่ใส่ตัวเลข',
   body1:
-    'Body 1 = ข้อมูลกลุ่มแรก ประโยคแรกเปิดด้วยคำที่กำหนด (Pie / Map: “Starting with …” · กราฟตามปี: ใส่ปีจริง) ส่วนประโยคถัดไปขึ้นต้นด้วย linking word',
+    'Body 1 ประโยคแรก: กราฟตามปี = “Starting in ปี, at ตัวเลข, …” · Pie / Bar / Table / Map = “Starting with …” · ประโยคถัดไปขึ้นต้นด้วย linking word ในลิสต์',
   body2:
-    'Body 2 = ข้อมูลกลุ่มที่เหลือ ประโยคแรกเปิดด้วยคำที่กำหนด (Pie / Map: “In terms of …” · กราฟตามปี: ใส่ปีจริง) ส่วนประโยคถัดไปขึ้นต้นด้วย linking word'
+    'Body 2 ประโยคแรก: กราฟตามปี = “From ปี onwards, …” · Pie / Bar / Table / Map = “In terms of …” · ประโยคถัดไปขึ้นต้นด้วย linking word ในลิสต์'
 }
+
+export type WgbPromptKind = 'timeline' | 'snapshot' | 'map' | 'process' | 'mixed'
+
+/** Step message for each chart kind — the learner only sees the pattern for the chart in front of them. */
+export const STEP_COACH_TH_BY_KIND: Record<WgbPromptKind, Record<WgbStep['role'], string>> = {
+  timeline: {
+    intro:
+      'Introduction = 1 ประโยค (What + Compare + Where + When): The line graph compares the number / percentage of … over a 10-year period from ปี to ปี, measured in หน่วย แล้วหยุด',
+    overview:
+      'Overview = 1 ประโยค: “Overall, it can be clearly observed that” + เส้นที่ขึ้น experienced an upward trend, while + เส้นที่ลง showed a downward trend over the given period — ไม่ใส่ตัวเลข',
+    body1:
+      'Body 1 = ปีแรก → ปีกลาง: “Starting in ปี, at ตัวเลข, the figure for … was the highest …, followed by … at …, respectively.” แล้ว However, + การเปลี่ยนแปลง + adverb (dramatically, steadily)',
+    body2:
+      'Body 2 = ปีกลาง → ปีสุดท้าย: “From ปี onwards, the figure for … continued to grow and reached a peak at …” แล้ว On the other hand, … reached the lowest point at … — ทุกประโยคมีปีและตัวเลขจริง'
+  },
+  snapshot: {
+    intro:
+      'Introduction = 1 ประโยค: The pie chart / bar chart / table compares the percentage / number of … in ปี แล้วหยุด — ใช้คำของเราเอง ไม่ลอกโจทย์',
+    overview:
+      'Overview = 1 ประโยค: “Overall, it can be clearly observed that” + อะไรมากที่สุด (accounted for the largest proportion) while / whereas อะไรน้อยที่สุด — ไม่ใส่ตัวเลข',
+    body1:
+      'Body 1: “Starting with …, at ตัวเลข, X accounted for the highest proportion of …, followed by … at … and …, respectively.” แล้ว On the other hand, + อันที่น้อยที่สุด',
+    body2:
+      'Body 2: “In terms of …, at ตัวเลข, …” แล้วประโยคถัดไปขึ้นต้นด้วยคำในลิสต์ (However, Similarly, Interestingly, It is interesting to note that) — ทุกประโยคมีตัวเลขจริง'
+  },
+  map: {
+    intro: 'Introduction = 1 ประโยค: The maps compare + สิ่งที่เปลี่ยน + from ปี to ปี แล้วหยุด',
+    overview:
+      'Overview = 1 ประโยค: “Overall, it can be clearly observed that various transformations took place, including the addition of …, the … of …, and the … of …” (ถึงปัจจุบัน = have taken place)',
+    body1:
+      'Body 1: “Starting with the northern / western part of the map, …” ใช้ replaced by · transformed into · remained unchanged — อดีต = past simple · ถึงปัจจุบัน = present perfect',
+    body2:
+      'Body 2: “In terms of the eastern / southern section of the map, …” แล้วประโยคถัดไปขึ้นต้นด้วยคำในลิสต์ (However, Similarly, Interestingly, Surprisingly)'
+  },
+  mixed: {
+    intro: 'Introduction = 1 ประโยค: The [กราฟแรก] and [กราฟที่สอง] compare … แล้วหยุด — ใช้คำของเราเอง ไม่ลอกโจทย์',
+    overview:
+      'Overview = 1 ประโยค: “Overall, it can be clearly observed that” + จุดเด่นของกราฟแรก, while + จุดเด่นของกราฟที่สอง — ไม่ใส่ตัวเลข',
+    body1:
+      'Body 1 = กราฟแรก: “Starting with …, at ตัวเลข, X accounted for the largest proportion …, followed by … at … and …, respectively.”',
+    body2:
+      'Body 2 = กราฟที่สอง: “In terms of …” ถ้าเป็นกราฟตามปี ใส่ปีจริงทุกประโยค (rose steadily, peaking at …) แล้วประโยคถัดไปขึ้นต้นด้วยคำในลิสต์'
+  },
+  process: {
+    intro: 'Introduction = 1 ประโยค: This chart shows the process of … from start to completion.',
+    overview:
+      'Overview = 1 ประโยค: “Overall, it can be clearly observed that the process entails … steps, starting from … and culminating in …” — ไม่ใส่รายละเอียด',
+    body1:
+      'Body 1 = ครึ่งแรกของขั้นตอน: เรียงตามลำดับด้วย First, … Next, … After that, … และใช้ passive (is / are + V3)',
+    body2:
+      'Body 2 = ครึ่งหลังของขั้นตอน: Subsequently, … Then, … Finally, … และใช้ passive (is / are + V3)'
+  }
+}
+
+export const getTask1StepCoachTh = (kind: string | undefined, role: WgbStep['role']): string =>
+  (kind && kind in STEP_COACH_TH_BY_KIND ? STEP_COACH_TH_BY_KIND[kind as WgbPromptKind][role] : null) ??
+  STEP_COACH_TH[role]
 
 // Shown when a specific blank is focused, replacing the step message while focused.
 export const BLANK_COACH_TH: Record<WgbBlank['focus'], string> = {
-  paraphrase: 'ช่องนี้คือ paraphrase — เปลี่ยนคำโจทย์เป็นคำใหม่ที่ความหมายเท่าเดิม',
-  'word-choice': 'อ่านทั้งประโยคก่อน แล้วเลือกคำที่ความหมายและไวยากรณ์เข้ากันที่สุด',
+  paraphrase:
+    'ช่องนี้คือ paraphrase = เรื่องเดิม คำใหม่: shows → compares / illustrates · number → proportion · changes → transformation — ความหมายต้องเท่าเดิม',
+  'word-choice':
+    'อ่านทั้งประโยคก่อน แล้วเลือกคำที่ความหมายและไวยากรณ์เข้ากัน — คำคู่ที่เรียน: account for · make up · followed by · replaced by · reach a peak at',
   transition:
-    'เลือกคำเปิดให้ตรงหน้าที่: คำแรกของ Body = Starting with / In terms of · ประโยคถัดไป = However, In contrast, Similarly, Interestingly …',
-  referencing: 'ช่องนี้อ้างถึงสิ่งที่เพิ่งพูดไป — ใช้ this figure หรือ that of แบบไหนดี?',
+    'ประโยคแรกของ Body = Starting in / From … onwards (กราฟตามปี) · Starting with / In terms of · ประโยคถัดไป = However, On the other hand, In contrast, Similarly, Likewise, Interestingly, Surprisingly',
+  referencing:
+    'ช่องนี้อ้างถึงสิ่งที่เพิ่งพูด: the figure for + สิ่งนั้น · เทียบกับอีกอย่าง = that of (เอกพจน์) / those of (พหูพจน์) · ตัวเลขที่เพิ่งพูด = this figure',
   'trend-phrase':
-    'เส้นขึ้น = experienced an upward trend · เส้นลง = showed a downward trend · ขึ้นๆ ลงๆ = fluctuated (ไม่ใส่ตัวเลข)',
-  'verb-tense': 'ข้อมูลเกิดไปแล้ว = past tense เสมอ — เช็คแค่ว่าประธานเป็นเอกพจน์หรือพหูพจน์',
-  'ving-clause': 'ช่องนี้เติมวลี V-ing ต่อท้ายประโยค เช่น reaching, climbing, peaking — บอกสิ่งที่เกิดต่อ',
-  'v3-clause': 'ช่องนี้ใช้ V3 เช่น followed by, compared with — ดูบริบทว่าเข้ากับโครงสร้างไหน',
-  'degree-adverb': 'เลือก adverb บอกความเร็วของการเปลี่ยน: dramatically, sharply, steadily, gradually',
-  article: 'เลือก a / an / the: เจาะจง = the · ทั่วไปครั้งแรก = a / an · an ใช้หน้าเสียงสระ',
+    'เส้นขึ้น = experienced an upward trend · เส้นลง = showed a downward trend · ขึ้น ๆ ลง ๆ = fluctuated (ไม่ใส่ตัวเลข)',
+  'verb-tense':
+    'ดูปีในโจทย์: อดีต = past simple (was, rose) · แผนที่ถึงปัจจุบัน = present perfect (has been replaced) · อนาคต = will — เอกพจน์ = was / พหูพจน์ = were',
+  'ving-clause':
+    'S + V, V-ing: ต่อท้ายประโยคด้วย V-ing (reaching, peaking at) · หรือ before / after + V-ing (before falling to …, after dropping to …)',
+  'v3-clause':
+    'ช่องนี้ใช้ V3: followed by … at …, respectively (อันดับถัดไป) · replaced by (แผนที่) · passive = was / were + V3',
+  'degree-adverb':
+    'adverb บอกระดับ: มาก = dramatically, sharply, significantly · สม่ำเสมอ = steadily · ค่อย ๆ = gradually · น้อย = slightly — วางหลัง verb (rose steadily)',
+  article:
+    'คำนามเอกพจน์ต้องมี a / an / the เสมอ: a / an = พูดครั้งแรก ไม่เจาะจง (an upward trend) · the = เจาะจง / พูดซ้ำ / The … of … · พหูพจน์ทั่วไปไม่ต้องใส่',
   'letter-hint': 'ช่องใบ้ตัวอักษร: เห็นตัวแรก ๆ แล้วเติมให้ครบทั้งคำ ให้ตรงกับบริบท'
 }
 

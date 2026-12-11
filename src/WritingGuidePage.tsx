@@ -6,7 +6,7 @@ import {
   getWritingGuidedBuilder,
   assembleGuidedEssay,
   ROLE_LABEL_TH,
-  STEP_COACH_TH,
+  getTask1StepCoachTh,
   BLANK_COACH_TH,
   type WgbExercise,
   type WgbStep,
@@ -745,7 +745,7 @@ function WritingGuidedBuilder({
   }
 
   const activeBlank = activeBlankId ? stepBlanks.find((blank) => blank.id === activeBlankId) ?? null : null
-  const coachMessage = activeBlank ? BLANK_COACH_TH[activeBlank.focus] : STEP_COACH_TH[step.role]
+  const coachMessage = activeBlank ? BLANK_COACH_TH[activeBlank.focus] : getTask1StepCoachTh(prompt.kind, step.role)
   const coachKey = activeBlank ? activeBlank.id : `step-${step.id}`
   const coachRules = getTask1CoachRules(step.role, activeBlank?.focus ?? null)
 
