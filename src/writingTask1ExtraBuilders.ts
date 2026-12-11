@@ -62,21 +62,33 @@ type TimelineSpec = {
   declineAdv: string
   increaseAdv: string
   dropAdv: string
+  /** Short name after "the figure for … / that of …" when risingNoun is a long phrase. */
+  thatOfRising?: string
+  /** 3+ series: Body 1 opens "the figure for X was the highest among all …, followed by …, respectively". */
+  startList?: { group: string; first: { noun: string; value: string }; rest: { noun: string; value: string }[] }
+  /** Rising series that dipped before recovering (real chart value). */
+  risingDip?: { year: string; value: string }
+  /** Real-data sentence(s), each opening with an approved transition. */
+  body1Extra?: string
+  extraAfterRising?: string
+  extraAfterFalling?: string
 }
+
+const chartNumber = (value: string): number => Number(value.replace(/[^0-9.]/g, ''))
+const listJoin = (items: string[]): string =>
+  items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
 
 function buildTimelineExercise(spec: TimelineSpec): WgbExercise {
   const p = spec.id.replace(/^gb-/, 'x')
   const peakIsFinalPoint = spec.peakYear === spec.toYear
   const risingEnd = spec.endRising ?? spec.peakRising
-  const risingPeakClause = peakIsFinalPoint
-    ? `a peak at ${spec.peakRising} in ${spec.peakYear}, recording its strongest result of the period. `
-    : `a peak at ${spec.peakRising} in ${spec.peakYear} and finishing at ${risingEnd} in ${spec.toYear}, recording its strongest result during these years. `
   const fallingLow = spec.lowFalling ?? spec.endFalling
   const fallingLowYear = spec.lowYear ?? spec.toYear
-  const fallingFinish =
-    fallingLowYear === spec.toYear
-      ? ' and ending the period at its lowest recorded level'
-      : ` and later recovering to ${spec.endFalling} in ${spec.toYear}, remaining below its starting figure`
+  const rising = spec.thatOfRising ?? spec.risingNoun
+  const startHigh = spec.startList ? spec.startList.first : { noun: spec.fallingNoun, value: spec.startFalling }
+  const ratio = chartNumber(spec.startFalling) / chartNumber(spec.startRising)
+  const gapWord = ratio >= 2 ? 'much ' : ratio < 1.2 ? 'slightly ' : ''
+  const onlyWord = ratio >= 1.5 ? 'only ' : ''
   return {
     id: spec.id,
     promptId: spec.promptId,
@@ -144,35 +156,43 @@ function buildTimelineExercise(spec: TimelineSpec): WgbExercise {
         labelTh: ROLE_LABEL_TH.body1,
         hintTh: HINT_CONJUGATE,
         segments: [
-          sel(`${p}-b2`, ['Whereas', 'Because', 'So'], 'Whereas', 'transition', 'complex #1: Whereas เปิด dependent clause เพื่อเปรียบต่าง'),
-          t(` ${spec.risingNoun} `),
-          typ(`${p}-b1`, 'stand', ['stood'], 'verb-tense', 'past simple: stood'),
-          t(` at ${spec.startRising} in ${spec.fromYear}, that of ${spec.thatOfFalling} `),
-          typ(`${p}-b3`, 'begin', ['began'], 'verb-tense', 'past simple: began'),
-          t(` at ${spec.startFalling}, revealing a substantial initial difference between the two categories. `),
-          t(`However, in ${spec.midYear}, ${spec.risingNoun} `),
-          typ(`${p}-b5`, 'rise', ['rose'], 'verb-tense', 'past simple: rose'),
+          // Course (Line Graph step 4): Starting in + ปี, at + ตัวเลข, … followed by …, respectively.
+          sel(`${p}-b1`, ['Starting', 'Started', 'Start'], 'Starting', 'word-choice', 'Body 1 ประโยคแรกขึ้นต้นด้วย Starting in + ปีแรกของกราฟ เสมอ'),
+          t(` in ${spec.fromYear}, at ${startHigh.value}, the figure for ${startHigh.noun} `),
+          typ(`${p}-b2`, 'be', ['was'], 'verb-tense', 'อดีต + ประธานเอกพจน์ (the figure) → was'),
+          ...(spec.startList
+            ? [
+                t(' the '),
+                sel(`${p}-b3`, ['highest', 'higher', 'high'], 'highest', 'word-choice', 'เทียบตั้งแต่ 3 อย่างขึ้นไป ใช้ the highest among all …'),
+                t(` among all ${spec.startList.group}, `),
+                sel(`${p}-b4`, ['followed by', 'following by', 'follow by'], 'followed by', 'word-choice', 'ไล่ลำดับรองลงมาใช้ followed by + ที่เหลือ'),
+                t(` ${listJoin(spec.startList.rest.map((item) => item.noun))} at ${listJoin(spec.startList.rest.map((item) => item.value))}, `),
+                sel(`${p}-b5`, ['respectively', 'similarly', 'consequently'], 'respectively', 'word-choice', 'บอกตัวเลขเรียงตามชื่อที่ไล่มา → , respectively (มี comma ข้างหน้าเสมอ)'),
+                t('. ')
+              ]
+            : [
+                t(` ${gapWord}`),
+                sel(`${p}-b3`, ['higher', 'highest', 'high'], 'higher', 'word-choice', 'เทียบ 2 อย่าง ใช้ higher than'),
+                t(' than '),
+                sel(`${p}-b4`, ['that of', 'those of', 'this of'], 'that of', 'referencing', 'that of = the figure of (เอกพจน์) ไม่ต้องพูด the figure ซ้ำ'),
+                t(` ${rising}, `),
+                sel(`${p}-b5`, ['which', 'who', 'where'], 'which', 'referencing', 'which ขยายตัวเลข (สิ่งของ) ที่อยู่ข้างหน้า'),
+                t(` stood at ${onlyWord}${spec.startRising}. `)
+              ]),
+          sel(`${p}-b6`, ['However', 'Therefore', 'For example'], 'However', 'transition', 'However เชื่อมสองอย่างที่ไปคนละทาง: อันหนึ่งขึ้น อีกอันลง'),
+          t(`, the figure for ${rising} `),
+          typ(`${p}-b7`, 'increase', ['increased'], 'verb-tense', 'past simple: increased'),
           t(' '),
-          sel(
-            `${p}-b6`,
-            [spec.riseAdv, 'rarely', 'barely'],
-            spec.riseAdv,
-            'degree-adverb',
-            `ใช้ ${spec.riseAdv} บอกระดับการเพิ่มขึ้น`
-          ),
-          t(` to ${spec.midRising}, contrasting with that of ${spec.thatOfFalling}, `),
-          sel(`${p}-b7`, ['which', 'who', 'where'], 'which', 'referencing', 'which อ้างถึง figure เอกพจน์'),
+          sel(`${p}-b8`, [spec.riseAdv, 'rarely', 'happily'], spec.riseAdv, 'degree-adverb', `${spec.riseAdv} บอกระดับการเพิ่มขึ้น (adverb วางหลังกริยา)`),
+          t(` to ${spec.midRising} in ${spec.midYear}, `),
+          sel(`${p}-b9`, ['while', 'because', 'so'], 'while', 'transition', 'complex structure: S + V, while S + V (เทียบสองอย่างที่สวนทางกัน)'),
+          t(' that of '),
+          t(`${spec.thatOfFalling} `),
+          typ(`${p}-b10`, 'decrease', ['decreased'], 'verb-tense', 'past simple: decreased'),
           t(' '),
-          typ(`${p}-b8`, 'decline', ['declined'], 'verb-tense', 'past simple: declined'),
-          t(' '),
-          sel(
-            `${p}-b9`,
-            [spec.declineAdv, 'happily', 'rarely'],
-            spec.declineAdv,
-            'degree-adverb',
-            `ใช้ ${spec.declineAdv} บอกระดับการลดลง`
-          ),
-          t(` to ${spec.midFalling}, narrowing the gap between the figures considerably by that point.`)
+          sel(`${p}-b11`, [spec.declineAdv, 'happily', 'rarely'], spec.declineAdv, 'degree-adverb', `${spec.declineAdv} บอกระดับการลดลง`),
+          t(` from ${spec.startFalling} to ${spec.midFalling}.`),
+          ...(spec.body1Extra ? [t(` ${spec.body1Extra}`)] : [])
         ]
       },
       {
@@ -181,45 +201,62 @@ function buildTimelineExercise(spec: TimelineSpec): WgbExercise {
         labelTh: ROLE_LABEL_TH.body2,
         hintTh: HINT_CONJUGATE,
         segments: [
-          t(`Between ${spec.midYear} and ${spec.toYear}, ${spec.risingNoun} `),
-          typ(`${p}-c1`, 'increase', ['increased'], 'verb-tense', 'past simple: increased'),
+          // Course (Line Graph step 6): From … onwards, … continued to grow and reached a peak at …
+          sel(`${p}-c1`, ['From', 'Since', 'At'], 'From', 'word-choice', 'Body 2 ขึ้นต้นด้วย From + ปี + onwards (ตั้งแต่ปีนั้นเป็นต้นไป)'),
+          t(` ${spec.midYear} `),
+          sel(`${p}-c2`, ['onwards', 'forwards', 'afterwards'], 'onwards', 'word-choice', 'From … onwards = ตั้งแต่ … เป็นต้นไป'),
+          ...(spec.risingDip
+            ? [
+                t(', after '),
+                typ(`${p}-c3`, 'drop', ['dropping'], 'ving-clause', 'after + V-ing: after dropping'),
+                t(` to ${spec.risingDip.value} in ${spec.risingDip.year}, the figure for ${rising} `),
+                typ(`${p}-c4`, 'recover', ['recovered'], 'verb-tense', 'past simple: recovered'),
+                t(' and ')
+              ]
+            : [
+                t(`, the figure for ${rising} `),
+                typ(`${p}-c3`, 'continue', ['continued'], 'verb-tense', 'past simple: continued'),
+                t(' '),
+                sel(`${p}-c4`, ['to grow', 'growing up', 'grew'], 'to grow', 'word-choice', 'continue + to + V1: continued to grow'),
+                t(' and ')
+              ]),
+          typ(`${p}-c5`, 'reach', ['reached'], 'verb-tense', 'past simple: reached'),
           t(' '),
-          sel(
-            `${p}-c2`,
-            [spec.increaseAdv, 'rarely', 'barely'],
-            spec.increaseAdv,
-            'degree-adverb',
-            `ใช้ ${spec.increaseAdv} บอกระดับ`
-          ),
-          t(', '),
-          typ(`${p}-c3`, 'reach', ['reaching'], 'ving-clause', 'V-ing: reaching a peak'),
-          t(` ${risingPeakClause}`),
-          sel(
-            `${p}-c4`,
-            ['On the other hand', 'Therefore', 'For example'],
-            'On the other hand',
-            'transition',
-            'On the other hand เปิดประโยค complex ที่ 2'
-          ),
-          t(`, over the same interval, this figure for ${spec.fallingNoun} `),
-          typ(`${p}-c5`, 'drop', ['dropped'], 'verb-tense', 'past simple: dropped'),
+          sel(`${p}-c6`, ['a peak', 'the peak', 'peak'], 'a peak', 'article', 'reach a peak at + ตัวเลข = ขึ้นไปจุดสูงสุด'),
+          t(` at ${spec.peakRising} in ${spec.peakYear}${peakIsFinalPoint ? '' : `, before falling to ${risingEnd} in ${spec.toYear}`}. `),
+          ...(spec.extraAfterRising ? [t(`${spec.extraAfterRising} `)] : []),
+          sel(`${p}-c7`, ['On the other hand', 'Therefore', 'For example'], 'On the other hand', 'transition', 'On the other hand เชื่อมข้อมูลที่ตรงข้ามกับประโยคก่อน'),
+          t(`, the figure for ${spec.fallingNoun} `),
+          typ(`${p}-c8`, 'drop', ['dropped'], 'verb-tense', 'past simple: dropped'),
           t(' '),
-          sel(
-            `${p}-c6`,
-            [spec.dropAdv, 'happily', 'rarely'],
-            spec.dropAdv,
-            'degree-adverb',
-            `ใช้ ${spec.dropAdv} บอกระดับ`
-          ),
-          t(', '),
-          typ(`${p}-c7`, 'reach', ['reaching'], 'ving-clause', 'V-ing: reaching the lowest point'),
-          t(` its lowest point at ${fallingLow} in ${fallingLowYear}${fallingFinish}, confirming the marked contrast between the two categories.`)
+          sel(`${p}-c9`, [spec.dropAdv, 'happily', 'rarely'], spec.dropAdv, 'degree-adverb', `${spec.dropAdv} บอกระดับการลดลง`),
+          t(` from ${spec.midFalling} in ${spec.midYear} and `),
+          typ(`${p}-c10`, 'reach', ['reached'], 'verb-tense', 'past simple: reached'),
+          t(' '),
+          sel(`${p}-c11`, ['the lowest point', 'the lower point', 'a lowest point'], 'the lowest point', 'article', 'reach the lowest point at + ตัวเลข = ลงไปจุดต่ำสุด'),
+          t(` at ${fallingLow} in ${fallingLowYear}${fallingLowYear === spec.toYear ? '' : `, before rising again to ${spec.endFalling} in ${spec.toYear}`}.`),
+          ...(spec.extraAfterFalling ? [t(` ${spec.extraAfterFalling}`)] : [])
         ]
       }
     ]
   }
 }
 
+type SnapshotVerb = { base: string; past: string; particle?: string }
+type SnapshotClaim = { verb: SnapshotVerb; sup: 'highest' | 'largest' | 'most' | 'lowest' | 'smallest' | 'least'; obj: string }
+type SnapshotGroup = {
+  /** Body opener topic: "Starting with [topic], …" / "In terms of [topic], …" */
+  topic: string
+  lead: { name: string; value: string }
+  leadClaim: SnapshotClaim
+  rest: { name: string; value: string }[]
+  /** Unit written once after the rest values, e.g. " hours" (optional) */
+  restUnit?: string
+  last?: { name: string; value: string }
+  lastClaim?: SnapshotClaim
+  /** Real-data sentence opening with an approved transition. */
+  extra?: string
+}
 type SnapshotSpec = {
   id: string
   promptId: string
@@ -228,55 +265,83 @@ type SnapshotSpec = {
   subject: string
   /** Year of the data: the intro ends "… in [year]." */
   year: string
-  visualCount: 1 | 2
-  leadingItem: string
-  leadingShare: string
-  contrastItem: string
-  contrastShare: string
-  contrastLinker: 'whereas' | 'while'
-  body1Topic?: string
-  body2Topic?: string
-  leadingBe?: 'was' | 'were'
-  contrastBe?: 'was' | 'were'
-  extraBodyDetail?: string
+  /** Overview (course: what is most + what is least / main feature of each chart, joined with while/whereas). */
+  overview: {
+    a: string
+    aVerb: SnapshotVerb
+    aRest: string
+    linker: 'while' | 'whereas'
+    b: string
+    bVerb: SnapshotVerb
+    bRest: string
+  }
+  body1: SnapshotGroup
+  body2: SnapshotGroup
+}
+
+const SUPERLATIVE_OPTIONS: Record<SnapshotClaim['sup'], [string, string, string]> = {
+  highest: ['highest', 'higher', 'high'],
+  largest: ['largest', 'larger', 'large'],
+  most: ['most', 'more', 'many'],
+  lowest: ['lowest', 'lower', 'low'],
+  smallest: ['smallest', 'smaller', 'small'],
+  least: ['least', 'less', 'little']
+}
+
+function snapshotClaimSegments(id: string, claim: SnapshotClaim): WgbSegment[] {
+  return [
+    typ(`${id}v`, claim.verb.base, [claim.verb.past], 'verb-tense', `อดีต (ปีในกราฟผ่านไปแล้ว): ${claim.verb.base} → ${claim.verb.past}`),
+    t(`${claim.verb.particle ?? ''} the `),
+    sel(
+      `${id}s`,
+      SUPERLATIVE_OPTIONS[claim.sup],
+      claim.sup,
+      'word-choice',
+      `เทียบกับทุกอย่างในกลุ่ม ใช้ขั้นสูงสุด (superlative): the ${claim.sup}`
+    ),
+    t(` ${claim.obj}`)
+  ]
+}
+
+function snapshotBodySegments(id: string, opener: 'Starting with' | 'In terms of', group: SnapshotGroup): WgbSegment[] {
+  const restNames = listJoin(group.rest.map((item) => item.name))
+  const restValues = `${listJoin(group.rest.map((item) => item.value))}${group.restUnit ?? ''}`
+  return [
+    opener === 'Starting with'
+      ? sel(`${id}-1`, ['Starting', 'Started', 'Start'], 'Starting', 'word-choice', 'Body 1 ขึ้นต้นด้วย Starting with + หัวข้อแรกเสมอ')
+      : sel(`${id}-1`, ['In terms of', 'In term of', 'In terms with'], 'In terms of', 'word-choice', 'Body 2 ขึ้นต้นด้วย In terms of + หัวข้อที่สอง (= With regard to)'),
+    t(`${opener === 'Starting with' ? ' with' : ''} ${group.topic}, at ${group.lead.value}, ${group.lead.name} `),
+    ...snapshotClaimSegments(`${id}-2`, group.leadClaim),
+    ...(group.rest.length === 0
+      ? [t('. ')]
+      : [
+          t(', '),
+          sel(`${id}-3`, ['followed by', 'following by', 'follow by'], 'followed by', 'word-choice', 'ไล่อันดับรองลงมาใช้ followed by + ชื่อ + at + ตัวเลข'),
+          t(` ${restNames} at ${restValues}`),
+          ...(group.rest.length >= 2
+            ? [
+                t(', '),
+                sel(`${id}-4`, ['respectively', 'similarly', 'consequently'], 'respectively', 'word-choice', 'ตัวเลขเรียงตามชื่อที่ไล่มา → , respectively (มี comma ข้างหน้าเสมอ)')
+              ]
+            : []),
+          t('. ')
+        ]),
+    ...(group.last && group.lastClaim
+      ? [
+          sel(`${id}-5`, ['On the other hand', 'Therefore', 'For example'], 'On the other hand', 'transition', 'On the other hand เปลี่ยนจากอันที่มากที่สุดไปอันที่น้อยที่สุด (ตรงข้ามกัน)'),
+          t(`, ${group.last.name} `),
+          ...snapshotClaimSegments(`${id}-6`, group.lastClaim),
+          t(`, at only ${group.last.value}.`)
+        ]
+      : []),
+    ...(group.extra ? [t(`${group.last ? ' ' : ''}${group.extra}`)] : [])
+  ]
 }
 
 function buildSnapshotExercise(spec: SnapshotSpec): WgbExercise {
   const p = spec.id.replace(/^gb-/, 's')
   const pluralChart = spec.chartNoun.endsWith('s')
-  const pieChart = spec.chartNoun.startsWith('pie chart')
-  const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
-  const body1Opening = pieChart
-    ? `Starting with ${spec.body1Topic}, ${spec.leadingItem}`
-    : sentenceCase(spec.leadingItem)
-  const body2Segments: WgbSegment[] = pieChart
-    ? [
-        t(`In terms of ${spec.body2Topic}, ${spec.contrastItem} `),
-        typ(`${p}-c2`, 'represent', ['represented'], 'verb-tense', 'past simple'),
-        t(` ${spec.contrastShare}, `),
-        sel(
-          `${p}-c3`,
-          spec.visualCount === 2
-            ? ['the largest share', 'the smallest share', 'an equal share']
-            : ['the smallest share', 'the largest share', 'an equal share'],
-          spec.visualCount === 2 ? 'the largest share' : 'the smallest share',
-          'word-choice',
-          spec.visualCount === 2
-            ? 'เลือก largest เพราะเป็นหมวดที่มากที่สุดของ pie chart วงที่สอง'
-            : 'เลือก smallest เพราะเป็นหมวดที่น้อยที่สุดของ pie chart วงเดียว'
-        ),
-        t(` in that part of the data. However, the remaining categories occupied the middle positions, which kept them below the leading category but above the least significant result. Interestingly, the ranking clearly separated the largest and smallest portions of the chart, even though their individual values varied.${spec.extraBodyDetail ? ` ${spec.extraBodyDetail}` : ''}`)
-      ]
-    : [
-        sel(`${p}-c1`, ['Meanwhile', 'Because', 'Unless'], 'Meanwhile', 'transition', 'Meanwhile = ในขณะเดียวกัน (ใช้ใน snapshot body ได้ตามบริบทเปรียบเทียบหมวดอื่น)'),
-        t(', the remaining categories in the chart '),
-        typ(`${p}-c2`, 'make', ['made'], 'verb-tense', 'past simple'),
-        t(' up smaller '),
-        sel(`${p}-c3`, ['shares', 'shapes', 'ships'], 'shares', 'paraphrase', 'shares = ส่วนแบ่ง'),
-        t(', '),
-        typ(`${p}-c4`, 'follow', ['following'], 'ving-clause', 'V-ing clause'),
-        t(` well behind the leading group and occupying the middle or lower positions overall. However, none matched the result recorded for the largest category, producing an uneven distribution across all of the categories. Interestingly, the smaller figure remained one of the least significant results displayed, reinforcing the contrast with the leading category.${spec.extraBodyDetail ? ` ${spec.extraBodyDetail}` : ''}`)
-      ]
+  const o = spec.overview
   return {
     id: spec.id,
     promptId: spec.promptId,
@@ -305,29 +370,13 @@ function buildSnapshotExercise(spec: SnapshotSpec): WgbExercise {
         hintTh: HINT_CONJUGATE,
         segments: [
           ...overviewOpener(p),
-          t(`${spec.leadingItem} ${spec.leadingBe ?? 'was'} the `),
-          sel(
-            `${p}-o1`,
-            ['largest', 'larger', 'large'],
-            'largest',
-            'word-choice',
-            'largest = มากที่สุด (superlative) เพราะเทียบกับทุกหมวด ส่วน larger ใช้เทียบแค่ 2 สิ่ง และ large เป็นรูปธรรมดา'
-          ),
-          t(spec.visualCount === 2 ? ' in the first chart, ' : ', '),
-          sel(
-            `${p}-o2`,
-            ['while', 'because', 'unless'],
-            'while',
-            'transition',
-            spec.visualCount === 2
-              ? 'while เชื่อมหมวดที่มากที่สุดของภาพทั้งสอง ส่วน because บอกเหตุผล และ unless แปลว่านอกจาก'
-              : 'while เชื่อมหมวดที่มากที่สุดกับหมวดที่น้อยที่สุด ส่วน because บอกเหตุผล และ unless แปลว่านอกจาก'
-          ),
-          t(
-            spec.visualCount === 2
-              ? ` ${spec.contrastItem} ${spec.contrastBe ?? 'was'} the largest in the second chart.`
-              : ` ${spec.contrastItem} ${spec.contrastBe ?? 'was'} the smallest in share.`
-          )
+          t(`${o.a} `),
+          typ(`${p}-o1`, o.aVerb.base, [o.aVerb.past], 'verb-tense', `อดีต: ${o.aVerb.base} → ${o.aVerb.past}`),
+          t(`${o.aRest}, `),
+          sel(`${p}-o2`, [o.linker, 'because', 'so'], o.linker, 'transition', `${o.linker} เชื่อม "อะไรมากสุด" กับ "อะไรน้อยสุด/อีกกราฟ" ในประโยคเดียว`),
+          t(` ${o.b} `),
+          typ(`${p}-o3`, o.bVerb.base, [o.bVerb.past], 'verb-tense', `อดีต: ${o.bVerb.base} → ${o.bVerb.past}`),
+          t(`${o.bRest}.`)
         ]
       },
       {
@@ -335,24 +384,14 @@ function buildSnapshotExercise(spec: SnapshotSpec): WgbExercise {
         role: 'body1',
         labelTh: ROLE_LABEL_TH.body1,
         hintTh: HINT_CONJUGATE,
-        segments: [
-          t(`${body1Opening} `),
-          typ(`${p}-b1`, 'represent', ['represented'], 'verb-tense', 'past simple'),
-          t(` ${spec.leadingShare}, the `),
-          sel(`${p}-b2`, ['highest', 'hottest', 'heaviest'], 'highest', 'word-choice', 'highest figure'),
-          t(' figure shown, placing it ahead of every other category included in the comparison and making it the most prominent result. '),
-          sel(`${p}-b3`, ['In contrast', 'Therefore', 'For example'], 'In contrast', 'transition', 'In contrast = เทียบต่าง'),
-          t(`, ${spec.contrastItem} `),
-          typ(`${p}-b4`, 'stand', ['stood'], 'verb-tense', 'past simple'),
-          t(` at ${spec.contrastShare}, which illustrates the considerable gap between these two parts of the data.`)
-        ]
+        segments: snapshotBodySegments(`${p}-b`, 'Starting with', spec.body1)
       },
       {
         id: `${p}-body2`,
         role: 'body2',
         labelTh: ROLE_LABEL_TH.body2,
         hintTh: HINT_CONJUGATE,
-        segments: body2Segments
+        segments: snapshotBodySegments(`${p}-c`, 'In terms of', spec.body2)
       }
     ]
   }
@@ -458,7 +497,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'dramatically',
     declineAdv: 'steadily',
     increaseAdv: 'dramatically',
-    dropAdv: 'sharply'
+    dropAdv: 'sharply',
+    extraAfterFalling: 'It is interesting to note that the figure for online learning in 2024 was more than four times that recorded in 2014, at 74% compared with 18%.'
   }),
   buildTimelineExercise({
     id: 'gb-food-delivery',
@@ -482,7 +522,9 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'dramatically',
     declineAdv: 'steadily',
     increaseAdv: 'dramatically',
-    dropAdv: 'sharply'
+    dropAdv: 'sharply',
+    thatOfRising: 'electric vehicles',
+    extraAfterFalling: 'It is interesting to note that the figure for electric vehicles in 2024 was eleven times that recorded in 2014.'
   }),
   buildTimelineExercise({
     id: 'gb-work-from-home',
@@ -533,7 +575,9 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'steadily',
     declineAdv: 'continuously',
     increaseAdv: 'dramatically',
-    dropAdv: 'dramatically'
+    dropAdv: 'dramatically',
+    thatOfRising: 'digital reading',
+    extraAfterFalling: 'It is interesting to note that the figure for digital reading in 2024 was six times that recorded in 2014.'
   }),
   buildTimelineExercise({
     id: 'gb-smart-tvs',
@@ -557,7 +601,18 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'dramatically',
     declineAdv: 'steadily',
     increaseAdv: 'dramatically',
-    dropAdv: 'sharply'
+    dropAdv: 'sharply',
+    thatOfRising: 'smart TVs',
+    startList: {
+      group: 'three devices',
+      first: { noun: 'desktops', value: '58%' },
+      rest: [
+        { noun: 'laptops', value: '42%' },
+        { noun: 'smart TVs', value: '12%' }
+      ]
+    },
+    extraAfterRising: 'Similarly, laptop ownership rose steadily to 64% in 2024.',
+    extraAfterFalling: 'It is interesting to note that the figure for smart TVs in 2024 was more than six times that recorded in 2014.'
   }),
   buildTimelineExercise({
     id: 'gb-online-shopping-3country',
@@ -581,7 +636,17 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'dramatically',
     declineAdv: 'steadily',
     increaseAdv: 'dramatically',
-    dropAdv: 'steadily'
+    dropAdv: 'steadily',
+    thatOfRising: 'Australia',
+    startList: {
+      group: 'three countries',
+      first: { noun: 'the USA', value: '$60' },
+      rest: [
+        { noun: 'the UK', value: '$45' },
+        { noun: 'Australia', value: '$22' }
+      ]
+    },
+    extraAfterRising: 'Interestingly, spending in the UK rose slightly to a peak at $55 in 2020, before falling to $53 in 2024.'
   }),
   buildTimelineExercise({
     id: 'gb-social-media-4region',
@@ -605,7 +670,18 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'dramatically',
     declineAdv: 'steadily',
     increaseAdv: 'dramatically',
-    dropAdv: 'sharply'
+    dropAdv: 'sharply',
+    thatOfRising: 'Asia-Pacific',
+    startList: {
+      group: 'four regions',
+      first: { noun: 'Europe', value: '70 million' },
+      rest: [
+        { noun: 'North America', value: '55 million' },
+        { noun: 'Latin America', value: '25 million' },
+        { noun: 'Asia-Pacific', value: '12 million' }
+      ]
+    },
+    extraAfterRising: 'Similarly, the figures for North America and Latin America rose steadily to 77 million and 70 million in 2024, respectively.'
   }),
   buildTimelineExercise({
     id: 'gb-renewable-energy',
@@ -629,7 +705,9 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'steadily',
     declineAdv: 'steadily',
     increaseAdv: 'dramatically',
-    dropAdv: 'sharply'
+    dropAdv: 'sharply',
+    thatOfRising: 'renewable energy',
+    extraAfterFalling: 'It is interesting to note that the figure for renewable energy in 2024 was almost three times that recorded in 2014, while that of fossil fuels fell by half.'
   }),
   buildTimelineExercise({
     id: 'gb-cinema-streaming',
@@ -655,7 +733,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'dramatically',
     declineAdv: 'steadily',
     increaseAdv: 'dramatically',
-    dropAdv: 'sharply'
+    dropAdv: 'sharply',
+    extraAfterFalling: 'It is interesting to note that the figure for streaming subscriptions in 2024 was more than five times that recorded in 2014.'
   }),
   buildTimelineExercise({
     id: 'gb-public-transport',
@@ -679,7 +758,9 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'steadily',
     declineAdv: 'steadily',
     increaseAdv: 'steadily',
-    dropAdv: 'dramatically'
+    dropAdv: 'dramatically',
+    thatOfRising: 'public transport',
+    risingDip: { year: '2020', value: '1.4 million' }
   }),
   buildTimelineExercise({
     id: 'gb-coffee-tea-spend',
@@ -703,7 +784,9 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'dramatically',
     declineAdv: 'steadily',
     increaseAdv: 'dramatically',
-    dropAdv: 'steadily'
+    dropAdv: 'steadily',
+    thatOfRising: 'coffee',
+    extraAfterFalling: 'It is interesting to note that the figure for coffee in 2024 was more than three times that recorded in 2014, while that of tea fell to less than half.'
   }),
   buildTimelineExercise({
     id: 'gb-tourism-arrivals',
@@ -729,7 +812,18 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'steadily',
     declineAdv: 'steadily',
     increaseAdv: 'dramatically',
-    dropAdv: 'sharply'
+    dropAdv: 'sharply',
+    thatOfRising: 'Vietnam',
+    startList: {
+      group: 'three countries',
+      first: { noun: 'Japan', value: '32 million' },
+      rest: [
+        { noun: 'Thailand', value: '25 million' },
+        { noun: 'Vietnam', value: '8 million' }
+      ]
+    },
+    risingDip: { year: '2020', value: '3 million' },
+    extraAfterRising: 'Similarly, after falling to 6 million in 2020, arrivals in Thailand recovered to 34 million in 2024.'
   }),
   buildTimelineExercise({
     id: 'gb-remote-work-office',
@@ -756,7 +850,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'steadily',
     declineAdv: 'steadily',
     increaseAdv: 'dramatically',
-    dropAdv: 'sharply'
+    dropAdv: 'sharply',
+    extraAfterFalling: 'It is interesting to note that the figure for remote work in 2024 was almost four times that recorded in 2014.'
   }),
   buildTimelineExercise({
     id: 'gb-book-ebook-sales',
@@ -780,7 +875,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'dramatically',
     declineAdv: 'steadily',
     increaseAdv: 'dramatically',
-    dropAdv: 'steadily'
+    dropAdv: 'steadily',
+    extraAfterFalling: 'It is interesting to note that the figure for e-book sales in 2024 was more than three times that recorded in 2014.'
   }),
   buildTimelineExercise({
     id: 'gb-city-bike-share',
@@ -804,7 +900,8 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'dramatically',
     declineAdv: 'steadily',
     increaseAdv: 'dramatically',
-    dropAdv: 'sharply'
+    dropAdv: 'sharply',
+    risingDip: { year: '2020', value: '4.0 million' }
   }),
   buildTimelineExercise({
     id: 'gb-meat-plant-protein',
@@ -828,7 +925,9 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'dramatically',
     declineAdv: 'slightly',
     increaseAdv: 'dramatically',
-    dropAdv: 'slightly'
+    dropAdv: 'slightly',
+    thatOfRising: 'plant-based protein',
+    extraAfterFalling: 'It is interesting to note that the figure for plant-based protein in 2024 was more than ten times that recorded in 2014, while that of meat fell by only $5.'
   }),
   buildTimelineExercise({
     id: 'gb-rail-air-passengers',
@@ -854,7 +953,9 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     riseAdv: 'steadily',
     declineAdv: 'steadily',
     increaseAdv: 'dramatically',
-    dropAdv: 'sharply'
+    dropAdv: 'sharply',
+    risingDip: { year: '2020', value: '95 million' },
+    extraAfterFalling: 'It is interesting to note that the figure for air passengers in 2024 was 80 million lower than that recorded in 2014.'
   }),
 
   buildSnapshotExercise({
@@ -863,15 +964,31 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     chartNoun: 'pie chart',
     subject: 'the percentage of the smartphone market held by each brand in one country',
     year: '2024',
-    visualCount: 1,
-    leadingItem: 'Apple',
-    leadingShare: '34%',
-    contrastItem: 'Oppo',
-    contrastShare: '9%',
-    contrastLinker: 'whereas',
-    body1Topic: 'the leading brand',
-    body2Topic: 'the remaining brands',
-    extraBodyDetail: 'Similarly, the middle-ranking brands occupied the remaining market share, creating a clear gap between Apple and Oppo overall.'
+    overview: {
+      a: 'Apple',
+      aVerb: { base: 'account', past: 'accounted' },
+      aRest: ' for the largest proportion of the market',
+      linker: 'while',
+      b: 'Oppo',
+      bVerb: { base: 'make', past: 'made' },
+      bRest: ' up the smallest'
+    },
+    body1: {
+      topic: 'the two leading brands',
+      lead: { name: 'Apple', value: '34%' },
+      leadClaim: { verb: { base: 'account', past: 'accounted', particle: ' for' }, sup: 'highest', obj: 'proportion of sales' },
+      rest: [{ name: 'Samsung', value: '28%' }],
+      extra: 'However, the figure for Samsung was 6 percentage points lower than that of Apple. Interestingly, Apple and Samsung together made up 62% of the market, which was more than half of all sales.'
+    },
+    body2: {
+      topic: 'the smaller brands',
+      lead: { name: 'other brands', value: '15%' },
+      leadClaim: { verb: { base: 'account', past: 'accounted', particle: ' for' }, sup: 'largest', obj: 'proportion of this group' },
+      rest: [{ name: 'Xiaomi', value: '14%' }],
+      last: { name: 'Oppo', value: '9%' },
+      lastClaim: { verb: { base: 'make', past: 'made', particle: ' up' }, sup: 'smallest', obj: 'proportion of the market' },
+      extra: 'Similarly, Xiaomi and Oppo together accounted for less than a quarter of the market, at 23%. It is interesting to note that the figure for Apple was almost four times that of Oppo, at 34% compared with 9%.'
+    }
   }),
   buildSnapshotExercise({
     id: 'gb-student-majors',
@@ -879,13 +996,33 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     chartNoun: 'bar chart',
     subject: 'the percentage of university students enrolled in five majors in Japan and South Korea',
     year: '2023',
-    visualCount: 1,
-    leadingItem: 'engineering in South Korea',
-    leadingShare: '30%',
-    contrastItem: 'education in South Korea',
-    contrastShare: '10%',
-    contrastLinker: 'while',
-    extraBodyDetail: 'In contrast, business was the most popular major in Japan at 26%.'
+    overview: {
+      a: 'business',
+      aVerb: { base: 'be', past: 'was' },
+      aRest: ' the most popular major in Japan',
+      linker: 'while',
+      b: 'engineering',
+      bVerb: { base: 'attract', past: 'attracted' },
+      bRest: ' the largest proportion of students in South Korea'
+    },
+    body1: {
+      topic: 'Japan',
+      lead: { name: 'business', value: '26%' },
+      leadClaim: { verb: { base: 'account', past: 'accounted', particle: ' for' }, sup: 'highest', obj: 'proportion of students' },
+      rest: [{ name: 'arts', value: '22%' }, { name: 'engineering', value: '18%' }],
+      last: { name: 'medicine', value: '12%' },
+      lastClaim: { verb: { base: 'make', past: 'made', particle: ' up' }, sup: 'smallest', obj: 'proportion of students' },
+      extra: 'Interestingly, the figure for arts in Japan was almost twice that of South Korea, at 22% compared with 12%.'
+    },
+    body2: {
+      topic: 'South Korea',
+      lead: { name: 'engineering', value: '30%' },
+      leadClaim: { verb: { base: 'account', past: 'accounted', particle: ' for' }, sup: 'highest', obj: 'proportion of students' },
+      rest: [{ name: 'business', value: '20%' }, { name: 'medicine', value: '16%' }],
+      last: { name: 'education', value: '10%' },
+      lastClaim: { verb: { base: 'make', past: 'made', particle: ' up' }, sup: 'smallest', obj: 'proportion of students' },
+      extra: 'It is interesting to note that the figure for engineering in South Korea was 12 percentage points higher than that of Japan.'
+    }
   }),
   buildSnapshotExercise({
     id: 'gb-commute-modes',
@@ -893,15 +1030,33 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     chartNoun: 'pie charts',
     subject: 'the percentage of workers in Singapore and Bangkok who used each type of transport to get to work',
     year: '2023',
-    visualCount: 2,
-    leadingItem: 'public transport in Singapore',
-    leadingShare: '58%',
-    contrastItem: 'private cars in Bangkok',
-    contrastShare: '46%',
-    contrastLinker: 'whereas',
-    body1Topic: 'Singapore',
-    body2Topic: 'Bangkok',
-    contrastBe: 'were'
+    overview: {
+      a: 'public transport',
+      aVerb: { base: 'account', past: 'accounted' },
+      aRest: ' for the largest proportion of workers in Singapore',
+      linker: 'whereas',
+      b: 'private cars',
+      bVerb: { base: 'make', past: 'made' },
+      bRest: ' up the largest proportion in Bangkok'
+    },
+    body1: {
+      topic: 'Singapore',
+      lead: { name: 'public transport', value: '58%' },
+      leadClaim: { verb: { base: 'account', past: 'accounted', particle: ' for' }, sup: 'highest', obj: 'proportion of workers' },
+      rest: [{ name: 'private cars', value: '22%' }, { name: 'walking or cycling', value: '12%' }],
+      last: { name: 'other methods', value: '8%' },
+      lastClaim: { verb: { base: 'make', past: 'made', particle: ' up' }, sup: 'smallest', obj: 'proportion of workers' },
+      extra: 'Interestingly, the figure for private cars in Singapore was less than half that of Bangkok.'
+    },
+    body2: {
+      topic: 'Bangkok',
+      lead: { name: 'private cars', value: '46%' },
+      leadClaim: { verb: { base: 'account', past: 'accounted', particle: ' for' }, sup: 'highest', obj: 'proportion of workers' },
+      rest: [{ name: 'public transport', value: '28%' }, { name: 'motorbikes', value: '18%' }],
+      last: { name: 'other methods', value: '8%' },
+      lastClaim: { verb: { base: 'make', past: 'made', particle: ' up' }, sup: 'smallest', obj: 'proportion of workers' },
+      extra: 'It is interesting to note that the figure for public transport in Singapore was more than twice that of Bangkok.'
+    }
   }),
   buildSnapshotExercise({
     id: 'gb-hotel-ratings',
@@ -909,13 +1064,33 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     chartNoun: 'table',
     subject: 'the average scores given by guests to five hotels in four categories',
     year: '2024',
-    visualCount: 1,
-    leadingItem: 'Hotel Orchid for location',
-    leadingShare: '9.2',
-    contrastItem: 'Budget Inn for cleanliness',
-    contrastShare: '6.4',
-    contrastLinker: 'while',
-    extraBodyDetail: 'Interestingly, Budget Inn received the highest score for value at 8.6.'
+    overview: {
+      a: 'Hotel Orchid',
+      aVerb: { base: 'receive', past: 'received' },
+      aRest: ' the highest score for location',
+      linker: 'while',
+      b: 'Budget Inn',
+      bVerb: { base: 'receive', past: 'received' },
+      bRest: ' the lowest scores in almost every category'
+    },
+    body1: {
+      topic: 'location',
+      lead: { name: 'Hotel Orchid', value: '9.2' },
+      leadClaim: { verb: { base: 'receive', past: 'received' }, sup: 'highest', obj: 'score' },
+      rest: [{ name: 'Sea Breeze', value: '8.5' }, { name: 'Grand Plaza', value: '8.2' }],
+      last: { name: 'Budget Inn', value: '6.8' },
+      lastClaim: { verb: { base: 'receive', past: 'received' }, sup: 'lowest', obj: 'score' },
+      extra: 'Similarly, Budget Inn was rated the lowest for cleanliness, at 6.4, while Sea Breeze scored the highest, at 8.9.'
+    },
+    body2: {
+      topic: 'value for money',
+      lead: { name: 'Budget Inn', value: '8.6' },
+      leadClaim: { verb: { base: 'receive', past: 'received' }, sup: 'highest', obj: 'score' },
+      rest: [{ name: 'City Lodge', value: '8.3' }, { name: 'Sea Breeze', value: '8.0' }],
+      last: { name: 'Grand Plaza', value: '7.4' },
+      lastClaim: { verb: { base: 'receive', past: 'received' }, sup: 'lowest', obj: 'score' },
+      extra: 'It is interesting to note that Grand Plaza received the best rating for staff service, at 8.8.'
+    }
   }),
   buildSnapshotExercise({
     id: 'gb-water-use',
@@ -923,13 +1098,33 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     chartNoun: 'bar chart',
     subject: 'the percentage of water used by each sector in Australia and Canada',
     year: '2022',
-    visualCount: 1,
-    leadingItem: 'agriculture in Australia',
-    leadingShare: '65%',
-    contrastItem: 'energy use in Australia',
-    contrastShare: '5%',
-    contrastLinker: 'whereas',
-    extraBodyDetail: 'Interestingly, this pattern remained clear across both countries.'
+    overview: {
+      a: 'agriculture',
+      aVerb: { base: 'account', past: 'accounted' },
+      aRest: ' for the largest proportion of water use in Australia',
+      linker: 'whereas',
+      b: 'industry',
+      bVerb: { base: 'make', past: 'made' },
+      bRest: ' up the largest proportion in Canada'
+    },
+    body1: {
+      topic: 'Australia',
+      lead: { name: 'agriculture', value: '65%' },
+      leadClaim: { verb: { base: 'account', past: 'accounted', particle: ' for' }, sup: 'highest', obj: 'proportion of water use' },
+      rest: [{ name: 'industry', value: '18%' }, { name: 'households', value: '12%' }],
+      last: { name: 'energy', value: '5%' },
+      lastClaim: { verb: { base: 'make', past: 'made', particle: ' up' }, sup: 'smallest', obj: 'proportion of water use' },
+      extra: 'Interestingly, the figure for industry in Canada was more than twice that of Australia, at 42% compared with 18%.'
+    },
+    body2: {
+      topic: 'Canada',
+      lead: { name: 'industry', value: '42%' },
+      leadClaim: { verb: { base: 'account', past: 'accounted', particle: ' for' }, sup: 'highest', obj: 'proportion of water use' },
+      rest: [{ name: 'agriculture', value: '28%' }, { name: 'households', value: '18%' }],
+      last: { name: 'energy', value: '12%' },
+      lastClaim: { verb: { base: 'make', past: 'made', particle: ' up' }, sup: 'smallest', obj: 'proportion of water use' },
+      extra: 'It is interesting to note that the figure for agriculture in Australia was more than twice that of Canada.'
+    }
   }),
 
   buildProcessExercise({
@@ -994,16 +1189,31 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     chartNoun: 'pie chart',
     subject: 'the percentage of the food-delivery market held by each app in one city',
     year: '2024',
-    visualCount: 1,
-    leadingItem: 'GrabFood',
-    leadingShare: '38%',
-    contrastItem: 'other identified apps',
-    contrastShare: '17%',
-    contrastLinker: 'whereas',
-    body1Topic: 'the leading app',
-    body2Topic: 'the remaining apps',
-    contrastBe: 'were',
-    extraBodyDetail: 'Similarly, the middle-ranked services shared the remainder, creating a clear separation between GrabFood and the smallest providers overall.'
+    overview: {
+      a: 'GrabFood',
+      aVerb: { base: 'account', past: 'accounted' },
+      aRest: ' for the largest proportion of orders',
+      linker: 'while',
+      b: 'other apps',
+      bVerb: { base: 'make', past: 'made' },
+      bRest: ' up the smallest'
+    },
+    body1: {
+      topic: 'the two leading apps',
+      lead: { name: 'GrabFood', value: '38%' },
+      leadClaim: { verb: { base: 'account', past: 'accounted', particle: ' for' }, sup: 'highest', obj: 'proportion of orders' },
+      rest: [{ name: 'Foodpanda', value: '27%' }],
+      extra: 'However, the figure for Foodpanda was 11 percentage points lower than that of GrabFood. Interestingly, GrabFood and Foodpanda together made up 65% of the market, which was almost two thirds of all orders.'
+    },
+    body2: {
+      topic: 'the smaller apps',
+      lead: { name: 'Line Man', value: '18%' },
+      leadClaim: { verb: { base: 'account', past: 'accounted', particle: ' for' }, sup: 'largest', obj: 'proportion of this group' },
+      rest: [],
+      last: { name: 'other apps', value: '17%' },
+      lastClaim: { verb: { base: 'make', past: 'made', particle: ' up' }, sup: 'smallest', obj: 'proportion of the market' },
+      extra: 'Similarly, Line Man and other apps together accounted for 35% of all orders. It is interesting to note that the figure for GrabFood was more than twice that of Line Man, at 38% compared with 18%.'
+    }
   }),
   buildSnapshotExercise({
     id: 'gb-device-ownership',
@@ -1011,15 +1221,33 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     chartNoun: 'bar chart',
     subject: 'the percentage of adults in Sweden and Italy who owned each type of device',
     year: '2023',
-    visualCount: 1,
-    leadingItem: 'smartphones in Sweden',
-    leadingShare: '92%',
-    contrastItem: 'smartwatches in Italy',
-    contrastShare: '18%',
-    contrastLinker: 'while',
-    leadingBe: 'were',
-    contrastBe: 'were',
-    extraBodyDetail: 'Interestingly, this ownership pattern remained clear across both countries.'
+    overview: {
+      a: 'smartphones',
+      aVerb: { base: 'be', past: 'were' },
+      aRest: ' the most commonly owned device in both Sweden and Italy',
+      linker: 'while',
+      b: 'smartwatches',
+      bVerb: { base: 'be', past: 'were' },
+      bRest: ' the least common in both countries'
+    },
+    body1: {
+      topic: 'Sweden',
+      lead: { name: 'smartphones', value: '92%' },
+      leadClaim: { verb: { base: 'have', past: 'had' }, sup: 'highest', obj: 'ownership rate' },
+      rest: [{ name: 'laptops', value: '78%' }, { name: 'tablets', value: '54%' }],
+      last: { name: 'smartwatches', value: '28%' },
+      lastClaim: { verb: { base: 'have', past: 'had' }, sup: 'lowest', obj: 'ownership rate' },
+      extra: 'Interestingly, more than half of adults in Sweden owned a tablet, at 54%, compared with only 41% in Italy.'
+    },
+    body2: {
+      topic: 'Italy',
+      lead: { name: 'smartphones', value: '88%' },
+      leadClaim: { verb: { base: 'have', past: 'had' }, sup: 'highest', obj: 'ownership rate' },
+      rest: [{ name: 'laptops', value: '62%' }, { name: 'tablets', value: '41%' }],
+      last: { name: 'smartwatches', value: '18%' },
+      lastClaim: { verb: { base: 'have', past: 'had' }, sup: 'lowest', obj: 'ownership rate' },
+      extra: 'It is interesting to note that the figures for Sweden were higher than those of Italy in every category, especially for laptops, at 78% compared with 62%.'
+    }
   }),
   buildSnapshotExercise({
     id: 'gb-energy-bills',
@@ -1027,15 +1255,33 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     chartNoun: 'pie charts',
     subject: 'the percentage of household energy bills spent on each type of energy in France and Poland',
     year: '2022',
-    visualCount: 2,
-    leadingItem: 'electricity in France',
-    leadingShare: '42%',
-    contrastItem: 'heating in Poland',
-    contrastShare: '48%',
-    contrastLinker: 'whereas',
-    body1Topic: 'France',
-    body2Topic: 'Poland',
-    extraBodyDetail: 'Interestingly, this distinction remained clear.'
+    overview: {
+      a: 'electricity',
+      aVerb: { base: 'account', past: 'accounted' },
+      aRest: ' for the largest proportion of energy bills in France',
+      linker: 'whereas',
+      b: 'heating',
+      bVerb: { base: 'make', past: 'made' },
+      bRest: ' up the largest proportion in Poland'
+    },
+    body1: {
+      topic: 'France',
+      lead: { name: 'electricity', value: '42%' },
+      leadClaim: { verb: { base: 'account', past: 'accounted', particle: ' for' }, sup: 'highest', obj: 'proportion of energy bills' },
+      rest: [{ name: 'heating', value: '34%' }, { name: 'cooking', value: '14%' }],
+      last: { name: 'other costs', value: '10%' },
+      lastClaim: { verb: { base: 'make', past: 'made', particle: ' up' }, sup: 'smallest', obj: 'proportion' },
+      extra: 'Interestingly, the figure for electricity in France was 12 percentage points higher than that of Poland.'
+    },
+    body2: {
+      topic: 'Poland',
+      lead: { name: 'heating', value: '48%' },
+      leadClaim: { verb: { base: 'account', past: 'accounted', particle: ' for' }, sup: 'highest', obj: 'proportion of energy bills' },
+      rest: [{ name: 'electricity', value: '30%' }, { name: 'cooking', value: '12%' }],
+      last: { name: 'other costs', value: '10%' },
+      lastClaim: { verb: { base: 'make', past: 'made', particle: ' up' }, sup: 'smallest', obj: 'proportion' },
+      extra: 'It is interesting to note that the figure for heating in Poland was 14 percentage points higher than that of France.'
+    }
   }),
   buildSnapshotExercise({
     id: 'gb-airport-scores',
@@ -1043,13 +1289,33 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     chartNoun: 'table',
     subject: 'the average scores given by passengers to five airports in four categories',
     year: '2024',
-    visualCount: 1,
-    leadingItem: 'Changi for cleanliness',
-    leadingShare: '9.4',
-    contrastItem: 'City West for security',
-    contrastShare: '6.2',
-    contrastLinker: 'while',
-    extraBodyDetail: 'Interestingly, Heathrow received a low score of 7.4 for security.'
+    overview: {
+      a: 'Changi',
+      aVerb: { base: 'receive', past: 'received' },
+      aRest: ' the highest scores in every category',
+      linker: 'while',
+      b: 'City West',
+      bVerb: { base: 'receive', past: 'received' },
+      bRest: ' the lowest'
+    },
+    body1: {
+      topic: 'cleanliness',
+      lead: { name: 'Changi', value: '9.4' },
+      leadClaim: { verb: { base: 'receive', past: 'received' }, sup: 'highest', obj: 'score' },
+      rest: [{ name: 'Incheon', value: '9.0' }, { name: 'Heathrow', value: '8.2' }],
+      last: { name: 'City West', value: '7.1' },
+      lastClaim: { verb: { base: 'receive', past: 'received' }, sup: 'lowest', obj: 'score' },
+      extra: 'Similarly, Changi was rated the highest for shopping, at 9.1, while City West scored only 6.8.'
+    },
+    body2: {
+      topic: 'security',
+      lead: { name: 'Changi', value: '8.8' },
+      leadClaim: { verb: { base: 'receive', past: 'received' }, sup: 'highest', obj: 'score' },
+      rest: [{ name: 'Incheon', value: '8.5' }, { name: 'Suvarnabhumi', value: '7.6' }],
+      last: { name: 'City West', value: '6.2' },
+      lastClaim: { verb: { base: 'receive', past: 'received' }, sup: 'lowest', obj: 'score' },
+      extra: 'Interestingly, Heathrow scored only 7.4 for security, although it received 8.8 for shopping. It is interesting to note that Changi also received the highest score for staff service, at 9.2.'
+    }
   }),
   buildSnapshotExercise({
     id: 'gb-study-hours',
@@ -1057,13 +1323,35 @@ export const EXTRA_TASK1_GUIDED_BUILDERS: WgbExercise[] = [
     chartNoun: 'bar chart',
     subject: 'the average number of hours secondary students in Finland and Mexico spent on each subject per week',
     year: '2023',
-    visualCount: 1,
-    leadingItem: 'mathematics in Mexico',
-    leadingShare: '6.5 hours',
-    contrastItem: 'arts in Mexico',
-    contrastShare: '2 hours',
-    contrastLinker: 'whereas',
-    extraBodyDetail: 'Interestingly, this subject gap remained clear across the school week.'
+    overview: {
+      a: 'languages',
+      aVerb: { base: 'take', past: 'took' },
+      aRest: ' up the most study time in Finland',
+      linker: 'whereas',
+      b: 'mathematics',
+      bVerb: { base: 'take', past: 'took' },
+      bRest: ' up the most in Mexico'
+    },
+    body1: {
+      topic: 'Finland',
+      lead: { name: 'languages', value: '5.5 hours' },
+      leadClaim: { verb: { base: 'take', past: 'took', particle: ' up' }, sup: 'most', obj: 'study time' },
+      rest: [{ name: 'mathematics', value: '4.5' }, { name: 'science', value: '4' }],
+      restUnit: ' hours',
+      last: { name: 'arts', value: '3 hours' },
+      lastClaim: { verb: { base: 'take', past: 'took', particle: ' up' }, sup: 'least', obj: 'study time' },
+      extra: 'Interestingly, students in Finland spent 2 more hours on languages than those in Mexico.'
+    },
+    body2: {
+      topic: 'Mexico',
+      lead: { name: 'mathematics', value: '6.5 hours' },
+      leadClaim: { verb: { base: 'take', past: 'took', particle: ' up' }, sup: 'most', obj: 'study time' },
+      rest: [{ name: 'science', value: '5' }, { name: 'languages', value: '3.5' }],
+      restUnit: ' hours',
+      last: { name: 'arts', value: '2 hours' },
+      lastClaim: { verb: { base: 'take', past: 'took', particle: ' up' }, sup: 'least', obj: 'study time' },
+      extra: 'It is interesting to note that students in Mexico spent 2 more hours on mathematics than those in Finland.'
+    }
   }),
 
   buildProcessExercise({

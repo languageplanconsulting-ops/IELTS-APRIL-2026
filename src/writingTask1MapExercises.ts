@@ -27,79 +27,237 @@ const ROLE_LABEL_TH: Record<WgbStep['role'], string> = {
 const HINT_PARAPHRASE = 'เลือกคำ paraphrase ที่เหมาะสมที่สุด (ความหมายเดียวกับโจทย์)'
 const HINT_CONJUGATE = 'พิมพ์คำกริยาที่ผันรูปให้ถูกต้อง — คำในวงเล็บคือรูปพื้นฐาน'
 
-type MapChangeVerb =
-  | 'changed'
-  | 'transformed'
-  | 'replaced'
-  | 'repurposed'
-  | 'demolished'
-  | 'destroyed'
-  | 'added'
-  | 'constructed'
-  | 'built'
+// ── Map essays (SOP in CLAUDE.md + the course's map lessons) ─────────────
+// Introduction: "The maps compare the transformation of [place] from [year] to [year]." — nothing after.
+// Overview:     "Overall, it can be clearly observed that various transformations took place (have taken place for today maps),
+//                including the addition of …, the [noun] of …, and the [noun] of …." — each change once.
+// Body 1:       "Starting with the northern/western part of the map, …" (while / whereas / although).
+// Body 2:       "In terms of the eastern side/section or southern section of the map, …".
+// Every later body sentence opens with a taught transition. Tense follows the map's years:
+// two past years → past simple ("was replaced by"); a year to today → present perfect
+// ("has been replaced by"). Say each location once, and only state what the maps show.
+
+/** two past years → past simple; a year to today (or before/after) → present perfect */
+type MapTense = 'past' | 'perfect'
 
 type MapContrast = 'while' | 'whereas' | 'although'
 
 type MapSentenceStarter =
-  | 'Interestingly'
   | 'However'
+  | 'On the other hand'
+  | 'In contrast'
+  | 'Likewise'
+  | 'Similarly'
+  | 'Interestingly'
   | 'Surprisingly'
   | 'It is interesting to note that'
-  | 'On the other hand'
 
-type MapExerciseSpec = {
-  id: string
-  promptId: string
-  placePhrase: string
-  from: string
-  to: string
-  introFocus: string
-  addition: string
-  demolition: string
-  transformation: string
-  body1Area: 'the northern part of the map' | 'the western part of the map'
-  body2Area:
-    | 'the eastern side of the map'
-    | 'the eastern section of the map'
-    | 'the southern section of the map'
-  body1Contrast: MapContrast
-  body1ChangedSubject: string
-  body1ChangedPlural: boolean
-  body1ChangeVerb: MapChangeVerb
-  body1ChangeInto: string
-  body1UnchangedSubject: string
-  body1UnchangedPlace: string
-  body1Starter: MapSentenceStarter
-  body1Extra: string
-  body2Contrast: MapContrast
-  body2ChangedSubject: string
-  body2ChangedPlural: boolean
-  body2ChangedPlace: string
-  body2ChangeVerb: MapChangeVerb
-  body2ChangeInto: string
-  body2OtherSubject: string
-  body2OtherPlace: string
-  body2OtherVerb: MapChangeVerb
-  body2OtherInto: string
-  body2Starter: MapSentenceStarter
-  body2Extra: string
+type MapOverviewNoun =
+  | 'demolition'
+  | 'destruction'
+  | 'removal'
+  | 'relocation'
+  | 'transformation'
+  | 'conversion'
+  | 'expansion'
+  | 'reduction'
+  | 'replacement'
+  | 'construction'
+
+/**
+ * One piece of a map sentence. Plain strings are model text; the objects become blanks.
+ * Pieces are joined with single spaces (no space is kept before , or .).
+ */
+type MapPiece =
+  | string
+  | { verb: string; base: string }
+  | { feature: string }
+  | { loc: 'located in' | 'situated in' }
+  | { unchanged: true }
+  | { prep: 'by' | 'into' }
+  | { pick: string; options: string[]; explain: string; focus?: WgbFocus }
+
+const v = (verb: string, base: string): MapPiece => ({ verb, base })
+const f = (feature: string): MapPiece => ({ feature })
+const pick = (answer: string, options: string[], explain: string, focus: WgbFocus = 'word-choice'): MapPiece => ({
+  pick: answer,
+  options,
+  explain,
+  focus
+})
+const LOCATED: MapPiece = { loc: 'located in' }
+const SITUATED: MapPiece = { loc: 'situated in' }
+const UNCHANGED: MapPiece = { unchanged: true }
+const BY: MapPiece = { prep: 'by' }
+const INTO: MapPiece = { prep: 'into' }
+
+type MapSentence = { starter: MapSentenceStarter; pieces: MapPiece[] }
+
+type MapBody<Area extends string> = {
+  area: Area
+  contrast: MapContrast
+  /** the rest of the first sentence, after "Starting with … ," / "In terms of … ," and the contrast word */
+  first: MapPiece[]
+  /** later sentences — each opens with a taught transition */
+  more: MapSentence[]
 }
 
-const CONTRASTS: MapContrast[] = ['while', 'whereas', 'although']
+export type MapExerciseSpec = {
+  id: string
+  promptId: string
+  tense: MapTense
+  /** what follows "The maps compare the transformation of" — either place/from/to or custom pieces */
+  intro: { place: string; from: string; to: string } | MapPiece[]
+  /** "including the addition of …" */
+  added: string
+  /** "the [noun] of …" */
+  second: [MapOverviewNoun, string]
+  /** "and the [noun] of …" */
+  third: [MapOverviewNoun, string]
+  body1: MapBody<'the northern part of the map' | 'the western part of the map'>
+  body2: MapBody<'the eastern side of the map' | 'the eastern section of the map' | 'the southern section of the map'>
+}
 
-const STARTERS: MapSentenceStarter[] = [
-  'Interestingly',
-  'However',
-  'Surprisingly',
-  'It is interesting to note that',
-  'On the other hand'
-]
+const NOT_TAUGHT = ' ส่วน Therefore (ดังนั้น) และ For example (ตัวอย่างเช่น) ไม่อยู่ในรายการคำเชื่อมที่เรียน'
 
-const perfectPassive = (plural: boolean, verb: MapChangeVerb) =>
-  plural ? `have been ${verb}` : `has been ${verb}`
+const STARTER_EXPLAIN: Record<MapSentenceStarter, string> = {
+  However: 'However = อย่างไรก็ตาม ใช้เมื่อประโยคนี้ต่างจากประโยคก่อน (เช่น มีส่วนที่ไม่เปลี่ยน)' + NOT_TAUGHT,
+  'On the other hand': 'On the other hand = ในทางกลับกัน ใช้บอกอีกด้านที่ต่างจากประโยคก่อน' + NOT_TAUGHT,
+  'In contrast': 'In contrast = ในทางตรงข้าม ใช้เทียบสิ่งที่ตรงข้ามกับประโยคก่อน' + NOT_TAUGHT,
+  Likewise: 'Likewise = ในทำนองเดียวกัน ใช้เมื่อประโยคนี้เป็นการเปลี่ยนแปลงแบบเดียวกับประโยคก่อน' + NOT_TAUGHT,
+  Similarly: 'Similarly = เช่นเดียวกัน ใช้เมื่อประโยคนี้เป็นการเปลี่ยนแปลงแบบเดียวกับประโยคก่อน' + NOT_TAUGHT,
+  Interestingly: 'Interestingly = ที่น่าสนใจคือ ใช้ชี้รายละเอียดที่น่าสังเกตบนแผนที่' + NOT_TAUGHT,
+  Surprisingly: 'Surprisingly = ที่น่าแปลกใจคือ ใช้ชี้รายละเอียดที่ไม่คาดคิดบนแผนที่' + NOT_TAUGHT,
+  'It is interesting to note that':
+    'It is interesting to note that = เป็นที่น่าสังเกตว่า ตามด้วยประโยคเต็มได้เลย (ไม่มีคอมมา)' + NOT_TAUGHT
+}
 
-function buildMapExercise(spec: MapExerciseSpec): WgbExercise {
+const CONTRAST_EXPLAIN: Record<MapContrast, string> = {
+  while: 'while = ในขณะที่ ใช้วางการเปลี่ยนแปลงสองจุดไว้ในประโยคเดียว (While S+V, S+V) ส่วน because (เพราะ) และ unless (เว้นแต่) ผิดความหมาย',
+  whereas: 'whereas = ในขณะที่ ใช้วางการเปลี่ยนแปลงสองจุดไว้ในประโยคเดียว (Whereas S+V, S+V) ส่วน because (เพราะ) และ unless (เว้นแต่) ผิดความหมาย',
+  although:
+    'although = แม้ว่า ใช้เมื่อสองท่อนขัดกัน เช่น ส่วนหนึ่งไม่เปลี่ยน แต่อีกส่วนเปลี่ยน (Although S+V, S+V) ส่วน because (เพราะ) และ unless (เว้นแต่) ผิดความหมาย'
+}
+
+const OVERVIEW_NOUN: Record<MapOverviewNoun, { options: string[]; explain: string }> = {
+  demolition: { options: ['demolition', 'decoration', 'declaration'], explain: 'demolition = การรื้อถอน (จาก demolish)' },
+  destruction: { options: ['destruction', 'instruction', 'introduction'], explain: 'destruction = การทำลาย/รื้อทิ้ง (จาก destroy)' },
+  removal: { options: ['removal', 'revival', 'refusal'], explain: 'removal = การรื้อออก/นำออกไป (จาก remove)' },
+  relocation: { options: ['relocation', 'relaxation', 'reflection'], explain: 'relocation = การย้ายที่ตั้ง (จาก relocate / move)' },
+  transformation: {
+    options: ['transformation', 'transportation', 'translation'],
+    explain: 'transformation of X into Y = การเปลี่ยน X ให้กลายเป็น Y (จาก transform / turn / change)'
+  },
+  conversion: {
+    options: ['conversion', 'conversation', 'confusion'],
+    explain: 'conversion of X into Y = การดัดแปลง X ให้เป็น Y (จาก convert)'
+  },
+  expansion: { options: ['expansion', 'explanation', 'expression'], explain: 'expansion = การขยาย (จาก expand / extend / enlarge)' },
+  reduction: { options: ['reduction', 'production', 'introduction'], explain: 'reduction = การลดขนาด (จาก reduce)' },
+  replacement: {
+    options: ['replacement', 'requirement', 'retirement'],
+    explain: 'replacement of X by Y = การแทนที่ X ด้วย Y (จาก replace … by)'
+  },
+  construction: { options: ['construction', 'instruction', 'destruction'], explain: 'construction = การสร้าง (จาก build / construct)' }
+}
+
+const verbExplain = (form: string, tense: MapTense): string => {
+  const words = form.split(' ')
+  const head = words[0]
+  const passive = words.includes('been') || ((head === 'was' || head === 'were') && words.length > 1)
+  const why =
+    tense === 'past'
+      ? 'ทั้งสองแผนที่เป็นปีในอดีต จึงเล่าด้วย past simple'
+      : 'แผนที่เทียบอดีตกับสภาพปัจจุบัน จึงเล่าด้วย present perfect'
+  const number =
+    head === 'has' || head === 'was'
+      ? ` — ประธานเอกพจน์ใช้ ${head}`
+      : head === 'have' || head === 'were'
+        ? ` — ประธานพหูพจน์ใช้ ${head}`
+        : ''
+  return `${why}${passive ? ' passive (ถูกกระทำ)' : ''}: ${form}${number}`
+}
+
+const PREP: Record<'by' | 'into', { options: string[]; explain: string }> = {
+  by: { options: ['by', 'into', 'onto'], explain: 'replaced by = ถูกแทนที่ด้วย ต้องใช้ by เสมอ (ไม่ใช้ replaced into)' },
+  into: {
+    options: ['into', 'by', 'onto'],
+    explain: 'transform / turn / convert / expand X into Y = เปลี่ยน X ให้กลายเป็น Y จึงใช้ into'
+  }
+}
+
+/** Turn pieces into segments, numbering the blanks `${prefix}${n}` from `start`. */
+function renderPieces(pieces: MapPiece[], prefix: string, counter: { n: number }, tense: MapTense): WgbSegment[] {
+  const out: WgbSegment[] = []
+  const id = () => `${prefix}${counter.n++}`
+  pieces.forEach((piece, index) => {
+    if (index > 0 || typeof piece !== 'string') out.push(t(' '))
+    if (typeof piece === 'string') {
+      out.push(t(index > 0 ? piece : ` ${piece}`))
+    } else if ('verb' in piece) {
+      out.push(
+        typ(id(), piece.base, [piece.verb], piece.verb.includes(' ') ? 'v3-clause' : 'verb-tense', verbExplain(piece.verb, tense))
+      )
+    } else if ('feature' in piece) {
+      out.push(typ(id(), 'feature', [piece.feature], 'word-choice', `เติม “${piece.feature}”`))
+    } else if ('loc' in piece) {
+      out.push(sel(id(), ['located in', 'situated in', 'placed on'], piece.loc, 'word-choice', 'ใช้ located in หรือ situated in เท่านั้น'))
+    } else if ('unchanged' in piece) {
+      out.push(sel(id(), ['unchanged', 'unchange', 'changing'], 'unchanged', 'word-choice', 'remained unchanged = ไม่เปลี่ยนแปลง'))
+    } else if ('prep' in piece) {
+      out.push(sel(id(), PREP[piece.prep].options, piece.prep, 'word-choice', PREP[piece.prep].explain))
+    } else {
+      out.push(sel(id(), piece.options, piece.pick, piece.focus ?? 'word-choice', piece.explain))
+    }
+  })
+  return out
+}
+
+function renderMore(more: MapSentence[], prefix: string, counter: { n: number }, tense: MapTense): WgbSegment[] {
+  return more.flatMap((sentence) => [
+    t(' '),
+    sel(`${prefix}${counter.n++}`, [sentence.starter, 'Therefore', 'For example'], sentence.starter, 'transition', STARTER_EXPLAIN[sentence.starter]),
+    t(sentence.starter === 'It is interesting to note that' ? '' : ','),
+    ...renderPieces(sentence.pieces, prefix, counter, tense),
+    t('.')
+  ])
+}
+
+/** Merge neighbouring text segments (so the article quiz sees whole phrases) and drop spaces before , and . */
+const mergeText = (segments: WgbSegment[]): WgbSegment[] =>
+  segments
+    .reduce<WgbSegment[]>((acc, segment) => {
+      const last = acc[acc.length - 1]
+      if (segment.kind === 'text' && last?.kind === 'text') {
+        acc[acc.length - 1] = t(last.text + segment.text)
+      } else {
+        acc.push(segment)
+      }
+      return acc
+    }, [])
+    .map((segment) => (segment.kind === 'text' ? t(segment.text.replace(/\s+([,.])/g, '$1')) : segment))
+
+export function buildMapExercise(spec: MapExerciseSpec): WgbExercise {
   const p = spec.id.replace(/^gb-/, 'm')
+  const introCounter = { n: 3 }
+  const overviewCounter = { n: 0 }
+  const body1Counter = { n: 2 }
+  const body2Counter = { n: 2 }
+  const [secondNoun, secondText] = spec.second
+  const [thirdNoun, thirdText] = spec.third
+
+  const introTail: WgbSegment[] = Array.isArray(spec.intro)
+    ? [...renderPieces(spec.intro, `${p}-i`, introCounter, spec.tense), t('.')]
+    : [
+        t(' '),
+        typ(`${p}-i2a`, 'place', [spec.intro.place], 'word-choice', `เติมชื่อสถานที่ “${spec.intro.place}”`),
+        t(' from '),
+        sel(`${p}-i2b`, [spec.intro.from, '1900', '2050'], spec.intro.from, 'word-choice', `ปี/ช่วงเริ่มต้นคือ ${spec.intro.from}`),
+        t(' to '),
+        sel(`${p}-i2c`, [spec.intro.to, 'yesterday', 'never'], spec.intro.to, 'word-choice', `ปี/ช่วงสิ้นสุดคือ ${spec.intro.to}`),
+        t('.')
+      ]
+
   return {
     id: spec.id,
     promptId: spec.promptId,
@@ -109,7 +267,7 @@ function buildMapExercise(spec: MapExerciseSpec): WgbExercise {
         role: 'intro',
         labelTh: ROLE_LABEL_TH.intro,
         hintTh: HINT_PARAPHRASE,
-        segments: [
+        segments: mergeText([
           t('The '),
           sel(`${p}-i0`, ['maps', 'charts', 'tables'], 'maps', 'paraphrase', 'แผนที่เปรียบเทียบใช้ maps ตามแบบเรียน map question'),
           t(' '),
@@ -128,83 +286,71 @@ function buildMapExercise(spec: MapExerciseSpec): WgbExercise {
             'paraphrase',
             'transformation = การเปลี่ยนแปลงของสถานที่ ตรงแบบแผนแผนที่'
           ),
-          t(' of '),
-          typ(`${p}-i2a`, 'place', [spec.placePhrase], 'word-choice', `เติมชื่อสถานที่ “${spec.placePhrase}”`),
-          t(' from '),
-          sel(`${p}-i2b`, [spec.from, '1900', '2050'], spec.from, 'word-choice', `ปี/ช่วงเริ่มต้นคือ ${spec.from}`),
-          t(' to '),
-          sel(`${p}-i2c`, [spec.to, 'yesterday', 'never'], spec.to, 'word-choice', `ปี/ช่วงสิ้นสุดคือ ${spec.to}`),
-          t(', '),
-          typ(
-            `${p}-i3`,
-            'focus',
-            ['focusing'],
-            'ving-clause',
-            'หลังคอมมาใช้ V-ing (focusing) — complex เดียวของบทนำ'
-          ),
-          t(` on ${spec.introFocus}.`)
-        ]
+          t(' of'),
+          ...introTail
+        ])
       },
       {
         id: `${p}-overview`,
         role: 'overview',
         labelTh: ROLE_LABEL_TH.overview,
         hintTh: HINT_CONJUGATE,
-        segments: [
+        segments: mergeText([
           ...overviewOpener(p),
-          t('a '),
-          sel(`${p}-o0`, ['number', 'nature', 'nation'], 'number', 'word-choice', 'a number of = หลาย ๆ อย่าง'),
-          t(' of '),
           sel(
-            `${p}-o1`,
+            `${p}-o${overviewCounter.n++}`,
+            ['various', 'variety', 'vary'],
+            'various',
+            'word-choice',
+            'various + คำนามพหูพจน์ = หลากหลาย (adjective) ส่วน variety เป็นคำนาม และ vary เป็นกริยา'
+          ),
+          t(' '),
+          sel(
+            `${p}-o${overviewCounter.n++}`,
             ['transformations', 'temperatures', 'celebrations'],
             'transformations',
             'word-choice',
             'transformations = การเปลี่ยนแปลงหลายจุด ตามแบบแผน overview ของแผนที่'
           ),
           t(' '),
-          typ(
-            `${p}-o2`,
-            'take',
-            ['took place'],
-            'verb-tense',
-            'ประโยคเปิดใช้ can be observed ไปแล้ว ท่อนนี้จึงเล่าเป็น past simple: took place (= เกิดขึ้น)'
-          ),
+          spec.tense === 'perfect'
+            ? typ(
+                `${p}-o${overviewCounter.n++}`,
+                'take',
+                ['have taken place'],
+                'v3-clause',
+                'แผนที่เทียบอดีตกับสภาพปัจจุบัน (today) จึงใช้ present perfect: have taken place (= ได้เกิดขึ้น) ประธาน transformations เป็นพหูพจน์จึงใช้ have'
+              )
+            : typ(
+                `${p}-o${overviewCounter.n++}`,
+                'take',
+                ['took place'],
+                'verb-tense',
+                'ทั้งสองแผนที่เป็นปีในอดีต จึงใช้ past simple: take -> took place (= เกิดขึ้น)'
+              ),
           t(', including the '),
           sel(
-            `${p}-o3`,
+            `${p}-o${overviewCounter.n++}`,
             ['addition', 'additioning', 'add'],
             'addition',
             'word-choice',
-            'the addition of = การเพิ่มสิ่งก่อสร้างใหม่ (จาก add/construct/build)'
+            'the addition of = การเพิ่มสิ่งก่อสร้างใหม่ (จาก add / build / construct)'
           ),
-          t(` of ${spec.addition}, the `),
-          sel(
-            `${p}-o4`,
-            ['demolition', 'decoration', 'declaration'],
-            'demolition',
-            'word-choice',
-            'demolition = การรื้อถอน จาก demolish/destroy'
-          ),
-          t(` of ${spec.demolition}, and the `),
-          sel(
-            `${p}-o5`,
-            ['transformation', 'transportation', 'translation'],
-            'transformation',
-            'word-choice',
-            'transformation of X into Y = การเปลี่ยนรูปพื้นที่ จาก transform/change/repurpose'
-          ),
-          t(` of ${spec.transformation}.`)
-        ]
+          t(` of ${spec.added}, the `),
+          sel(`${p}-o${overviewCounter.n++}`, OVERVIEW_NOUN[secondNoun].options, secondNoun, 'word-choice', OVERVIEW_NOUN[secondNoun].explain),
+          t(` of ${secondText}, and the `),
+          sel(`${p}-o${overviewCounter.n++}`, OVERVIEW_NOUN[thirdNoun].options, thirdNoun, 'word-choice', OVERVIEW_NOUN[thirdNoun].explain),
+          t(` of ${thirdText}.`)
+        ])
       },
       {
         id: `${p}-body1`,
         role: 'body1',
         labelTh: ROLE_LABEL_TH.body1,
         hintTh: HINT_CONJUGATE,
-        segments: [
+        segments: mergeText([
           sel(
-            `${p}-b1`,
+            `${p}-b0`,
             ['Starting with', 'In terms of', 'Despite'],
             'Starting with',
             'transition',
@@ -212,76 +358,32 @@ function buildMapExercise(spec: MapExerciseSpec): WgbExercise {
           ),
           t(' '),
           sel(
-            `${p}-b1a`,
+            `${p}-b1`,
             [
               'the northern part of the map',
               'the western part of the map',
               'the eastern section of the map',
               'the southern section of the map'
             ],
-            spec.body1Area,
+            spec.body1.area,
             'word-choice',
             'Body 1 ใช้ northern หรือ western part of the map ตามแบบเรียน'
           ),
           t(', '),
-          sel(
-            `${p}-b2`,
-            CONTRASTS,
-            spec.body1Contrast,
-            'transition',
-            'ใช้ while / whereas / although เท่านั้น ตามโครงสร้าง S+V, S+V'
-          ),
-          t(` ${spec.body1ChangedSubject} `),
-          typ(
-            `${p}-b3`,
-            'change',
-            [perfectPassive(spec.body1ChangedPlural, spec.body1ChangeVerb)],
-            'v3-clause',
-            `present perfect passive: ${perfectPassive(spec.body1ChangedPlural, spec.body1ChangeVerb)}`
-          ),
-          t(' into '),
-          typ(`${p}-b4`, 'feature', [spec.body1ChangeInto], 'word-choice', `เติม “${spec.body1ChangeInto}”`),
-          t(', '),
-          typ(`${p}-b5`, 'feature', [spec.body1UnchangedSubject], 'word-choice', `เติม “${spec.body1UnchangedSubject}”`),
-          t(' '),
-          sel(
-            `${p}-b6`,
-            ['located in', 'situated in', 'placed on'],
-            'located in',
-            'word-choice',
-            'ใช้ located in หรือ situated in เท่านั้น'
-          ),
-          t(` ${spec.body1UnchangedPlace} `),
-          typ(`${p}-b6a`, 'remain', ['has remained'], 'verb-tense', 'present perfect: has remained'),
-          t(' '),
-          sel(
-            `${p}-b6b`,
-            ['unchanged', 'unchange', 'changing'],
-            'unchanged',
-            'word-choice',
-            'remained unchanged = ไม่เปลี่ยนแปลง'
-          ),
-          t('. '),
-          sel(
-            `${p}-b7`,
-            STARTERS,
-            spec.body1Starter,
-            'transition',
-            'เปิดประโยคถัดไปด้วย Interestingly / However / Surprisingly / It is interesting to note that / On the other hand เท่านั้น'
-          ),
-          t(spec.body1Starter === 'It is interesting to note that' ? ' ' : ', '),
-          typ(`${p}-b8`, 'detail', [spec.body1Extra], 'word-choice', `เติม “${spec.body1Extra}”`),
-          t('.')
-        ]
+          sel(`${p}-b${body1Counter.n++}`, [spec.body1.contrast, 'because', 'unless'], spec.body1.contrast, 'transition', CONTRAST_EXPLAIN[spec.body1.contrast]),
+          ...renderPieces(spec.body1.first, `${p}-b`, body1Counter, spec.tense),
+          t('.'),
+          ...renderMore(spec.body1.more, `${p}-b`, body1Counter, spec.tense)
+        ])
       },
       {
         id: `${p}-body2`,
         role: 'body2',
         labelTh: ROLE_LABEL_TH.body2,
         hintTh: HINT_CONJUGATE,
-        segments: [
+        segments: mergeText([
           sel(
-            `${p}-c1`,
+            `${p}-c0`,
             ['In terms of', 'Starting with', 'Despite'],
             'In terms of',
             'transition',
@@ -289,7 +391,7 @@ function buildMapExercise(spec: MapExerciseSpec): WgbExercise {
           ),
           t(' '),
           sel(
-            `${p}-c1a`,
+            `${p}-c1`,
             [
               'the eastern side of the map',
               'the eastern section of the map',
@@ -297,68 +399,16 @@ function buildMapExercise(spec: MapExerciseSpec): WgbExercise {
               'the northern part of the map',
               'the western part of the map'
             ],
-            spec.body2Area,
+            spec.body2.area,
             'word-choice',
             'Body 2 ใช้ eastern side/section หรือ southern section of the map ตามแบบเรียน'
           ),
           t(', '),
-          sel(
-            `${p}-c2`,
-            CONTRASTS,
-            spec.body2Contrast,
-            'transition',
-            'ใช้ while / whereas / although เท่านั้น'
-          ),
-          t(` ${spec.body2ChangedSubject} `),
-          sel(
-            `${p}-c3`,
-            ['located in', 'situated in', 'placed on'],
-            'located in',
-            'word-choice',
-            'ใช้ located in หรือ situated in เท่านั้น'
-          ),
-          t(` ${spec.body2ChangedPlace} `),
-          typ(
-            `${p}-c4`,
-            'change',
-            [perfectPassive(spec.body2ChangedPlural, spec.body2ChangeVerb)],
-            'v3-clause',
-            `present perfect passive: ${perfectPassive(spec.body2ChangedPlural, spec.body2ChangeVerb)}`
-          ),
-          t(' into '),
-          typ(`${p}-c5`, 'feature', [spec.body2ChangeInto], 'word-choice', `เติม “${spec.body2ChangeInto}”`),
-          t(', '),
-          typ(`${p}-c6`, 'feature', [spec.body2OtherSubject], 'word-choice', `เติม “${spec.body2OtherSubject}”`),
-          t(' '),
-          sel(
-            `${p}-c7`,
-            ['located in', 'situated in', 'placed on'],
-            'situated in',
-            'word-choice',
-            'ใช้ located in หรือ situated in เท่านั้น'
-          ),
-          t(` ${spec.body2OtherPlace} `),
-          typ(
-            `${p}-c8`,
-            'change',
-            [perfectPassive(false, spec.body2OtherVerb)],
-            'v3-clause',
-            `present perfect passive: ${perfectPassive(false, spec.body2OtherVerb)}`
-          ),
-          t(' into '),
-          typ(`${p}-c9`, 'feature', [spec.body2OtherInto], 'word-choice', `เติม “${spec.body2OtherInto}”`),
-          t('. '),
-          sel(
-            `${p}-c10`,
-            STARTERS,
-            spec.body2Starter,
-            'transition',
-            'เปิดประโยคถัดไปด้วย Interestingly / However / Surprisingly / It is interesting to note that / On the other hand เท่านั้น'
-          ),
-          t(spec.body2Starter === 'It is interesting to note that' ? ' ' : ', '),
-          typ(`${p}-c11`, 'detail', [spec.body2Extra], 'word-choice', `เติม “${spec.body2Extra}”`),
-          t('.')
-        ]
+          sel(`${p}-c${body2Counter.n++}`, [spec.body2.contrast, 'because', 'unless'], spec.body2.contrast, 'transition', CONTRAST_EXPLAIN[spec.body2.contrast]),
+          ...renderPieces(spec.body2.first, `${p}-c`, body2Counter, spec.tense),
+          t('.'),
+          ...renderMore(spec.body2.more, `${p}-c`, body2Counter, spec.tense)
+        ])
       }
     ]
   }
@@ -456,515 +506,646 @@ export function quizMapArticles(exercise: WgbExercise): WgbExercise {
   return { ...exercise, steps }
 }
 
+
+// Hand-written map exercises (listed in WRITING_GUIDED_BUILDERS, not in the extra list below).
+export const TOWN_CENTRE_MAP_EXERCISE: WgbExercise = buildMapExercise({
+  id: 'gb-town-centre',
+  promptId: 'map-town-centre',
+  tense: 'past',
+  intro: [
+    'a town',
+    pick('centre', ['centre', 'century', 'ceremony'], 'town centre = ใจกลางเมือง ตรงกับโจทย์ ส่วน century/ceremony คนละความหมาย'),
+    'from',
+    pick('2005', ['2005', '1995', '2015'], 'ปีเริ่มต้นคือ 2005'),
+    'to',
+    pick('2025', ['2025', '2010', '2035'], 'ปีสิ้นสุดคือ 2025')
+  ],
+  added: 'residential housing and a civic centre',
+  second: ['demolition', 'the shopping mall'],
+  third: ['transformation', 'the industrial zone into a tech park'],
+  body1: {
+    area: 'the northern part of the map',
+    contrast: 'while',
+    first: ['the shopping mall', v('was replaced', 'replace'), BY, f('residential housing'), ',', f('the car park'), v('was turned', 'turn'), INTO, f('a civic centre')],
+    more: [
+      { starter: 'Interestingly', pieces: ['the civic centre', v('was extended', 'extend'), 'onto the eastern part of the former mall site'] },
+      { starter: 'However', pieces: ['the new housing', v('took', 'take'), 'up less space than the shopping mall'] }
+    ]
+  },
+  body2: {
+    area: 'the southern section of the map',
+    contrast: 'while',
+    first: [
+      f('the industrial zone'),
+      LOCATED,
+      'the southwest',
+      v('was transformed', 'transform'),
+      INTO,
+      f('a tech park'),
+      ',',
+      f('the market and the open space'),
+      v('were replaced', 'replace'),
+      BY,
+      f('a library and a park')
+    ],
+    more: [
+      { starter: 'Interestingly', pieces: ['the library and the park', v('were', 'be'), 'each built across both the old market and the open space'] },
+      { starter: 'It is interesting to note that', pieces: ['the tech park', v('kept', 'keep'), 'exactly the same size as the old industrial zone'] }
+    ]
+  }
+})
+
+export const ISLAND_RESORT_MAP_EXERCISE: WgbExercise = buildMapExercise({
+  id: 'gb-island-resort',
+  promptId: 'map-island-resort',
+  tense: 'perfect',
+  intro: [
+    'a small island',
+    pick('before', ['before', 'since', 'until'], 'before and after = ก่อนและหลัง ใช้เทียบสองช่วงเวลา ส่วน since (ตั้งแต่) และ until (จนกระทั่ง) ไม่เข้ากับคู่ before … after'),
+    'and after the',
+    pick('construction', ['construction', 'destruction', 'instruction'], 'construction = การก่อสร้างรีสอร์ท ตรงกับโจทย์ ส่วน destruction/instruction คนละความหมาย'),
+    'of a',
+    pick('tourist resort', ['tourist resort', 'train station', 'town centre'], 'tourist resort = รีสอร์ทนักท่องเที่ยวตามโจทย์')
+  ],
+  added: 'a reception building and a restaurant',
+  second: ['construction', 'guest huts'],
+  third: ['transformation', 'part of the open land into a pier'],
+  body1: {
+    area: 'the northern part of the map',
+    contrast: 'while',
+    first: [
+      'the open land in the northwest',
+      v('has been replaced', 'replace'),
+      BY,
+      f('a reception building'),
+      ',',
+      f('the land next to it'),
+      v('has been transformed', 'transform'),
+      INTO,
+      f('a restaurant')
+    ],
+    more: [
+      { starter: 'Similarly', pieces: ['guest huts', v('have been built', 'build'), 'in the northeast corner'] },
+      { starter: 'It is interesting to note that', pieces: ['the three new buildings', v('have been placed', 'place'), 'side by side in a row'] }
+    ]
+  },
+  body2: {
+    area: 'the southern section of the map',
+    contrast: 'although',
+    first: [f('the beach'), v('has remained', 'remain'), UNCHANGED, ',', 'the open land in the east', v('has been transformed', 'transform'), INTO, f('a pier')],
+    more: [
+      { starter: 'However', pieces: ['a smaller area of open land', v('has been kept', 'keep'), 'to the west of the pier'] },
+      { starter: 'Interestingly', pieces: ['the number of trees', v('has fallen', 'fall'), 'from five to three'] }
+    ]
+  }
+})
+
 export const EXTRA_MAP_GUIDED_BUILDERS: WgbExercise[] = [
   buildMapExercise({
     id: 'gb-grange-park',
     promptId: 'map-grange-park',
-    placePhrase: 'Grange Park',
-    from: '1920',
-    to: 'today',
-    introFocus: 'key changes to its layout and facilities',
-    addition: 'a café, an amphitheatre and a west entrance',
-    demolition: 'the stage seating areas',
-    transformation: 'the rose garden into a children’s play area',
-    body1Area: 'the western part of the map',
-    body2Area: 'the eastern section of the map',
-    body1Contrast: 'while',
-    body1ChangedSubject: 'the stage and seats',
-    body1ChangedPlural: true,
-    body1ChangeVerb: 'changed',
-    body1ChangeInto: 'a café',
-    body1UnchangedSubject: 'the glasshouse',
-    body1UnchangedPlace: 'the southern part',
-    body1Starter: 'Interestingly',
-    body1Extra: 'at the centre the fountain has been repurposed into a water feature for visitors',
-    body2Contrast: 'although',
-    body2ChangedSubject: 'the stage and seats',
-    body2ChangedPlural: true,
-    body2ChangedPlace: 'the northern part',
-    body2ChangeVerb: 'repurposed',
-    body2ChangeInto: 'an amphitheatre',
-    body2OtherSubject: 'the rose garden',
-    body2OtherPlace: 'the south',
-    body2OtherVerb: 'transformed',
-    body2OtherInto: 'a children’s play area',
-    body2Starter: 'Surprisingly',
-    body2Extra: 'the entrance from Arnold Avenue has also been demolished and replaced by a garden area with trees'
+    tense: 'perfect',
+    intro: { place: 'Grange Park', from: '1920', to: 'today' },
+    added: 'a café and a west entrance',
+    second: ['replacement', 'the stage seating by an amphitheatre'],
+    third: ['transformation', 'the rose garden into a children’s play area'],
+    body1: {
+      area: 'the western part of the map',
+      contrast: 'although',
+      first: [f('the glasshouse'), LOCATED, 'the southwest', v('has remained', 'remain'), UNCHANGED, ',', 'the stage and seats', v('have been replaced', 'replace'), BY, f('a café')],
+      more: [
+        { starter: 'Interestingly', pieces: ['a new entrance', v('has been added', 'add'), 'on the western edge, leading in from Eldon Street'] },
+        { starter: 'It is interesting to note that', pieces: ['the fountain in the centre', v('has been converted', 'convert'), INTO, 'a water feature'] }
+      ]
+    },
+    body2: {
+      area: 'the eastern section of the map',
+      contrast: 'while',
+      first: [
+        'the other stage and seats',
+        v('have been replaced', 'replace'),
+        BY,
+        f('an amphitheatre'),
+        ',',
+        f('the rose garden'),
+        SITUATED,
+        'the southeast',
+        v('has been transformed', 'transform'),
+        INTO,
+        f('a children’s play area')
+      ],
+      more: [
+        { starter: 'Interestingly', pieces: ['the amphitheatre', v('has been built', 'build'), 'on a larger site than the old stage'] },
+        { starter: 'Surprisingly', pieces: ['the play area', v('has kept', 'keep'), 'exactly the same size as the old rose garden'] }
+      ]
+    }
   }),
   buildMapExercise({
     id: 'gb-riverside-village',
     promptId: 'map-riverside-village',
-    placePhrase: 'the village of Elmford',
-    from: '1990',
-    to: '2015',
-    introFocus: 'key changes beside the River Lea and around the village centre',
-    addition: 'a supermarket and a leisure centre',
-    demolition: 'the farmland north of the village centre',
-    transformation: 'open farmland into a large housing estate',
-    body1Area: 'the northern part of the map',
-    body2Area: 'the southern section of the map',
-    body1Contrast: 'while',
-    body1ChangedSubject: 'the farmland',
-    body1ChangedPlural: false,
-    body1ChangeVerb: 'replaced',
-    body1ChangeInto: 'a housing estate',
-    body1UnchangedSubject: 'the bridge',
-    body1UnchangedPlace: 'the eastern part',
-    body1Starter: 'Interestingly',
-    body1Extra: 'new houses have been constructed across the former fields beside the river',
-    body2Contrast: 'whereas',
-    body2ChangedSubject: 'the old shop',
-    body2ChangedPlural: false,
-    body2ChangedPlace: 'the southern part',
-    body2ChangeVerb: 'repurposed',
-    body2ChangeInto: 'a supermarket',
-    body2OtherSubject: 'an open plot',
-    body2OtherPlace: 'the southern part',
-    body2OtherVerb: 'transformed',
-    body2OtherInto: 'a leisure centre',
-    body2Starter: 'However',
-    body2Extra: 'more houses have also been built beside the road near the new supermarket'
+    tense: 'past',
+    intro: { place: 'the village of Elmford', from: '1990', to: '2015' },
+    added: 'a supermarket and a leisure centre',
+    second: ['construction', 'a new road'],
+    third: ['transformation', 'the farmland into housing estates'],
+    body1: {
+      area: 'the northern part of the map',
+      contrast: 'while',
+      first: ['the farmland', v('was replaced', 'replace'), BY, f('two housing estates'), ',', f('the River Lea'), 'beside it', v('remained', 'remain'), UNCHANGED],
+      more: [
+        { starter: 'Interestingly', pieces: ['a new road', v('was built', 'build'), 'from these estates down to the main road'] },
+        { starter: 'It is interesting to note that', pieces: ['the estates', v('covered', 'cover'), 'the whole area north of the village, right up to the river'] }
+      ]
+    },
+    body2: {
+      area: 'the southern section of the map',
+      contrast: 'whereas',
+      first: ['the old shop', v('was replaced', 'replace'), BY, f('a supermarket'), ',', f('the empty land below it'), v('was transformed', 'transform'), INTO, f('a leisure centre')],
+      more: [
+        { starter: 'However', pieces: ['the main road and the bridge over the River Lea', v('remained', 'remain'), UNCHANGED] },
+        { starter: 'Similarly', pieces: ['the original houses in the southwest', v('were kept', 'keep'), ', although they covered a slightly smaller area'] }
+      ]
+    }
   }),
   buildMapExercise({
     id: 'gb-school-campus',
     promptId: 'map-school-campus',
-    placePhrase: 'a school campus',
-    from: '2000',
-    to: '2020',
-    introFocus: 'key changes to buildings, outdoor areas and parking facilities',
-    addition: 'a sports hall, a science block and a library',
-    demolition: 'the old playground area',
-    transformation: 'the garden into a science block',
-    body1Area: 'the northern part of the map',
-    body2Area: 'the eastern side of the map',
-    body1Contrast: 'while',
-    body1ChangedSubject: 'the playground',
-    body1ChangedPlural: false,
-    body1ChangeVerb: 'replaced',
-    body1ChangeInto: 'a sports hall',
-    body1UnchangedSubject: 'the main building',
-    body1UnchangedPlace: 'the centre',
-    body1Starter: 'Interestingly',
-    body1Extra: 'a new library has been constructed on the northern side of the campus',
-    body2Contrast: 'although',
-    body2ChangedSubject: 'the garden',
-    body2ChangedPlural: false,
-    body2ChangedPlace: 'the eastern part',
-    body2ChangeVerb: 'transformed',
-    body2ChangeInto: 'a science block',
-    body2OtherSubject: 'the southern car park',
-    body2OtherPlace: 'the south',
-    body2OtherVerb: 'replaced',
-    body2OtherInto: 'a smaller parking area',
-    body2Starter: 'Surprisingly',
-    body2Extra: 'the car park has also been replaced and constructed on the western side of the site'
+    tense: 'past',
+    intro: { place: 'a school campus', from: '2000', to: '2020' },
+    added: 'a sports hall and a library',
+    second: ['relocation', 'the car park'],
+    third: ['transformation', 'the garden into a science block'],
+    body1: {
+      area: 'the northern part of the map',
+      contrast: 'although',
+      first: [f('the main building'), LOCATED, 'the centre', v('remained', 'remain'), UNCHANGED, ',', 'the playground', v('was replaced', 'replace'), BY, f('a sports hall')],
+      more: [
+        { starter: 'Similarly', pieces: ['the garden to the east of the main building', v('was transformed', 'transform'), INTO, 'a science block'] },
+        { starter: 'Interestingly', pieces: ['three of the four trees around the garden', v('were removed', 'remove')] }
+      ]
+    },
+    body2: {
+      area: 'the southern section of the map',
+      contrast: 'whereas',
+      first: ['the old car park', v('was replaced', 'replace'), BY, f('a library'), ',', f('a new car park'), v('was built', 'build'), 'to the west of the main building'],
+      more: [
+        { starter: 'Interestingly', pieces: ['the library', v('was built', 'build'), 'on only the western part of the old car park site'] },
+        { starter: 'It is interesting to note that', pieces: ['a short path', v('was added', 'add'), 'to link the new car park to the main building'] },
+        { starter: 'However', pieces: ['School Road', v('remained', 'remain'), UNCHANGED] }
+      ]
+    }
   }),
   buildMapExercise({
     id: 'gb-hospital-site',
     promptId: 'map-hospital-site',
-    placePhrase: "St Mary's Hospital",
-    from: '1985',
-    to: 'today',
-    introFocus: 'key changes to buildings, parking and gardens',
-    addition: 'an outpatient wing and a café garden',
-    demolition: 'the old east-side staff car park',
-    transformation: 'the former car-park site into an outpatient wing',
-    body1Area: 'the western part of the map',
-    body2Area: 'the eastern section of the map',
-    body1Contrast: 'while',
-    body1ChangedSubject: 'the gardens',
-    body1ChangedPlural: true,
-    body1ChangeVerb: 'transformed',
-    body1ChangeInto: 'a café garden',
-    body1UnchangedSubject: 'the main hospital building',
-    body1UnchangedPlace: 'the centre',
-    body1Starter: 'It is interesting to note that',
-    body1Extra: 'a café has been added beside the gardens',
-    body2Contrast: 'although',
-    body2ChangedSubject: 'the staff car park',
-    body2ChangedPlural: false,
-    body2ChangedPlace: 'the eastern part',
-    body2ChangeVerb: 'replaced',
-    body2ChangeInto: 'an outpatient wing',
-    body2OtherSubject: 'an open western plot',
-    body2OtherPlace: 'the west',
-    body2OtherVerb: 'transformed',
-    body2OtherInto: 'a new staff car park',
-    body2Starter: 'However',
-    body2Extra: 'the outpatient wing has been built on the former parking site'
+    tense: 'perfect',
+    intro: { place: "St Mary's Hospital", from: '1985', to: 'today' },
+    added: 'an outpatient wing',
+    second: ['relocation', 'the staff car park to the west'],
+    third: ['construction', 'a café with a garden'],
+    body1: {
+      area: 'the western part of the map',
+      contrast: 'while',
+      first: [
+        'the empty land beside the hospital',
+        v('has been turned', 'turn'),
+        INTO,
+        f('a new staff car park'),
+        ',',
+        f('the main hospital'),
+        LOCATED,
+        'the centre',
+        v('has remained', 'remain'),
+        UNCHANGED
+      ],
+      more: [
+        { starter: 'Similarly', pieces: ['the gardens to the north of it', v('have remained', 'remain'), 'almost the same'] },
+        { starter: 'Interestingly', pieces: ['a short path', v('has been added', 'add'), 'to link the new car park to the hospital'] }
+      ]
+    },
+    body2: {
+      area: 'the eastern section of the map',
+      contrast: 'whereas',
+      first: [
+        'the old staff car park',
+        v('has been replaced', 'replace'),
+        BY,
+        f('an outpatient wing'),
+        ',',
+        f('the empty area to the north of it'),
+        v('has been transformed', 'transform'),
+        INTO,
+        f('a café with a garden')
+      ],
+      more: [
+        {
+          starter: 'It is interesting to note that',
+          pieces: [
+            'the outpatient wing is slightly',
+            pick('larger', ['larger', 'largest', 'large'], 'larger than = ใหญ่กว่า ใช้ขั้นกว่าเมื่อเทียบสองสิ่ง (ตึกใหม่กับลานจอดรถเดิม) ส่วน largest ใช้เทียบสามสิ่งขึ้นไป และ large ไม่ได้เทียบ'),
+            'than the car park it replaced'
+          ]
+        },
+        { starter: 'Similarly', pieces: ['a new path', v('has been added', 'add'), 'to link this wing to the main hospital'] }
+      ]
+    }
   }),
   buildMapExercise({
     id: 'gb-harbour-town',
     promptId: 'map-harbour-town',
-    placePhrase: 'the harbour of Porthaven',
-    from: '1995',
-    to: '2010',
-    introFocus: 'key changes along the waterfront and inland harbour area',
-    addition: 'a marina, a hotel and shops',
-    demolition: 'the fishing docks and fish market',
-    transformation: 'open land into a car park and public gardens',
-    body1Area: 'the northern part of the map',
-    body2Area: 'the southern section of the map',
-    body1Contrast: 'while',
-    body1ChangedSubject: 'the fishing docks',
-    body1ChangedPlural: true,
-    body1ChangeVerb: 'replaced',
-    body1ChangeInto: 'a marina',
-    body1UnchangedSubject: 'the harbour water',
-    body1UnchangedPlace: 'the centre',
-    body1Starter: 'Interestingly',
-    body1Extra: 'a hotel has been constructed beside the marina for visiting tourists',
-    body2Contrast: 'whereas',
-    body2ChangedSubject: 'the fish market',
-    body2ChangedPlural: false,
-    body2ChangedPlace: 'the southern part',
-    body2ChangeVerb: 'replaced',
-    body2ChangeInto: 'shops',
-    body2OtherSubject: 'the open land',
-    body2OtherPlace: 'the inland side',
-    body2OtherVerb: 'transformed',
-    body2OtherInto: 'a car park and public gardens',
-    body2Starter: 'On the other hand',
-    body2Extra: 'new shops have also been added along the waterfront near the harbour'
+    tense: 'past',
+    intro: { place: 'the harbour of Porthaven', from: '1995', to: '2010' },
+    added: 'a marina, a hotel and shops',
+    second: ['demolition', 'the warehouses'],
+    third: ['transformation', 'the open land into a car park'],
+    body1: {
+      area: 'the northern part of the map',
+      contrast: 'while',
+      first: ['the open land', v('was turned', 'turn'), INTO, f('a car park'), ',', f('the warehouses'), v('were replaced', 'replace'), BY, f('public gardens')],
+      more: [
+        { starter: 'However', pieces: ['Quay Road', v('remained', 'remain'), UNCHANGED, ', separating this area from the waterfront'] },
+        {
+          starter: 'Surprisingly',
+          pieces: ['the three trees on the open land', v('were removed', 'remove'), ', while four new trees', v('were planted', 'plant'), 'around the gardens']
+        }
+      ]
+    },
+    body2: {
+      area: 'the southern section of the map',
+      contrast: 'whereas',
+      first: ['the fishing docks', v('were transformed', 'transform'), INTO, f('a marina'), ',', f('the fish market'), v('was replaced', 'replace'), BY, f('a hotel and shops')],
+      more: [
+        { starter: 'Interestingly', pieces: ['the hotel', v('was built', 'build'), 'on the western part of the old market site, with the shops beside it'] },
+        { starter: 'It is interesting to note that', pieces: ['a short path', v('was added', 'add'), 'to link the car park with the marina'] }
+      ]
+    }
   }),
   buildMapExercise({
     id: 'gb-city-library',
     promptId: 'map-city-library',
-    placePhrase: 'a city library',
-    from: '2010',
-    to: '2024',
-    introFocus: 'key changes to rooms, facilities and visitor services',
-    addition: 'a café, a children’s section and computer stations',
-    demolition: 'the newspaper room and storage area',
-    transformation: 'storage space into a children’s section',
-    body1Area: 'the western part of the map',
-    body2Area: 'the eastern side of the map',
-    body1Contrast: 'while',
-    body1ChangedSubject: 'the newspaper room',
-    body1ChangedPlural: false,
-    body1ChangeVerb: 'replaced',
-    body1ChangeInto: 'a café',
-    body1UnchangedSubject: 'the office',
-    body1UnchangedPlace: 'the southeast corner',
-    body1Starter: 'Interestingly',
-    body1Extra: 'computer stations have been added in the main reading hall for public use',
-    body2Contrast: 'although',
-    body2ChangedSubject: 'the storage area',
-    body2ChangedPlural: false,
-    body2ChangedPlace: 'the southern part',
-    body2ChangeVerb: 'transformed',
-    body2ChangeInto: 'a children’s section',
-    body2OtherSubject: 'part of the book area',
-    body2OtherPlace: 'the east',
-    body2OtherVerb: 'repurposed',
-    body2OtherInto: 'a computer zone',
-    body2Starter: 'Surprisingly',
-    body2Extra: 'the children’s section has been built inside the former storage space at the back'
+    tense: 'past',
+    intro: { place: 'a city library', from: '2010', to: '2024' },
+    added: 'a computer area and a children’s section',
+    second: ['reduction', 'the reading hall'],
+    third: ['transformation', 'the newspaper room into a café'],
+    body1: {
+      area: 'the northern part of the map',
+      contrast: 'while',
+      first: [
+        'part of the book shelf area in the northeast',
+        v('was transformed', 'transform'),
+        INTO,
+        f('a computer area'),
+        ',',
+        f('the reading hall'),
+        v('was reduced', 'reduce'),
+        'in size'
+      ],
+      more: [
+        { starter: 'Similarly', pieces: ['the remaining book shelves', v('were moved', 'move'), 'to a smaller space in the middle'] },
+        { starter: 'However', pieces: ['the reading hall', v('remained', 'remain'), 'the largest room in the library'] }
+      ]
+    },
+    body2: {
+      area: 'the southern section of the map',
+      contrast: 'whereas',
+      first: ['the newspaper room', v('was replaced', 'replace'), BY, f('a café'), ',', f('the storage room'), v('was transformed', 'transform'), INTO, f('a children’s section')],
+      more: [
+        { starter: 'However', pieces: ['the office in the southeast corner', v('remained', 'remain'), UNCHANGED] },
+        {
+          starter: 'It is interesting to note that',
+          pieces: ['the café and the children’s section', v('occupied', 'occupy'), 'exactly the same spaces as the rooms they replaced']
+        }
+      ]
+    }
   }),
   buildMapExercise({
     id: 'gb-farm-site',
     promptId: 'map-farm-site',
-    placePhrase: 'a farmland site',
-    from: '1995',
-    to: '2020',
-    introFocus: 'key changes after redevelopment into a mixed residential area',
-    addition: 'housing, a shopping centre and a park with a lake',
-    demolition: 'most of the crop fields and the barn',
-    transformation: 'farmland into a residential and commercial area',
-    body1Area: 'the northern part of the map',
-    body2Area: 'the southern section of the map',
-    body1Contrast: 'while',
-    body1ChangedSubject: 'the crop fields',
-    body1ChangedPlural: true,
-    body1ChangeVerb: 'replaced',
-    body1ChangeInto: 'housing',
-    body1UnchangedSubject: 'the eastern track line',
-    body1UnchangedPlace: 'the east',
-    body1Starter: 'Interestingly',
-    body1Extra: 'a shopping centre has been constructed beside the new houses in the north',
-    body2Contrast: 'whereas',
-    body2ChangedSubject: 'the barn',
-    body2ChangedPlural: false,
-    body2ChangedPlace: 'the southern part',
-    body2ChangeVerb: 'replaced',
-    body2ChangeInto: 'a car park',
-    body2OtherSubject: 'the farmhouse site',
-    body2OtherPlace: 'the south',
-    body2OtherVerb: 'transformed',
-    body2OtherInto: 'a park with a lake',
-    body2Starter: 'However',
-    body2Extra: 'a lake has also been added in the eastern park area for local residents'
+    tense: 'past',
+    intro: { place: 'a farmland site', from: '1995', to: '2020' },
+    added: 'housing and a shopping centre',
+    second: ['removal', 'the crop fields'],
+    third: ['transformation', 'the farm track into a lake'],
+    body1: {
+      area: 'the northern part of the map',
+      contrast: 'while',
+      first: [
+        'the crop fields in the west',
+        v('were replaced', 'replace'),
+        BY,
+        f('housing'),
+        ',',
+        f('those in the east'),
+        v('were transformed', 'transform'),
+        INTO,
+        f('a shopping centre and a park')
+      ],
+      more: [
+        { starter: 'Interestingly', pieces: ['the shopping centre', v('was placed', 'place'), 'between the housing and the park'] },
+        { starter: 'It is interesting to note that', pieces: ['Farm Road', v('was renamed', 'rename'), 'Main Road, although it kept the same route'] }
+      ]
+    },
+    body2: {
+      area: 'the southern section of the map',
+      contrast: 'whereas',
+      first: ['the barn', v('was replaced', 'replace'), BY, f('more housing'), ',', f('the farmhouse'), v('was demolished', 'demolish'), 'to make way for', f('a car park')],
+      more: [
+        { starter: 'Interestingly', pieces: ['this housing', v('was extended', 'extend'), 'onto part of the old farmhouse site'] },
+        { starter: 'Similarly', pieces: ['the farm track in the southeast corner', v('was turned', 'turn'), INTO, 'a lake, directly below the new park'] }
+      ]
+    }
   }),
   buildMapExercise({
     id: 'gb-sports-centre',
     promptId: 'map-sports-centre',
-    placePhrase: 'a sports centre',
-    from: '2005',
-    to: '2025',
-    introFocus: 'key changes to sports facilities and visitor services',
-    addition: 'an indoor pool, a gym and a café',
-    demolition: 'the outdoor tennis courts',
-    transformation: 'the south car park edge into a gym and café',
-    body1Area: 'the western part of the map',
-    body2Area: 'the eastern section of the map',
-    body1Contrast: 'while',
-    body1ChangedSubject: 'the outdoor tennis courts',
-    body1ChangedPlural: true,
-    body1ChangeVerb: 'replaced',
-    body1ChangeInto: 'an indoor swimming pool',
-    body1UnchangedSubject: 'the main hall',
-    body1UnchangedPlace: 'the northern part',
-    body1Starter: 'Interestingly',
-    body1Extra: 'changing rooms have been constructed beside the pool for swimmers',
-    body2Contrast: 'although',
-    body2ChangedSubject: 'part of the car park',
-    body2ChangedPlural: false,
-    body2ChangedPlace: 'the southern part',
-    body2ChangeVerb: 'transformed',
-    body2ChangeInto: 'a gym',
-    body2OtherSubject: 'the car-park edge',
-    body2OtherPlace: 'the south',
-    body2OtherVerb: 'transformed',
-    body2OtherInto: 'a café',
-    body2Starter: 'Surprisingly',
-    body2Extra: 'the gym has been constructed on the former parking edge near the hall'
+    tense: 'past',
+    intro: { place: 'a sports centre', from: '2005', to: '2025' },
+    added: 'a gym and a café',
+    second: ['replacement', 'the tennis courts by an indoor pool'],
+    third: ['removal', 'the car park'],
+    body1: {
+      area: 'the northern part of the map',
+      contrast: 'while',
+      first: ['the outdoor tennis courts', v('were replaced', 'replace'), BY, f('an indoor pool'), ',', f('the main hall'), v('was reduced', 'reduce'), 'in size'],
+      more: [
+        { starter: 'Interestingly', pieces: ['the pool', v('was extended', 'extend'), 'onto the eastern part of the former main hall'] },
+        { starter: 'It is interesting to note that', pieces: ['the pool', v('became', 'become'), 'the same size as the main hall'] }
+      ]
+    },
+    body2: {
+      area: 'the southern section of the map',
+      contrast: 'whereas',
+      first: ['the car park', v('was replaced', 'replace'), BY, f('a gym and a café'), ',', f('the changing rooms'), v('were made', 'make'), 'smaller'],
+      more: [
+        {
+          starter: 'Interestingly',
+          pieces: ['the gym', v('was built', 'build'), 'between the changing rooms and the café, partly on the old changing room area']
+        },
+        { starter: 'Surprisingly', pieces: ['no new car park', v('was built', 'build'), 'anywhere on the site'] }
+      ]
+    }
   }),
   buildMapExercise({
     id: 'gb-university-campus',
     promptId: 'map-university-campus',
-    placePhrase: 'part of a university campus',
-    from: '2000',
-    to: '2020',
-    introFocus: 'key changes to buildings, open space and student facilities',
-    addition: 'student flats, a research lab and a bike shelter',
-    demolition: 'the open grass area',
-    transformation: 'the canteen into a student hub',
-    body1Area: 'the northern part of the map',
-    body2Area: 'the southern section of the map',
-    body1Contrast: 'while',
-    body1ChangedSubject: 'the open grass area',
-    body1ChangedPlural: false,
-    body1ChangeVerb: 'replaced',
-    body1ChangeInto: 'student flats',
-    body1UnchangedSubject: 'the lecture hall',
-    body1UnchangedPlace: 'the northwest',
-    body1Starter: 'Interestingly',
-    body1Extra: 'a research lab has been constructed beside the flats for science students',
-    body2Contrast: 'whereas',
-    body2ChangedSubject: 'the canteen',
-    body2ChangedPlural: false,
-    body2ChangedPlace: 'the southern part',
-    body2ChangeVerb: 'repurposed',
-    body2ChangeInto: 'a student hub',
-    body2OtherSubject: 'the car park',
-    body2OtherPlace: 'the south',
-    body2OtherVerb: 'replaced',
-    body2OtherInto: 'a bike shelter',
-    body2Starter: 'On the other hand',
-    body2Extra: 'the bike shelter has been built on the former parking site near the hub'
+    tense: 'past',
+    intro: { place: 'part of a university campus', from: '2000', to: '2020' },
+    added: 'student flats and a research lab',
+    second: ['replacement', 'the car park by a bike shelter'],
+    third: ['expansion', 'the canteen into a student hub'],
+    body1: {
+      area: 'the northern part of the map',
+      contrast: 'while',
+      first: [
+        'the open space',
+        v('was replaced', 'replace'),
+        BY,
+        f('student flats and a research lab'),
+        ',',
+        f('the lecture hall'),
+        v('was reduced', 'reduce'),
+        'in size'
+      ],
+      more: [
+        { starter: 'Interestingly', pieces: ['the flats', v('were built', 'build'), 'partly on the eastern side of the old lecture hall'] },
+        { starter: 'It is interesting to note that', pieces: ['the research lab', v('was placed', 'place'), 'in the northeast corner, next to the flats'] }
+      ]
+    },
+    body2: {
+      area: 'the southern section of the map',
+      contrast: 'whereas',
+      first: ['the canteen', v('was expanded', 'expand'), INTO, f('a larger student hub'), ',', f('the car park'), v('was replaced', 'replace'), BY, f('a bike shelter')],
+      more: [
+        { starter: 'However', pieces: ['the library', v('remained', 'remain'), 'between these two buildings, although it was moved slightly to the east'] },
+        { starter: 'Surprisingly', pieces: ['the student hub', v('became', 'become'), 'the largest building on this part of the campus'] }
+      ]
+    }
   }),
   buildMapExercise({
     id: 'gb-seaside-village',
     promptId: 'map-seaside-village',
-    placePhrase: 'a seaside village',
-    from: '1980',
-    to: 'today',
-    introFocus: 'key changes along the waterfront and inland housing areas',
-    addition: 'a hotel, restaurants, holiday apartments and a new promenade',
-    demolition: 'the fishing docks and some older houses',
-    transformation: 'many houses into modern holiday apartments',
-    body1Area: 'the western part of the map',
-    body2Area: 'the eastern side of the map',
-    body1Contrast: 'while',
-    body1ChangedSubject: 'the fishing docks',
-    body1ChangedPlural: true,
-    body1ChangeVerb: 'replaced',
-    body1ChangeInto: 'restaurants and a promenade',
-    body1UnchangedSubject: 'the beach',
-    body1UnchangedPlace: 'the coastal edge',
-    body1Starter: 'Interestingly',
-    body1Extra: 'a large hotel has been constructed beside the waterfront for visiting tourists',
-    body2Contrast: 'although',
-    body2ChangedSubject: 'many houses',
-    body2ChangedPlural: true,
-    body2ChangedPlace: 'the inland side',
-    body2ChangeVerb: 'transformed',
-    body2ChangeInto: 'holiday apartments',
-    body2OtherSubject: 'a shop',
-    body2OtherPlace: 'the village centre',
-    body2OtherVerb: 'repurposed',
-    body2OtherInto: 'a restaurant',
-    body2Starter: 'Surprisingly',
-    body2Extra: 'the new promenade has also been added along the former docks for public walking access'
+    tense: 'perfect',
+    intro: { place: 'a seaside village', from: '1980', to: 'today' },
+    added: 'a hotel and holiday apartments',
+    second: ['relocation', 'the shop'],
+    third: ['replacement', 'the fishing docks by restaurants and a promenade'],
+    body1: {
+      area: 'the northern part of the map',
+      contrast: 'while',
+      first: ['the houses', v('have been turned', 'turn'), INTO, f('holiday apartments'), ',', f('the old shop'), v('has been replaced', 'replace'), BY, f('a hotel')],
+      more: [
+        { starter: 'Interestingly', pieces: ['a new shop', v('has been built', 'build'), 'further east, in the northeast corner'] },
+        { starter: 'However', pieces: ['the holiday apartments', v('have been limited', 'limit'), 'to a smaller area than the original houses'] }
+      ]
+    },
+    body2: {
+      area: 'the southern section of the map',
+      contrast: 'whereas',
+      first: [
+        'the fishing docks',
+        v('have been transformed', 'transform'),
+        INTO,
+        f('restaurants and a promenade'),
+        ',',
+        f('the beach'),
+        v('has been reduced', 'reduce'),
+        'slightly in size'
+      ],
+      more: [
+        {
+          starter: 'Interestingly',
+          pieces: ['the restaurants', v('have been built', 'build'), 'on the western part of the old docks, with the promenade to their east']
+        },
+        { starter: 'It is interesting to note that', pieces: ['a tree', v('has been planted', 'plant'), 'on the new promenade'] },
+        { starter: 'However', pieces: ['the sea', v('has remained', 'remain'), UNCHANGED] }
+      ]
+    }
   }),
   buildMapExercise({
     id: 'gb-shopping-mall',
     promptId: 'map-shopping-mall',
-    placePhrase: 'a shopping mall',
-    from: '2012',
-    to: '2024',
-    introFocus: 'key changes to retail floors and parking facilities',
-    addition: 'a cinema, food court and roof garden',
-    demolition: 'most of the outdoor car park',
-    transformation: 'open parking into a multi-storey car park',
-    body1Area: 'the northern part of the map',
-    body2Area: 'the southern section of the map',
-    body1Contrast: 'while',
-    body1ChangedSubject: 'part of the retail floor',
-    body1ChangedPlural: false,
-    body1ChangeVerb: 'repurposed',
-    body1ChangeInto: 'a cinema',
-    body1UnchangedSubject: 'the department store',
-    body1UnchangedPlace: 'the northern part',
-    body1Starter: 'Interestingly',
-    body1Extra: 'a food court has been added inside the shopping mall for shoppers',
-    body2Contrast: 'whereas',
-    body2ChangedSubject: 'the outdoor car park',
-    body2ChangedPlural: false,
-    body2ChangedPlace: 'the southern part',
-    body2ChangeVerb: 'transformed',
-    body2ChangeInto: 'a multi-storey car park',
-    body2OtherSubject: 'the top level',
-    body2OtherPlace: 'the roof',
-    body2OtherVerb: 'transformed',
-    body2OtherInto: 'a roof garden',
-    body2Starter: 'However',
-    body2Extra: 'a smaller outdoor parking strip has remained beside the new multi-storey building'
+    tense: 'past',
+    intro: { place: 'a shopping mall', from: '2012', to: '2024' },
+    added: 'a cinema and a food court',
+    second: ['reduction', 'the outdoor car park'],
+    third: ['construction', 'a multi-storey car park'],
+    body1: {
+      area: 'the northern part of the map',
+      contrast: 'while',
+      first: ['part of the retail area', v('was replaced', 'replace'), BY, f('a cinema'), ',', f('the department store'), v('was reduced', 'reduce'), 'in size'],
+      more: [
+        { starter: 'Similarly', pieces: ['the remaining retail stores', v('were made', 'make'), 'smaller'] },
+        { starter: 'Interestingly', pieces: ['the cinema', v('was placed', 'place'), 'between the retail stores and the department store'] }
+      ]
+    },
+    body2: {
+      area: 'the southern section of the map',
+      contrast: 'whereas',
+      first: [
+        'the eastern end of the outdoor car park',
+        v('was replaced', 'replace'),
+        BY,
+        f('a multi-storey car park'),
+        ',',
+        f('the northern part of it'),
+        v('was transformed', 'transform'),
+        INTO,
+        f('a food court and a roof garden')
+      ],
+      more: [
+        { starter: 'Interestingly', pieces: ['the multi-storey car park', v('was built', 'build'), 'directly below the department store'] },
+        { starter: 'However', pieces: ['a narrow strip of outdoor parking', v('remained', 'remain'), 'below the food court and the roof garden'] }
+      ]
+    }
   }),
   buildMapExercise({
     id: 'gb-train-station',
     promptId: 'map-train-station',
-    placePhrase: 'a train station',
-    from: '2000',
-    to: '2020',
-    introFocus: 'key changes to passenger facilities and station access',
-    addition: 'a main concourse, coffee shops and bike parking',
-    demolition: 'the old ticket hall building',
-    transformation: 'the ticket hall into a modern concourse',
-    body1Area: 'the western part of the map',
-    body2Area: 'the eastern section of the map',
-    body1Contrast: 'while',
-    body1ChangedSubject: 'the old ticket hall',
-    body1ChangedPlural: false,
-    body1ChangeVerb: 'transformed',
-    body1ChangeInto: 'a main concourse',
-    body1UnchangedSubject: 'the waiting room',
-    body1UnchangedPlace: 'the eastern side',
-    body1Starter: 'Interestingly',
-    body1Extra: 'new coffee shops have been added inside the main concourse for passengers',
-    body2Contrast: 'although',
-    body2ChangedSubject: 'an open platform edge',
-    body2ChangedPlural: false,
-    body2ChangedPlace: 'the east',
-    body2ChangeVerb: 'transformed',
-    body2ChangeInto: 'bike parking',
-    body2OtherSubject: 'the entrance area',
-    body2OtherPlace: 'the west',
-    body2OtherVerb: 'replaced',
-    body2OtherInto: 'a wider passenger hall',
-    body2Starter: 'Surprisingly',
-    body2Extra: 'the main platforms have remained unchanged in the southern part of the train station'
+    tense: 'past',
+    intro: { place: 'a train station', from: '2000', to: '2020' },
+    added: 'coffee shops and bike parking',
+    second: ['reduction', 'the waiting room'],
+    third: ['transformation', 'the ticket hall into a main concourse'],
+    body1: {
+      area: 'the northern part of the map',
+      contrast: 'while',
+      first: [
+        'the ticket hall',
+        v('was transformed', 'transform'),
+        INTO,
+        f('a main concourse'),
+        ',',
+        f('the waiting room'),
+        v('was reduced', 'reduce'),
+        'to half of its original size'
+      ],
+      more: [
+        { starter: 'Interestingly', pieces: ['coffee shops', v('were built', 'build'), 'between these two areas, on the western part of the old waiting room'] },
+        { starter: 'It is interesting to note that', pieces: ['the new concourse', v('was', 'be'), 'slightly smaller than the old ticket hall'] }
+      ]
+    },
+    body2: {
+      area: 'the southern section of the map',
+      contrast: 'although',
+      first: [f('the platforms'), v('remained', 'remain'), 'in the same position', ',', 'they', v('were shortened', 'shorten'), 'at the eastern end'],
+      more: [
+        { starter: 'Interestingly', pieces: ['this space', v('was turned', 'turn'), INTO, 'bike parking, directly below the waiting room'] },
+        { starter: 'However', pieces: ['the platforms', v('remained', 'remain'), 'the largest area in the station'] }
+      ]
+    }
   }),
   buildMapExercise({
     id: 'gb-zoo-site',
     promptId: 'map-zoo-site',
-    placePhrase: 'a zoo',
-    from: '1990',
-    to: '2015',
-    introFocus: 'key changes to animal habitats and visitor facilities across the site',
-    addition: 'a visitor centre, café and larger habitats',
-    demolition: 'the small animal cages',
-    transformation: 'open yards into safari and wetland habitats',
-    body1Area: 'the northern part of the map',
-    body2Area: 'the southern section of the map',
-    body1Contrast: 'while',
-    body1ChangedSubject: 'the small cages',
-    body1ChangedPlural: true,
-    body1ChangeVerb: 'replaced',
-    body1ChangeInto: 'safari habitats',
-    body1UnchangedSubject: 'the northern trees',
-    body1UnchangedPlace: 'the north edge',
-    body1Starter: 'Interestingly',
-    body1Extra: 'a visitor centre has been constructed at the main entrance for zoo guests',
-    body2Contrast: 'whereas',
-    body2ChangedSubject: 'the open yards',
-    body2ChangedPlural: true,
-    body2ChangedPlace: 'the southern part',
-    body2ChangeVerb: 'transformed',
-    body2ChangeInto: 'wetland habitats',
-    body2OtherSubject: 'the bird house',
-    body2OtherPlace: 'the east',
-    body2OtherVerb: 'repurposed',
-    body2OtherInto: 'a larger aviary',
-    body2Starter: 'On the other hand',
-    body2Extra: 'a café has also been added beside the new visitor centre for visitors'
+    tense: 'past',
+    intro: { place: 'a zoo', from: '1990', to: '2015' },
+    added: 'a visitor centre and a café',
+    second: ['demolition', 'the small cages'],
+    third: ['transformation', 'the open yards into safari and wetland habitats'],
+    body1: {
+      area: 'the northern part of the map',
+      contrast: 'while',
+      first: ['the entrance area', v('was turned', 'turn'), INTO, f('a visitor centre'), ',', f('the small cages'), v('were replaced', 'replace'), BY, f('a café')],
+      more: [
+        { starter: 'Similarly', pieces: ['the bird house', v('was expanded', 'expand'), INTO, 'a larger aviary'] },
+        { starter: 'Interestingly', pieces: ['this aviary', v('was extended', 'extend'), 'westwards onto part of the old cage area'] }
+      ]
+    },
+    body2: {
+      area: 'the southern section of the map',
+      contrast: 'whereas',
+      first: [
+        'the western part of the open yards',
+        v('was transformed', 'transform'),
+        INTO,
+        f('a safari habitat'),
+        ',',
+        f('the eastern part'),
+        v('was turned', 'turn'),
+        INTO,
+        f('a wetland habitat')
+      ],
+      more: [
+        { starter: 'Interestingly', pieces: ['both habitats', v('were extended', 'extend'), 'further north than the old yards'] },
+        { starter: 'It is interesting to note that', pieces: ['the number of trees in this area', v('rose', 'rise'), 'from three to four'] }
+      ]
+    }
   }),
   buildMapExercise({
     id: 'gb-factory-site',
     promptId: 'map-factory-site',
-    placePhrase: 'a factory site',
-    from: '2005',
-    to: '2022',
-    introFocus: 'key changes after industrial conversion into creative housing',
-    addition: 'loft apartments, art studios and a riverside walkway',
-    demolition: 'the old loading bay',
-    transformation: 'factory buildings into loft apartments and studios',
-    body1Area: 'the western part of the map',
-    body2Area: 'the eastern side of the map',
-    body1Contrast: 'while',
-    body1ChangedSubject: 'the factory and warehouse',
-    body1ChangedPlural: true,
-    body1ChangeVerb: 'transformed',
-    body1ChangeInto: 'loft apartments and art studios',
-    body1UnchangedSubject: 'the riverside edge',
-    body1UnchangedPlace: 'the east',
-    body1Starter: 'Interestingly',
-    body1Extra: 'a small café has been added near the river beside the new walkway',
-    body2Contrast: 'although',
-    body2ChangedSubject: 'the loading bay',
-    body2ChangedPlural: false,
-    body2ChangedPlace: 'the waterfront',
-    body2ChangeVerb: 'replaced',
-    body2ChangeInto: 'a riverside walkway',
-    body2OtherSubject: 'an empty riverside plot',
-    body2OtherPlace: 'the same area',
-    body2OtherVerb: 'transformed',
-    body2OtherInto: 'a shop',
-    body2Starter: 'However',
-    body2Extra: 'the riverside walkway has been built along the former loading bay for pedestrians'
+    tense: 'past',
+    intro: { place: 'a factory site', from: '2005', to: '2022' },
+    added: 'a café and shop',
+    second: ['conversion', 'the factory and warehouse into loft apartments and art studios'],
+    third: ['transformation', 'the loading bay into a riverside walkway'],
+    body1: {
+      area: 'the northern part of the map',
+      contrast: 'while',
+      first: ['the factory building', v('was converted', 'convert'), INTO, f('loft apartments'), ',', f('the warehouse'), v('was replaced', 'replace'), BY, f('art studios')],
+      more: [
+        {
+          starter: 'Interestingly',
+          pieces: ['a café with a shop', v('was added', 'add'), 'in the northeast corner, on the eastern part of the old warehouse site']
+        },
+        { starter: 'However', pieces: ['the loft apartments', v('took', 'take'), 'up less space than the old factory building'] }
+      ]
+    },
+    body2: {
+      area: 'the southern section of the map',
+      contrast: 'although',
+      first: [f('the river'), v('remained', 'remain'), 'in the same place', ',', 'the loading bay', v('was transformed', 'transform'), INTO, f('a riverside walkway')],
+      more: [
+        { starter: 'Interestingly', pieces: ['three trees', v('were planted', 'plant'), 'along the length of the new walkway'] },
+        { starter: 'However', pieces: ['the walkway', v('was', 'be'), 'narrower than the old loading bay'] }
+      ]
+    }
   }),
   buildMapExercise({
     id: 'gb-community-centre',
     promptId: 'map-community-centre',
-    placePhrase: 'a community centre',
-    from: '1998',
-    to: 'today',
-    introFocus: 'key changes to community facilities and outdoor spaces',
-    addition: 'a youth club and outdoor playground',
-    demolition: 'the old storage room layout inside',
-    transformation: 'storage into a multipurpose hall',
-    body1Area: 'the northern part of the map',
-    body2Area: 'the southern section of the map',
-    body1Contrast: 'while',
-    body1ChangedSubject: 'the former storage room',
-    body1ChangedPlural: false,
-    body1ChangeVerb: 'transformed',
-    body1ChangeInto: 'a multipurpose hall',
-    body1UnchangedSubject: 'the main hall',
-    body1UnchangedPlace: 'the northern part',
-    body1Starter: 'Interestingly',
-    body1Extra: 'a new youth club has been added beside the main hall for local teenagers',
-    body2Contrast: 'whereas',
-    body2ChangedSubject: 'the open yard',
-    body2ChangedPlural: false,
-    body2ChangedPlace: 'the southern part',
-    body2ChangeVerb: 'transformed',
-    body2ChangeInto: 'an outdoor playground',
-    body2OtherSubject: 'the car park',
-    body2OtherPlace: 'the east',
-    body2OtherVerb: 'replaced',
-    body2OtherInto: 'a smaller parking strip',
-    body2Starter: 'Surprisingly',
-    body2Extra: 'the outdoor playground has been built on the former open yard for local children'
+    tense: 'perfect',
+    intro: { place: 'a community centre', from: '1998', to: 'today' },
+    added: 'a youth club and a playground',
+    second: ['reduction', 'the car park'],
+    third: ['transformation', 'the storage room into a multipurpose hall'],
+    body1: {
+      area: 'the northern part of the map',
+      contrast: 'while',
+      first: [
+        'the western part of the office',
+        v('has been replaced', 'replace'),
+        BY,
+        f('a youth club'),
+        ',',
+        f('the main hall'),
+        v('has been reduced', 'reduce'),
+        'in size'
+      ],
+      more: [
+        { starter: 'Similarly', pieces: ['the office', v('has been reduced', 'reduce'), 'to a smaller room in the northeast corner'] },
+        { starter: 'It is interesting to note that', pieces: ['the youth club', v('has been built', 'build'), 'between the main hall and the office'] }
+      ]
+    },
+    body2: {
+      area: 'the southern section of the map',
+      contrast: 'whereas',
+      first: [
+        'the storage room',
+        v('has been transformed', 'transform'),
+        INTO,
+        f('a multipurpose hall'),
+        ',',
+        f('the western part of the car park'),
+        v('has been replaced', 'replace'),
+        BY,
+        f('a playground')
+      ],
+      more: [
+        { starter: 'However', pieces: ['a smaller car park', v('has remained', 'remain'), 'in the southeast corner'] },
+        { starter: 'Interestingly', pieces: ['the multipurpose hall', v('has been made', 'make'), 'slightly smaller than the old storage room'] }
+      ]
+    }
   })
 ].map(quizMapArticles)

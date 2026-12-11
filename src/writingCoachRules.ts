@@ -153,7 +153,7 @@ export const WRITING_COACH_RULES: CoachRule[] = [
     stepsTh: [
       'Pie chart / Map: Body 1 = "Starting with …" · Body 2 = "In terms of …"',
       'Map: Body 1 พูดถึงฝั่ง northern หรือ western · Body 2 พูดถึงฝั่ง eastern หรือ southern',
-      'กราฟตามปี: ใส่ปีจริงจากกราฟทุกครั้ง เช่น "Starting in 2014 at 18% …"',
+      'กราฟตามปี: Body 1 = "Starting in ปี, at ตัวเลข, …" · Body 2 = "From ปี onwards, …" (ใส่ปีจริงจากกราฟทุกครั้ง)',
       'ประโยคที่ 2 เป็นต้นไป ต้องขึ้นต้นด้วย linking word (ดูกฎถัดไป)'
     ],
     task1: [
@@ -402,7 +402,7 @@ export const WRITING_COACH_RULES: CoachRule[] = [
         noteTh: 'that of = จำนวนผู้เข้าชมของ …'
       },
       {
-        en: 'Whereas online learning stood at 18% in 2014, that of in-person classes began at 82%.',
+        en: 'Starting in 2014, at 82%, the figure for in-person classes was much higher than that of online learning, which stood at only 18%.',
         mark: 'that of',
         noteTh: 'that of = the figure of … ไม่ต้องพูดซ้ำ'
       },

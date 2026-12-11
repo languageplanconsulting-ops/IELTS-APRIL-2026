@@ -30,12 +30,39 @@ const forbiddenTiming = [
   /at the start of (?:the|this) (?:given )?period/i
 ]
 
+// The course study sheets teach "S + V, while/whereas S + V" and "before/after + V-ing"
+// (Line Graph / Bar chart / Map sheets), so those are allowed in bodies.
 const forbiddenComplexStructures = [
   /,\s+with\s+[^,.]{0,100}\b[\p{L}]+ing\b/giu,
-  /,\s+(?:while|whereas|although)\b/gi,
   /\bso that\b/gi,
-  /\bbefore\s+[\p{L}]+ing\b/giu,
   /;\s*/g
+]
+
+/**
+ * Filler the teacher rejected (Dec 2026): not taught in the course, no chart data.
+ * Applies to timeline / snapshot / mixed / map essays (process diagrams excluded).
+ */
+const forbiddenFillerPhrases = [
+  /revealing a substantial initial difference/i,
+  /narrowing the gap between the figures/i,
+  /recording its strongest result/i,
+  /over the same interval/i,
+  /at its lowest recorded level/i,
+  /confirming the marked contrast/i,
+  /focusing on key changes/i,
+  /replaced into/i,
+  /smallest in share/i,
+  /placing it ahead of every other category/i,
+  /the most prominent result/i,
+  /illustrates the considerable gap/i,
+  /occupied the middle positions/i,
+  /none matched the result/i,
+  /least significant result/i,
+  /the highest figure shown/i,
+  /this (?:ranking|pattern|distinction) remained clear/i,
+  /\bMeanwhile\b/,
+  /included in the data/i,
+  /contrasting with that of/i
 ]
 
 /**
@@ -50,7 +77,8 @@ const APPROVED_BODY_TRANSITIONS = [
   'Similarly',
   'Interestingly',
   'Surprisingly',
-  'It is interesting to note that'
+  'It is interesting to note that',
+  'It is noticeable that'
 ]
 
 const splitSentences = (text: string): string[] =>
@@ -93,44 +121,45 @@ const forbiddenIntroReportingVerb = /\b(?:illustrat(?:e|es|ed|ing)|show(?:s|ed|i
 const forbiddenIntroFillerClause = /,\s*[a-z]+ing\b[^.]*$/i
 const snapshotOverviewByPrompt: Record<string, string> = {
   'snapshot-vietnam-us-exports':
-    'Overall, it can be clearly observed that coffee was the largest share of Vietnam’s exports to the US, while aircraft parts were the largest share of US exports to Vietnam.',
+    'Overall, it can be clearly observed that coffee accounted for the largest proportion of Vietnam’s exports to the US, while aircraft parts made up the largest proportion of US exports to Vietnam.',
   'snapshot-uk-thailand-spending':
-    'Overall, it can be clearly observed that housing in the UK was the largest category, while healthcare in Thailand was the smallest in share.',
+    'Overall, it can be clearly observed that housing in the UK accounted for the largest proportion of household spending, while healthcare in Thailand accounted for the smallest.',
   'snapshot-germany-australia-energy':
     'Overall, it can be clearly observed that renewable energy made up the largest share in Germany, while coal accounted for the largest share in Australia.',
   'snapshot-universities-table':
-    'Overall, it can be clearly observed that Oxford’s research output was the largest, while Chulalongkorn’s was the smallest in share.',
+    'Overall, it can be clearly observed that Oxford had the highest research output, while Chulalongkorn recorded the lowest figure for every indicator.',
   'snapshot-household-waste':
-    'Overall, it can be clearly observed that non-recycled waste was the largest share in 2008, while recycled waste was the largest share in 2018.',
+    'Overall, it can be clearly observed that non-recycled waste accounted for the largest proportion in 2008, whereas recycled waste made up the majority in 2018.',
   'snapshot-museum-visitors':
-    'Overall, it can be clearly observed that the British Museum had the largest figure, while the Science Museum was the smallest in share.',
-  'snapshot-phone-brands': 'Overall, it can be clearly observed that Apple was the largest, while Oppo was the smallest in share.',
+    'Overall, it can be clearly observed that the British Museum had the most visitors, while the Science Museum had the fewest.',
+  'snapshot-phone-brands':
+    'Overall, it can be clearly observed that Apple accounted for the largest proportion of the market, while Oppo made up the smallest.',
   'snapshot-student-majors':
-    'Overall, it can be clearly observed that engineering in South Korea was the largest, while education in South Korea was the smallest in share.',
+    'Overall, it can be clearly observed that business was the most popular major in Japan, while engineering attracted the largest proportion of students in South Korea.',
   'snapshot-commute-modes':
-    'Overall, it can be clearly observed that public transport in Singapore was the largest in the first chart, while private cars in Bangkok were the largest in the second chart.',
+    'Overall, it can be clearly observed that public transport accounted for the largest proportion of workers in Singapore, whereas private cars made up the largest proportion in Bangkok.',
   'snapshot-hotel-ratings':
-    'Overall, it can be clearly observed that Hotel Orchid for location was the largest, while Budget Inn for cleanliness was the smallest in share.',
+    'Overall, it can be clearly observed that Hotel Orchid received the highest score for location, while Budget Inn received the lowest scores in almost every category.',
   'snapshot-water-use':
-    'Overall, it can be clearly observed that agriculture in Australia was the largest, while energy use in Australia was the smallest in share.',
+    'Overall, it can be clearly observed that agriculture accounted for the largest proportion of water use in Australia, whereas industry made up the largest proportion in Canada.',
   'snapshot-food-delivery-apps':
-    'Overall, it can be clearly observed that GrabFood was the largest, while other identified apps were the smallest in share.',
+    'Overall, it can be clearly observed that GrabFood accounted for the largest proportion of orders, while other apps made up the smallest.',
   'snapshot-device-ownership':
-    'Overall, it can be clearly observed that smartphones in Sweden were the largest, while smartwatches in Italy were the smallest in share.',
+    'Overall, it can be clearly observed that smartphones were the most commonly owned device in both Sweden and Italy, while smartwatches were the least common in both countries.',
   'snapshot-energy-bills':
-    'Overall, it can be clearly observed that electricity in France was the largest in the first chart, while heating in Poland was the largest in the second chart.',
+    'Overall, it can be clearly observed that electricity accounted for the largest proportion of energy bills in France, whereas heating made up the largest proportion in Poland.',
   'snapshot-airport-scores':
-    'Overall, it can be clearly observed that Changi for cleanliness was the largest, while City West for security was the smallest in share.',
+    'Overall, it can be clearly observed that Changi received the highest scores in every category, while City West received the lowest.',
   'snapshot-study-hours':
-    'Overall, it can be clearly observed that mathematics in Mexico was the largest, while arts in Mexico was the smallest in share.'
+    'Overall, it can be clearly observed that languages took up the most study time in Finland, whereas mathematics took up the most in Mexico.'
 }
 const pieBodyOpenings: Record<string, [string, string]> = {
   'snapshot-vietnam-us-exports': ['Starting with Vietnam’s exports to the US,', 'In terms of US exports to Vietnam,'],
   'snapshot-germany-australia-energy': ['Starting with Germany,', 'In terms of Australia,'],
   'snapshot-household-waste': ['Starting with 2008,', 'In terms of 2018,'],
-  'snapshot-phone-brands': ['Starting with the leading brand,', 'In terms of the remaining brands,'],
+  'snapshot-phone-brands': ['Starting with the two leading brands,', 'In terms of the smaller brands,'],
   'snapshot-commute-modes': ['Starting with Singapore,', 'In terms of Bangkok,'],
-  'snapshot-food-delivery-apps': ['Starting with the leading app,', 'In terms of the remaining apps,'],
+  'snapshot-food-delivery-apps': ['Starting with the two leading apps,', 'In terms of the smaller apps,'],
   'snapshot-energy-bills': ['Starting with France,', 'In terms of Poland,']
 }
 
@@ -248,6 +277,32 @@ for (const prompt of prompts) {
 
   if (prompt.kind === 'timeline' || prompt.kind === 'snapshot' || prompt.kind === 'map') {
     validateBodyTransitions(prompt.id, paragraphs, failures)
+  }
+
+  if (prompt.kind !== 'process') {
+    for (const pattern of forbiddenFillerPhrases) {
+      const hit = essay.match(pattern)?.[0]
+      if (hit) failures.push(`${prompt.id}: filler not taught in the course “${hit}”`)
+    }
+  }
+
+  if (prompt.kind === 'timeline') {
+    // Course Line Graph sheet: Body 1 "Starting in [year], …", Body 2 "From [year] onwards, …".
+    const body1 = paragraphs.find((paragraph) => paragraph.role === 'body1')?.text ?? ''
+    const body2 = paragraphs.find((paragraph) => paragraph.role === 'body2')?.text ?? ''
+    if (!/^Starting in \d{4}, at /.test(body1)) {
+      failures.push(`${prompt.id}: timeline Body 1 must begin “Starting in [year], at [number], …”`)
+    }
+    if (!/^From \d{4} onwards, /.test(body2)) {
+      failures.push(`${prompt.id}: timeline Body 2 must begin “From [year] onwards, …”`)
+    }
+  }
+
+  if (prompt.kind === 'snapshot') {
+    const body1 = paragraphs.find((paragraph) => paragraph.role === 'body1')?.text ?? ''
+    const body2 = paragraphs.find((paragraph) => paragraph.role === 'body2')?.text ?? ''
+    if (!/^Starting with /.test(body1)) failures.push(`${prompt.id}: Body 1 must begin “Starting with …”`)
+    if (!/^In terms of /.test(body2)) failures.push(`${prompt.id}: Body 2 must begin “In terms of …”`)
   }
 
   if (prompt.kind === 'timeline') {

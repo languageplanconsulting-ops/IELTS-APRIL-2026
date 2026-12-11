@@ -6,13 +6,24 @@ These are the teacher's rules for every Academic Task 1 model essay and guided
 builder. They are enforced by `npm run verify:task1`, which runs as part of
 `npm run build`. If a rule and the code disagree, the rule wins — fix the code.
 
+Source of truth (Dec 2026): the study sheets of the teacher's Thinkific course
+"IELTS ACADEMIC WRITING - INTENSIVE" (`ielts-writing-5`, language-plan.com).
+The app uses the course techniques "100% no less no more": no sentence the
+course does not teach, and no sentence without real chart data.
+
 ### Body paragraphs: sentence-opening transitions
 
 Applies to **timeline**, **no-timeline / snapshot**, and **map** prompts.
 
 1. The **first** sentence of each body paragraph keeps its taught opener:
-   - Pie / Map **Body 1** → `Starting with …`
-   - Pie / Map **Body 2** → `In terms of …`
+   - Timeline **Body 1** → `Starting in [year], at [number], …` (course Line Graph
+     step 4: `…, followed by … at …, respectively.` for 3+ lines; two lines:
+     `the figure for X was higher than that of Y, which stood at …`)
+   - Timeline **Body 2** → `From [year] onwards, …` (`continued to grow and
+     reached a peak at …` / `reached the lowest point at …`)
+   - Pie / bar / table / Map **Body 1** → `Starting with …` (`at [number], X accounted
+     for the highest proportion of …, followed by … at … and …, respectively.`)
+   - Pie / bar / table / Map **Body 2** → `In terms of …`
 2. **Every sentence after the first** must begin with a transition, and only
    from this closed list — nothing else is allowed:
 
@@ -24,6 +35,7 @@ Applies to **timeline**, **no-timeline / snapshot**, and **map** prompts.
    - `Interestingly`
    - `Surprisingly`
    - `It is interesting to note that`
+   - `It is noticeable that` (on the course Line Graph sheet)
 
 Anything outside the list is a violation, including near-misses that have been
 used before: `By contrast`, `By comparison`, `Notably`, `Although …`,
@@ -31,6 +43,20 @@ used before: `By contrast`, `By comparison`, `Notably`, `Although …`,
 or simply starting with the subject (`The remaining …`, `This gap …`, `In 2018, …`).
 
 `process` prompts are out of scope for this rule.
+
+Complex structures the course teaches, allowed inside body sentences:
+`S + V, while/whereas S + V`, `although …`, `which …`, `that of / the figure for`
+(referencing), `after/before + V-ing`, `, respectively`.
+
+**Banned filler** (rejected by the teacher; `forbiddenFillerPhrases` in the
+validator): `revealing a substantial initial difference`, `narrowing the gap
+between the figures`, `recording its strongest result`, `over the same interval`,
+`at its lowest recorded level`, `confirming the marked contrast`, `focusing on key
+changes`, `replaced into` (→ `replaced by`), `smallest in share`, `placing it ahead
+of every other category`, `the most prominent result`, `illustrates the
+considerable gap`, `occupied the middle positions`, `none matched the result`,
+`this ranking/pattern remained clear`, `Meanwhile`. Every body sentence must carry
+a real number or a real chart fact. Line graphs never use crossing/overtaking.
 
 ### Overview
 
@@ -40,8 +66,13 @@ Every Overview — all prompt kinds — is exactly one sentence opening with:
 Overall, it can be clearly observed that …
 ```
 
-No-timeline overviews then use `…, while …` mid-sentence to join the two
-features. Never `contrasting with` or `leaving other sources`.
+No-timeline overviews state what is most + what is least (or the main feature
+of each chart) and join them with `…, while/whereas …` mid-sentence, using
+`accounted for / made up the largest proportion`. No numbers. Never `was the
+smallest in share`, `contrasting with` or `leaving other sources`.
+
+Map overviews: `…, various transformations took place, including the addition of
+…, the … of …, and the … of ….` (course Map sheet).
 
 Timeline overviews are exactly this, nothing more:
 
