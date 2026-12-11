@@ -30,7 +30,7 @@
       "destination": "/api/index.mjs"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!(?:grammar|listening|reading|speaking|writing)-course-docs/).*)",
       "destination": "/index.html"
     }
   ]

@@ -58,3 +58,8 @@ scripts/.intensive6to20-pairs/
 # Local scratch cache / Whisper+audio working files (mp3/wav/json) — never commit
 .cache
 .cache/
+
+# Paid course sheets: local reference only, never served or committed (11 Dec 2026).
+course-reference/
+public/*-course-docs/
+migration-notes/thinkific-course-docs.json

@@ -678,43 +678,6 @@ h2 {
   margin-inline-end: 4px;
 }
 
-/* Butter panel with a lemon cap — the same device as the sidebar chapters,
-   reused for supporting material rather than progress. */
-.cwLessonDocs {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: var(--cw-butter);
-  border-radius: var(--cw-r-md);
-  border-top: 4px solid var(--cw-lemon);
-  padding: 12px 14px;
-  font-size: 13px;
-}
-
-.cwLessonDocs b {
-  color: var(--cw-ink);
-  font-size: 14px;
-  letter-spacing: -0.01em;
-}
-
-.cwLessonDocs ul {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cwLessonDocs a {
-  color: var(--cw-accent, #2563eb);
-  text-decoration: none;
-}
-
-.cwLessonDocs a:hover {
-  text-decoration: underline;
-}
-
 .cwLessonActions {
   display: flex;
   flex-wrap: wrap;
@@ -2221,7 +2184,6 @@ li.is-done .cwTodayItem {
 .cwLessonNavBtn,
 .cwTrackCard,
 .cwModal,
-.cwLessonDocs,
 .cwWritingPrompt,
 .cwPendingNote,
 .cwEstimate,

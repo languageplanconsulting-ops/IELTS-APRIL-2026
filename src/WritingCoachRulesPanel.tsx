@@ -5,6 +5,7 @@ import {
   type CoachRule,
   type CoachRuleSelection
 } from './writingCoachRules'
+import { coachRuleSourceLine } from './writingCourseSources'
 
 const highlight = (text: string, mark?: string): ReactNode => {
   if (!mark) return text
@@ -145,6 +146,9 @@ export function WritingCoachRules({
                     )}
                     {other?.length ? <ExampleList task={otherTask} rule={rule} examples={other} /> : null}
                     {rule.avoidTh ? <p className="wgbRuleAvoid">⚠️ {rule.avoidTh}</p> : null}
+                    {coachRuleSourceLine(rule.id, task) ? (
+                      <p className="wgbCoachSource">{coachRuleSourceLine(rule.id, task)}</p>
+                    ) : null}
                   </div>
                 ) : null}
               </div>

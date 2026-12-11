@@ -11,6 +11,18 @@ import {
 } from '../src/writingCoachRules'
 import { BLANK_COACH_TH, STEP_COACH_TH, STEP_COACH_TH_BY_KIND } from '../src/writingGuidedBuilder'
 import { WGB2_BLANK_COACH_TH, WGB2_STEP_COACH_TH } from '../src/writingTask2Builder'
+import {
+  COACH_RULE_LESSONS,
+  TASK1_FOCUS_LESSON,
+  TASK2_FOCUS_LESSON,
+  WRITING_LESSON,
+  coachRuleSourceLine,
+  task1StepLesson,
+  task2StepLesson,
+  writingLessonSource
+} from '../src/writingCourseSources'
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 
 // tsx uses the classic JSX transform for the component file, which expects React in scope.
 ;(globalThis as { React?: unknown }).React = React
@@ -193,5 +205,42 @@ const oneSided = renderToStaticMarkup(
 )
 assert.ok(oneSided.includes('กฎนี้ใช้กับ Task 1 เท่านั้น'), 'A Task 1-only rule says so on a Task 2 page.')
 assert.equal((oneSided.match(/wgbRuleEn/g) || []).length, 3, 'A one-sided rule shows only its own 3 examples.')
+
+// ── "where it's taught": every tip names a real Thinkific lesson + video, never a sheet ──────
+// The course sheets are reference only (course-reference/, gitignored). Tips point to the lesson.
+for (const [name, key] of Object.entries(WRITING_LESSON)) {
+  const source = writingLessonSource(key)
+  assert.ok(source?.chapter && source.video, `WRITING_LESSON.${name} (${key}) is not a lesson in courseLessonSources.json`)
+}
+for (const id of ids) {
+  assert.ok(id in COACH_RULE_LESSONS, `Rule "${id}" has no course lesson in COACH_RULE_LESSONS`)
+  if (id === 'letter-hint') continue
+  const rule = WRITING_COACH_RULE_BY_ID[id]
+  for (const task of [1, 2] as const) {
+    if (!(task === 1 ? rule.task1 : rule.task2)?.length) continue
+    assert.match(coachRuleSourceLine(id, task), /^📺 เรียนในบท .+ · วิดีโอ .+/, `Rule "${id}" Task ${task}: no lesson line`)
+  }
+}
+for (const [focus, key] of [...Object.entries(TASK1_FOCUS_LESSON), ...Object.entries(TASK2_FOCUS_LESSON)]) {
+  if (focus === 'letter-hint') continue
+  assert.ok(key && writingLessonSource(key), `Blank focus "${focus}" has no course lesson`)
+}
+for (const kind of ['timeline', 'snapshot', 'map', 'process', 'mixed'] as const) {
+  for (const role of ['intro', 'overview', 'body1', 'body2'] as const) {
+    assert.ok(writingLessonSource(task1StepLesson({ kind } as never, role)), `Task 1 ${kind}/${role}: no lesson`)
+  }
+}
+for (const type of ['to-what-extent', 'double-question', 'discuss-both-views', 'advantages-disadvantages'] as const) {
+  for (const role of ['intro', 'body1', 'body2', 'body3', 'conclusion'] as const) {
+    assert.ok(writingLessonSource(task2StepLesson(type, role)), `Task 2 ${type}/${role}: no lesson`)
+  }
+}
+// No screen may link to a course sheet again (the PDFs left public/ on 11 Dec 2026).
+const srcDir = path.resolve('src')
+for (const file of readdirSync(srcDir)) {
+  if (!/\.(tsx?|json|css)$/.test(file)) continue
+  const text = readFileSync(path.join(srcDir, file), 'utf8')
+  assert.ok(!/-course-docs\//.test(text), `src/${file} links to a course sheet (*-course-docs/) — name the lesson instead`)
+}
 
 console.log(`Writing coach rules validation passed (${WRITING_COACH_RULES.length} rules).`)
