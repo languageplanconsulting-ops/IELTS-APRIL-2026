@@ -485,19 +485,20 @@ const PART2_FLUENCY_WORD_COUNTS = {
 
 const buildBucketRubricTh = (testMode = 'part2') => `
 ไวยากรณ์ (Grammar)
-Band 9: ใช้ conditionals, perfect tense, past tense ไม่มีข้อผิดพลาด ใช้ subordinating conjunction และถ้าเป็น Part 3 ต้องใช้ passive voice ถูกต้องอย่างน้อย 3 ครั้ง
-Band 8: ใช้ perfect tense และ past tense ใช้ subordinating conjunction ไม่มีข้อผิดพลาด และถ้าเป็น Part 3 ต้องใช้ passive voice ถูกต้องอย่างน้อย 2 ครั้ง
-Band 7.5: ใช้ simple tense ถูกต้องครบ และเริ่มใช้ perfect หรือ past tense ได้ถูกต้องอย่างน้อย 1 ครั้ง ใช้ subordinating conjunction ได้ถูกต้อง อนุโลม grammar mistakes ที่ไม่รบกวนความเข้าใจไม่เกิน 2 ครั้ง และถ้าเป็น Part 3 ต้องใช้ passive voice ถูกต้องอย่างน้อย 1 ครั้ง
+Band 9: ใช้ conditionals, perfect tense, past tense ไม่มีข้อผิดพลาด ใช้ subordinating conjunction
+Band 8: ใช้ perfect tense และ past tense ใช้ subordinating conjunction ไม่มีข้อผิดพลาด
+Band 7.5: ใช้ simple tense ถูกต้องครบ และเริ่มใช้ perfect หรือ past tense ได้ถูกต้องอย่างน้อย 1 ครั้ง ใช้ subordinating conjunction ได้ถูกต้อง อนุโลม grammar mistakes ที่ไม่รบกวนความเข้าใจไม่เกิน 2 ครั้ง
 Band 7: ${
   testMode === 'part2'
     ? 'ใช้ simple tense ได้ถูกต้อง ใช้ subordinating conjunction และอนุโลม grammar mistakes ที่ไม่รบกวนความเข้าใจได้ไม่เกิน 3 ครั้ง'
     : 'ใช้ simple tense ได้ถูกต้อง ใช้ subordinating conjunction ยอมรับผิดพลาดเล็กน้อยไม่เกิน 3 ครั้ง'
-} และถ้าเป็น Part 3 ต้องใช้ passive voice ถูกต้องอย่างน้อย 1 ครั้ง
+}
 Band 6.5: ใช้ simple tense ถูกต้องเป็นส่วนใหญ่ พยายามใช้ subordinating conjunction อย่างน้อย 1 ครั้ง (อาจมีผิดบ้าง) มี grammar error 4-5 ครั้ง แต่ยังเข้าใจได้ตลอด
 Band 6: simple tense ผิดไม่เกิน 3 ครั้ง มี past tense error มี conjunction error หรือไม่ใช้ มี grammar error มากกว่า 5 ครั้ง แต่ยังพอเข้าใจ
 Band 5.5: simple tense ผิดเป็นบางครั้ง ใช้ conjunction ถูกบ้างผิดบ้าง มี grammar error ประมาณ 5 ครั้ง โดยรวมยังเข้าใจได้แต่มีบางจุดที่สะดุด
 Band 5: simple tense ผิด ไม่มี tense shift ที่ถูกต้อง ไม่ใช้หรือใช้ conjunction ผิด มี grammar error มากกว่า 5 ครั้ง และรบกวนความเข้าใจ
 Band 4: เหมือน band 5 และรบกวนความเข้าใจชัดเจน
+Passive voice ไม่ใช่เกณฑ์ของคลาส: ไม่ต้องบังคับใช้ และไม่หักคะแนนถ้าไม่มี (ถ้านักเรียนใช้ถูกก็ถือว่าถูก)
 
 คำศัพท์ (Vocabulary)
 กฎสำคัญ: ความเป็นธรรมชาติ (naturalness) ไม่ใช่เกณฑ์ ให้ตรวจเฉพาะคำที่ผิดจริงเท่านั้น — ใช้คำผิดความหมาย ผิด collocation หรือทำให้เข้าใจไม่ได้ วลีที่ถูกความหมาย เช่น "prefer something more logical" ห้ามนับเป็น error แม้จะมีวลีที่ฟัง native กว่า
@@ -948,7 +949,6 @@ Assessment criteria
 Grammar
 Band 9:
 - Use conditionals
-- Use passive voice more than 5 times
 - Use perfect tense
 - No grammar mistakes whatsoever
 - Use subordinating conjunctions
@@ -957,14 +957,12 @@ Band 9:
 
 Band 8:
 - Use conditionals
-- Use passive voice more than 2 times
 - Use perfect tense
 - No grammar mistakes whatsoever
 - Use subordinating conjunctions
 
 Band 7:
 - Use simple tense (present/past) with no mistakes
-- Use passive voice at least 1 time
 - No more than 3 other grammar mistakes such as plural/singular
 - Use subordinating conjunctions
 
@@ -8541,7 +8539,6 @@ const clipSentence = (value, max = 180) => {
   return text.length > max ? `${text.slice(0, max - 3).trim()}...` : text
 }
 
-const PASSIVE_VOICE_REGEX = /\b(am|is|are|was|were|be|been|being)\s+\w+(?:ed|en|wn|lt|pt|nt)\b/gi
 const CONDITIONAL_REGEX = /\bif\b[^.!?]{0,120}\b(would|could|might|will)\b|\b(would|could|might)\b[^.!?]{0,120}\bif\b/gi
 const PERFECT_TENSE_REGEX = /\b(has|have|had)\s+\w+(?:ed|en|wn|lt|pt|nt)\b/gi
 const SUBORDINATING_REGEX = /\b(although|though|unless|whereas|because|since|while|even though|if)\b/gi
@@ -8549,53 +8546,6 @@ const PREPOSITIONAL_PHRASE_REGEX = /\b(in light of this|on top of that|with rega
 const WHICH_CLAUSE_REGEX = /,\s*which\b/gi
 const REFERENCING_REGEX = /\b(this|that|those|these|such)\b/gi
 const TRANSITION_REGEX = /\b(firstly|first of all|to begin with|however|moreover|in addition|for instance|for example|on the other hand|therefore|as a result|for one thing|besides|overall|meanwhile|on top of that|looking back)\b/gi
-
-const buildPassiveRewrite = (sentence) => {
-  const raw = String(sentence || '').trim().replace(/[.!?]+$/, '')
-  if (!raw) return ''
-  const irregular = {
-    build: 'built',
-    built: 'built',
-    make: 'made',
-    made: 'made',
-    change: 'changed',
-    changed: 'changed',
-    create: 'created',
-    created: 'created',
-    develop: 'developed',
-    developed: 'developed',
-    give: 'given',
-    gave: 'given',
-    take: 'taken',
-    took: 'taken',
-    teach: 'taught',
-    taught: 'taught',
-    use: 'used',
-    used: 'used',
-    help: 'helped',
-    helped: 'helped',
-    cause: 'caused',
-    caused: 'caused',
-    improve: 'improved',
-    improved: 'improved'
-  }
-  const pattern =
-    /^(they|people|someone|we|the government|companies|schools|teachers|parents|many people)\s+([a-z']+)\s+(.+)$/i
-  const match = raw.match(pattern)
-  if (!match) return ''
-  const objectPhrase = String(match[3] || '').trim()
-  const normalizedObject = objectPhrase.replace(/\b(last year|recently|every day|everyday|in school|at school|for students)\b.*$/i, '').trim()
-  if (!normalizedObject) return ''
-  const verb = String(match[2] || '').toLowerCase()
-  const participle =
-    irregular[verb] || (verb.endsWith('ed') ? verb : verb.endsWith('e') ? `${verb}d` : `${verb}ed`)
-  const be = /\b(systems|rules|students|people|skills|changes|lessons|ideas|methods|tools)\b/i.test(normalizedObject)
-    ? 'were'
-    : 'was'
-  const cleanedObject = normalizedObject.replace(/^(the|a|an)\s+/i, (prefix) => prefix.toLowerCase())
-  const capitalizedObject = cleanedObject.charAt(0).toUpperCase() + cleanedObject.slice(1)
-  return `${capitalizedObject} ${be} ${participle}.`
-}
 
 const COHERENCE_REQUIREMENTS = {
   9: [
@@ -8632,9 +8582,6 @@ const getNextBandRequirementBank = ({ criterion, targetBand, testMode }) => {
       : key === 'lexical' && (testMode === 'part1' || testMode === 'part3') && PART13_LEXICAL_REQUIREMENTS[roundedBand]
       ? PART13_LEXICAL_REQUIREMENTS[roundedBand]
       : STANDARD_CHECKLIST_REQUIREMENTS[key]?.[roundedBand] || []
-  if (key === 'grammar' && testMode === 'part3' && PASSIVE_VOICE_PART3_REQUIREMENTS[roundedBand]) {
-    return [...base, PASSIVE_VOICE_PART3_REQUIREMENTS[roundedBand]]
-  }
   // IELTS scores "Fluency and Coherence" as one criterion, but this bank only
   // ever asked about fluency — so coherence was never reported on. Append the
   // coherence requirements so they show up in the criterion that already exists,
@@ -8747,21 +8694,6 @@ const summarizeRequirementProgress = ({ requirement, punctuatedTranscript, quest
       improvedText: shortestAnswer
         ? `ช่วงนี้ยังสั้นไปครับ ลองต่อหลังประโยคนี้ด้วยรายละเอียดเพิ่ม เช่น "${exampleSentence}" P'Doy's tips: ต้องฝึกพูดให้เร็วขึ้น คิดให้เร็วขึ้น โดยเติมรายละเอียดผ่าน explanation หรือ example ครับ และการยกตัวอย่างคือวิธีที่ง่ายที่สุด`
         : `เพิ่มความยาวด้วยโครง answer -> reason -> example ครับ เช่น "${exampleSentence}" P'Doy's tips: ต้องฝึกพูดให้เร็วขึ้น คิดให้เร็วขึ้น โดยเติมรายละเอียด และการยกตัวอย่างคือวิธีที่ง่ายที่สุด`
-    }
-  }
-
-  if (normalizedRequirement.includes('passive voice')) {
-    const count = countPatternHits(fullText, PASSIVE_VOICE_REGEX)
-    const requiredCount = normalizedRequirement.includes('มากกว่า 5') ? 6 : normalizedRequirement.includes('มากกว่า 2') ? 3 : 1
-    const candidate = sentences.find((sentence) => !matchesPattern(sentence, PASSIVE_VOICE_REGEX)) || sentences[0] || ''
-    const rewritten = buildPassiveRewrite(candidate)
-    return {
-      statusThai: `สถานะ: นักเรียนใช้ไป ${count} ครั้ง`,
-      originalText: clipSentence(candidate),
-      improvedText:
-        count >= requiredCount
-          ? `ตอนนี้ requirement ข้อนี้ผ่านแล้วครับ ลองคงความแม่นของ passive voice แบบนี้ต่อไป`
-          : rewritten || `ลองเปลี่ยนประโยคนี้ให้เป็น Passive Voice เพื่อเพิ่ม variation ของ grammar ครับ`
     }
   }
 
@@ -9980,12 +9912,6 @@ const STANDARD_CHECKLIST_REQUIREMENTS = {
   }
 }
 
-const PASSIVE_VOICE_PART3_REQUIREMENTS = {
-  9: 'ใช้ passive voice ได้ถูกต้องอย่างน้อย 3 ครั้ง',
-  8: 'ใช้ passive voice ได้ถูกต้องอย่างน้อย 2 ครั้ง',
-  7: 'ใช้ passive voice ได้ถูกต้องอย่างน้อย 1 ครั้ง'
-}
-
 const PART2_GRAMMAR_REQUIREMENTS = {
   7: [
     'ใช้ simple tense ได้อย่างถูกต้อง',
@@ -10006,7 +9932,6 @@ const FULL_MOCK_WHOLE_CHECKLIST_REQUIREMENTS = {
   grammar: {
     9: [
       'ใช้ประโยคเงื่อนไข (Conditionals / If-clauses) ได้อย่างถูกต้อง',
-      'ใช้โครงสร้างถูกกระทำ (Passive Voice) มากกว่า 5 ครั้ง',
       'ใช้โครงสร้าง Perfect Tense ได้อย่างถูกต้อง',
       'ไม่มีข้อผิดพลาดทางไวยากรณ์เลยแม้แต่น้อย (0 Mistakes)',
       'ใช้คำสันธานเชื่อมประโยคย่อย (Subordinating conjunctions เช่น although, unless, whereas) ได้ถูกต้อง',
@@ -10015,14 +9940,12 @@ const FULL_MOCK_WHOLE_CHECKLIST_REQUIREMENTS = {
     ],
     8: [
       'ใช้ประโยคเงื่อนไข (Conditionals) ได้อย่างถูกต้อง',
-      'ใช้โครงสร้างถูกกระทำ (Passive Voice) มากกว่า 2 ครั้ง',
       'ใช้โครงสร้าง Perfect Tense ได้อย่างถูกต้อง',
       'ไม่มีข้อผิดพลาดทางไวยากรณ์เลย (0 Mistakes)',
       'ใช้คำสันธานเชื่อมประโยคย่อย (Subordinating conjunctions) ได้ถูกต้อง'
     ],
     7: [
       'ใช้โครงสร้างพื้นฐาน (Simple tenses: Present, Past) ได้อย่างแม่นยำและ ไม่มีข้อผิดพลาด',
-      'ใช้โครงสร้างถูกกระทำ (Passive Voice) อย่างน้อย 1 ครั้ง',
       'อนุโลมให้มีข้อผิดพลาดทางไวยากรณ์ย่อยๆ ได้ ไม่เกิน 3 จุด (เช่น ลืมเติม s/es หรือผิดเรื่องเอกพจน์/พหูพจน์)',
       'ใช้คำสันธานเชื่อมประโยคย่อย (Subordinating conjunctions) ได้'
     ],
@@ -10138,10 +10061,7 @@ const buildStandardChecklistTicks = ({
     key === 'lexical' && (testMode === 'part1' || testMode === 'part3') && PART13_LEXICAL_REQUIREMENTS[roundedBand]
       ? PART13_LEXICAL_REQUIREMENTS[roundedBand]
       : STANDARD_CHECKLIST_REQUIREMENTS[key]?.[roundedBand] || []
-  const adjustedItems =
-    key === 'grammar' && testMode === 'part3' && PASSIVE_VOICE_PART3_REQUIREMENTS[roundedBand]
-      ? [...items, PASSIVE_VOICE_PART3_REQUIREMENTS[roundedBand]]
-      : items
+  const adjustedItems = items
   const evidence = []
   if (key === 'fluency') {
     if (testMode === 'part3' || testMode === 'part1') evidence.push(`avgWordsPerQuestion=${avgWordsPerQuestion}`)
