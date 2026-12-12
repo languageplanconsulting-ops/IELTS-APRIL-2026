@@ -27,6 +27,7 @@ import {
   type WritingTask1PracticePrompt
 } from './writingGuideData'
 import { WRITING_RECALL, WRITING_PREDICT, type ExamItem } from './writingExamRecalls'
+import { WritingJourneyHub } from './WritingJourneyHub'
 import { renderPromptChart } from './writingTask1Charts'
 import type {
   WritingEssaySavePayload,
@@ -1503,140 +1504,13 @@ export function WritingGuidePage({
 
       <div className="writingGuideFlowStage">
         {flow.step === 'hub' ? (
-          <div className="writingGuideHubShell">
-            <div className="writingGuideHubIntro">
-              <p className="wlpKicker">IELTS Academic Writing · English Plan Institute</p>
-              <h1 className="writingGuideHubH1">เส้นทางฝึก Writing</h1>
-              <p className="writingGuideHubLead">
-                เริ่มจากข้อสอบล่าสุด หรือไต่ไปฝึก Task 1 / Task 2 ทีละขั้น — คลิกด่านที่อยากเข้า
-              </p>
-              <span className="wlpAccentRule" aria-hidden="true" />
-            </div>
-            {/* Free placement test — same entry point as the reading panel, for
-                anyone who does not yet know which level to start from. */}
-            <a className="placementEntryCard" href="/placement">
-              <span className="placementEntryIcon" aria-hidden="true">🎯</span>
-              <span className="placementEntryText">
-                <strong>ยังไม่รู้ว่าตัวเองอยู่ระดับไหน?</strong>
-                <span>ทำแบบทดสอบวัดระดับฟรี 15–20 นาที ครบทั้ง 4 ทักษะ รู้ผลทันที</span>
-              </span>
-              <span className="placementEntryGo">เริ่มทดสอบ →</span>
-            </a>
-            <div className="wgTicketPathBoard" aria-label="ทางลัด Writing">
-              <div className="wgTicketPath">
-                <div className="wgTicketPathStep is-done" style={{ '--motion-stagger': 0 } as CSSProperties}>
-                  <span className="wgTicketPathNode" aria-hidden="true">✓</span>
-                  <button
-                    type="button"
-                    className="wgTicket"
-                    onClick={() => setFlow({ step: 'latest', filter: 'all' })}
-                  >
-                    <span className="wgTicketStamp wgTicketStamp-yellow" aria-hidden="true">📰</span>
-                    <span className="wgTicketBody">
-                      <span className="wgTicketTitleRow">
-                        <strong>ข้อสอบล่าสุด</strong>
-                        <span className="wgTicketBadge">ใหม่</span>
-                      </span>
-                      <span className="wgTicketSub">โจทย์จริง Task 1 และ Task 2 จากผู้สอบ · อัปเดตทุกสัปดาห์</span>
-                    </span>
-                    <span className="wgTicketGo">เปิดคลัง →</span>
-                  </button>
-                </div>
-                <div className="wgTicketPathStep" style={{ '--motion-stagger': 1 } as CSSProperties}>
-                  <span className="wgTicketPathNode" aria-hidden="true">2</span>
-                  <button
-                    type="button"
-                    className="wgTicket"
-                    onClick={() => setFlow({ step: 'latest', filter: 'task1' })}
-                  >
-                    <span className="wgTicketStamp wgTicketStamp-peach" aria-hidden="true">📈</span>
-                    <span className="wgTicketBody">
-                      <span className="wgTicketTitleRow">
-                        <strong>Task 1 ล่าสุด</strong>
-                        <span className="wgTicketBadge">Task 1</span>
-                      </span>
-                      <span className="wgTicketSub">โจทย์ Task 1 ที่เพิ่งออกสอบจริง</span>
-                    </span>
-                    <span className="wgTicketGo">เปิดคลัง →</span>
-                  </button>
-                </div>
-                <div className="wgTicketPathStep" style={{ '--motion-stagger': 2 } as CSSProperties}>
-                  <span className="wgTicketPathNode" aria-hidden="true">3</span>
-                  <button
-                    type="button"
-                    className="wgTicket"
-                    onClick={() => setFlow({ step: 'latest', filter: 'task2' })}
-                  >
-                    <span className="wgTicketStamp wgTicketStamp-lilac" aria-hidden="true">✍️</span>
-                    <span className="wgTicketBody">
-                      <span className="wgTicketTitleRow">
-                        <strong>Task 2 ล่าสุด</strong>
-                        <span className="wgTicketBadge">Task 2</span>
-                      </span>
-                      <span className="wgTicketSub">โจทย์ Task 2 ที่เพิ่งออกสอบจริง</span>
-                    </span>
-                    <span className="wgTicketGo">เปิดคลัง →</span>
-                  </button>
-                </div>
-                <div className="wgTicketPathStep" style={{ '--motion-stagger': 3 } as CSSProperties}>
-                  <span className="wgTicketPathNode" aria-hidden="true">4</span>
-                  <button
-                    type="button"
-                    className="wgTicket"
-                    onClick={() => setFlow({ step: 'task1-categories' })}
-                  >
-                    <span className="wgTicketStamp wgTicketStamp-blue" aria-hidden="true">📊</span>
-                    <span className="wgTicketBody">
-                      <span className="wgTicketTitleRow">
-                        <strong>แบบฝึกหัด Task 1</strong>
-                        <span className="wgTicketBadge">Practice</span>
-                      </span>
-                      <span className="wgTicketSub">ฝึกเขียนทีละขั้นตอน ตามประเภทกราฟ</span>
-                    </span>
-                    <span className="wgTicketGo">เข้าฝึก →</span>
-                  </button>
-                </div>
-                <div className="wgTicketPathStep" style={{ '--motion-stagger': 4 } as CSSProperties}>
-                  <span className="wgTicketPathNode" aria-hidden="true">5</span>
-                  <button
-                    type="button"
-                    className="wgTicket"
-                    onClick={() => setFlow({ step: 'task2-types' })}
-                  >
-                    <span className="wgTicketStamp wgTicketStamp-ink" aria-hidden="true">🧠</span>
-                    <span className="wgTicketBody">
-                      <span className="wgTicketTitleRow">
-                        <strong>แบบฝึกหัด Task 2</strong>
-                        <span className="wgTicketBadge">Practice</span>
-                      </span>
-                      <span className="wgTicketSub">ประเภทเรียงความ + แนวทางแต่ละแบบ</span>
-                    </span>
-                    <span className="wgTicketGo">เข้าฝึก →</span>
-                  </button>
-                </div>
-                <div className="wgTicketPathStep" style={{ '--motion-stagger': 5 } as CSSProperties}>
-                  <span className="wgTicketPathNode" aria-hidden="true">6</span>
-                  <button
-                    type="button"
-                    className="wgTicket wgTicket-generalTraining"
-                    onClick={() => setFlow({ step: 'gt-home' })}
-                  >
-                    <span className="wgTicketStamp wgTicketStamp-blue" aria-hidden="true">🌍</span>
-                    <span className="wgTicketBody">
-                      <span className="wgTicketTitleRow">
-                        <strong>GENERAL TRAINING WRITING</strong>
-                        <span className="wgTicketBadge">Task 1 + 2</span>
-                      </span>
-                      <span className="wgTicketSub">
-                        Task 1 letters + Task 2 essays · everyday English
-                      </span>
-                    </span>
-                    <span className="wgTicketGo">เข้าฝึก →</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <WritingJourneyHub
+            writingProgress={writingProgress}
+            onOpen={(target) => {
+              setShowHelper(false)
+              setFlow(target)
+            }}
+          />
         ) : null}
 
         {flow.step === 'latest' ? (

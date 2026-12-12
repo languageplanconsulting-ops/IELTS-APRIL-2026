@@ -307,6 +307,72 @@ body.brandLook .studyHome.studyHome .shMore > * {
   border-radius: 16px !important;
 }
 
+/* ================================================================ WRITING start page (.wjHub) */
+body.brandLook .wjHub.wjHub .wjH1 {
+  color: var(--bl-ink) !important;
+  font-weight: 700 !important;
+}
+body.brandLook .wjHub.wjHub .wjGo {
+  background: var(--bl-blue) !important;
+  color: #fff !important;
+  border: 2px solid var(--bl-blue) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+}
+body.brandLook .wjHub.wjHub .wjGo.is-white {
+  background: #fff !important;
+  color: var(--bl-blue) !important;
+}
+body.brandLook .wjHub.wjHub .wjGo:active {
+  transform: none !important;
+}
+body.brandLook .wjHub.wjHub .wjStart {
+  background: var(--bl-lav-l) !important;
+  border: 2px solid var(--bl-blue) !important;
+  border-radius: 24px !important;
+  box-shadow: none !important;
+  padding: 20px 24px !important;
+}
+body.brandLook .wjHub.wjHub .wjStart.is-finished {
+  background: #fff !important;
+}
+body.brandLook .wjHub.wjHub .wjMeter > span {
+  border: 1px solid var(--bl-line-strong) !important;
+  border-radius: 999px !important;
+}
+body.brandLook .wjHub.wjHub .wjMeter > span.is-on {
+  background: var(--bl-blue) !important;
+  border-color: var(--bl-blue) !important;
+}
+body.brandLook .wjHub.wjHub :is(.wjAlso, .wjSheet, .wjPlacement, .wjStepCard, .wjPick, .wjRow, .wjLatestItem, .wjPickPanel) {
+  border: 1px solid var(--bl-line) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+body.brandLook .wjHub.wjHub .wjStep.is-current .wjStepCard,
+body.brandLook .wjHub.wjHub .wjPickPanel {
+  border: 2px solid var(--bl-blue) !important;
+}
+body.brandLook .wjHub.wjHub .wjLatestItem {
+  border-left: 6px solid #c81e1e !important;
+}
+body.brandLook .wjHub.wjHub .wjPick.is-on {
+  background: var(--bl-blue) !important;
+  border-color: var(--bl-blue) !important;
+}
+body.brandLook .wjHub.wjHub .wjNode {
+  border-width: 2px !important;
+}
+body.brandLook .wjHub.wjHub :is(.wjChip, .wjTag, .wjH2Badge, .wjTab) {
+  border: 1px solid var(--bl-line) !important;
+  border-radius: 999px !important;
+}
+body.brandLook .wjHub.wjHub .wjChip.is-here {
+  background: var(--bl-yellow) !important;
+  border-color: var(--bl-ink) !important;
+}
+
 /* ================================================================ SPEAKING + WRITING: page frames */
 body.brandLook .writingGuidePage.writingGuidePage {
   background: #fff !important;
