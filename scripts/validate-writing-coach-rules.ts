@@ -24,6 +24,21 @@ import {
   writingLessonUrl
 } from '../src/writingCourseSources'
 import { Task2PatternPicker } from '../src/Task2PatternPicker'
+import { WritingPatternPicker } from '../src/WritingPatternPicker'
+import { WRITING_TASK1_SECTIONS, getWritingTask1ExamStem } from '../src/writingGuideData'
+import { getTask1StepCoachTh, getWritingGuidedBuilder } from '../src/writingGuidedBuilder'
+import { hardenTask1Exercise } from '../src/writingTask1Harden'
+import {
+  TASK1_TRANSITIONS,
+  TASK1_TYPE_GUIDES,
+  TASK1_TYPE_ORDER,
+  task1PatternPlan,
+  task1PlanNoteTh,
+  task1QuestionLine,
+  task1TypeLessons,
+  task1TypeOf,
+  task1WrongPickTh
+} from '../src/writingTask1Coach'
 import { WRITING_TASK2_PROMPTS } from '../src/writingTask2Data'
 import { TASK2_TYPE_GUIDES, TASK2_TYPE_ORDER, getTask2StepCoach, parseTask2Question } from '../src/writingTask2Coach'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -261,6 +276,101 @@ for (const typeId of TASK2_TYPE_ORDER) {
   assert.ok(writingLessonSheets(key).length, `${typeId}: the lesson has no sheet name`)
 }
 
+// ── Task 1 pages never show Task 2 material (cards, both ways) ──────────────────────────────
+const TASK2_ONLY = /Task 2|essay|To begin with|In conclusion|opinion|argue|is-task2/i
+const TASK1_FOCI = [null, 'paraphrase', 'word-choice', 'transition', 'referencing', 'trend-phrase', 'verb-tense', 'ving-clause', 'v3-clause', 'degree-adverb', 'article', 'letter-hint'] as const
+let task1Cards = 0
+for (const role of ['intro', 'overview', 'body1', 'body2'] as const) {
+  for (const focus of TASK1_FOCI) {
+    const task1Selection = getTask1CoachRules(role, focus as never)
+    for (const ruleId of task1Selection.ids) {
+      const html = renderToStaticMarkup(
+        createElement(WritingCoachRules, { task: 1, selection: task1Selection, defaultListOpen: true, defaultOpenRuleId: ruleId })
+      )
+      const leak = html.replace(/<[^>]+>/g, ' ').match(TASK2_ONLY)
+      assert.ok(!leak, `Task 1 ${role}/${focus}: rule "${ruleId}" card says "${leak?.[0]}" (Task 2 material)`)
+      for (const href of hrefsOf(html)) assert.match(href, LESSON_URL, `Task 1 rule "${ruleId}": lesson link ${href}`)
+      task1Cards += 1
+    }
+  }
+}
+
+// ── Task 1: chart first → pick the type → this chart's plan + lesson; P'Doy per chart ────────
+const BANNED_TASK1 = /\b(By contrast|By comparison|Notably|Meanwhile|Moreover|Furthermore|In addition|Together)\b/
+let task1Questions = 0
+for (const section of WRITING_TASK1_SECTIONS) {
+  for (const prompt of section.practicePrompts || []) {
+    const raw = getWritingGuidedBuilder(prompt.id)
+    if (!raw) continue
+    task1Questions += 1
+    const exercise = hardenTask1Exercise(raw, { maxLetterHints: 14 })
+    const type = task1TypeOf(prompt)
+    for (const step of exercise.steps) {
+      const line = task1QuestionLine(prompt, step.role)
+      assert.ok(line.startsWith('ข้อนี้'), `${prompt.id}/${step.role}: P'Doy has no line for this chart`)
+      assert.ok(!TASK2_ONLY.test(line), `${prompt.id}/${step.role}: Task 2 material in the Task 1 bubble`)
+      // Never give away a blank: no multi-word blank answer may appear in the line, unless the
+      // question on screen already shows it.
+      const stem = getWritingTask1ExamStem(prompt).toLowerCase()
+      for (const segment of step.segments) {
+        if (segment.kind !== 'blank') continue
+        const answer = segment.blank.kind === 'select' ? segment.blank.answer : segment.blank.answers[0]
+        if (answer.trim().split(/\s+/).length < 2 || stem.includes(answer.toLowerCase())) continue
+        assert.ok(!line.toLowerCase().includes(answer.toLowerCase()), `${prompt.id}/${step.role}: the bubble gives away the blank "${answer}"`)
+      }
+    }
+    if (prompt.kind === 'timeline') {
+      assert.ok(task1QuestionLine(prompt, 'intro').includes(String(prompt.years[0])), `${prompt.id}: intro line has no chart years`)
+    }
+    const pick = renderToStaticMarkup(
+      createElement(WritingPatternPicker, {
+        choices: TASK1_TYPE_ORDER.map((id) => TASK1_TYPE_GUIDES[id]),
+        correctId: type,
+        wrongPickTh: (picked: string) => task1WrongPickTh(picked as never, prompt),
+        question: { titleTh: 'กราฟข้อนี้เป็นแบบไหน?', hintTh: '' },
+        planRows: task1PatternPlan(prompt),
+        noteTh: task1PlanNoteTh(prompt),
+        lessonKeys: task1TypeLessons(prompt),
+        onStart: () => {}
+      })
+    )
+    assert.equal((pick.match(/class="t2pChoice[ "]/g) || []).length, 5, `${prompt.id}: the picker needs the 5 Task 1 types`)
+    assert.ok(!pick.includes('t2pLesson'), `${prompt.id}: the lesson shows before the type is picked`)
+    const plan = task1PatternPlan(prompt)
+    assert.equal(plan.length, 4, `${prompt.id}: plan needs Introduction, Overview, Body 1, Body 2`)
+    for (const step of exercise.steps) {
+      const row = plan.find((item) => item.role === step.role)
+      const rowText = `${row?.jobTh} ${row?.openers.join(' ')}`.toLowerCase()
+      // The plan may show the taught pattern, i.e. what P'Doy's step tip already shows while
+      // writing — nothing more.
+      const alreadyTaught = `${getTask1StepCoachTh(prompt.kind, step.role)} ${getWritingTask1ExamStem(prompt)}`.toLowerCase()
+      for (const segment of step.segments) {
+        if (segment.kind !== 'blank') continue
+        const answer = segment.blank.kind === 'select' ? segment.blank.answer : segment.blank.answers[0]
+        if (answer.trim().split(/\s+/).length < 2 || alreadyTaught.includes(answer.toLowerCase())) continue
+        assert.ok(!rowText.includes(answer.toLowerCase()), `${prompt.id}/${step.role}: the plan gives away the blank "${answer}"`)
+      }
+    }
+    const overview = plan.find((row) => row.role === 'overview')?.openers[0] ?? ''
+    assert.ok(overview.startsWith('Overall, it can be clearly observed that'), `${prompt.id}: Overview opener is not the SOP one`)
+    const planText = plan.map((row) => `${row.jobTh} ${row.openers.join(' ')}`).join(' ')
+    assert.ok(!BANNED_TASK1.test(planText), `${prompt.id}: plan uses a banned transition`)
+    assert.ok(!TASK2_ONLY.test(planText), `${prompt.id}: Task 2 material in the Task 1 plan`)
+    if (prompt.kind !== 'process') {
+      for (const word of TASK1_TRANSITIONS) assert.ok(task1PlanNoteTh(prompt).includes(word), `${prompt.id}: note misses "${word}"`)
+    }
+    if (prompt.kind === 'timeline') {
+      const years = [String(prompt.years[0]), String(prompt.years[prompt.years.length - 1])]
+      assert.ok(years.every((year) => planText.includes(year)), `${prompt.id}: timeline plan has no real chart years`)
+    }
+    for (const key of task1TypeLessons(prompt)) {
+      assert.match(writingLessonUrl(key), LESSON_URL, `${prompt.id}: lesson ${key} has no Thinkific lesson`)
+    }
+    assert.ok(writingLessonSheets(task1TypeLessons(prompt)[0]).length, `${prompt.id}: main lesson has no sheet name`)
+  }
+}
+assert.ok(task1Questions >= 60, `Only ${task1Questions} Task 1 questions checked`)
+
 // ── "where it's taught": every tip names a real Thinkific lesson + video, never a sheet ──────
 // The course sheets are reference only (course-reference/, gitignored). Tips point to the lesson.
 for (const [name, key] of Object.entries(WRITING_LESSON)) {
@@ -300,5 +410,5 @@ for (const file of readdirSync(srcDir)) {
 }
 
 console.log(
-  `Writing coach rules validation passed (${WRITING_COACH_RULES.length} rules, ${task2Cards} Task 2 cards with no Task 1 material, ${WRITING_TASK2_PROMPTS.length} Task 2 questions with their own coach + pattern picker).`
+  `Writing coach rules validation passed (${WRITING_COACH_RULES.length} rules, ${task2Cards} Task 2 cards with no Task 1 material, ${task1Cards} Task 1 cards with no Task 2 material, ${WRITING_TASK2_PROMPTS.length} Task 2 + ${task1Questions} Task 1 questions with their own coach + pattern picker).`
 )

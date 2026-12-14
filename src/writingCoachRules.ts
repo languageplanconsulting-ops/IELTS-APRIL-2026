@@ -1097,22 +1097,37 @@ const TASK2_RULE_TEXT: Record<string, Partial<CoachRuleText> & { avoidTh?: strin
   }
 }
 
-const TASK_TAG = /^Task ([12])(?::\s*|\s+)/
+const TASK_TAG = /^Task ([12])\s*(?:=|:)?\s*/
+const BOTH_TASKS = /\s*\(ทั้ง Task 1 และ Task 2\)/g
+
+/**
+ * One line for one task's page: parts joined by " · " that are tagged for the other task are
+ * dropped ("Task 1 = ดูปีในโจทย์ · Task 2 = Present เป็นหลัก" → "ดูปีในโจทย์" on Task 1; a tag
+ * covers the parts after it), the own-task tag is removed, and "(ทั้ง Task 1 และ Task 2)" goes.
+ * Null when nothing is left.
+ */
+const lineForTask = (line: string, task: 1 | 2): string | null => {
+  // A tag covers the parts after it until the next tag: "Task 1: A · B · Task 2: C".
+  let current: number | null = null
+  const parts: string[] = []
+  for (const raw of line.replace(BOTH_TASKS, '').split(' · ')) {
+    const part = raw.trim()
+    const tag = part.match(TASK_TAG)
+    if (tag) current = Number(tag[1])
+    if (current !== null && current !== task) continue
+    const text = part.replace(TASK_TAG, '')
+    if (text) parts.push(text)
+  }
+  return parts.length ? parts.join(' · ') : null
+}
 
 /** The title / steps / warning a rule card shows on a Task 1 or a Task 2 page. */
 export const coachRuleText = (rule: CoachRule, task: 1 | 2): CoachRuleText => {
   const base: CoachRuleText = {
-    titleTh: rule.titleTh,
-    oneLineTh: rule.oneLineTh,
-    stepsTh: rule.stepsTh
-      .filter((step) => {
-        const tag = step.match(TASK_TAG)
-        return !tag || Number(tag[1]) === task
-      })
-      .map((step) => step.replace(TASK_TAG, '')),
-    avoidTh: rule.avoidTh && !(rule.avoidTh.match(TASK_TAG) && Number(rule.avoidTh.match(TASK_TAG)?.[1]) !== task)
-      ? rule.avoidTh.replace(TASK_TAG, '')
-      : undefined
+    titleTh: lineForTask(rule.titleTh, task) ?? rule.titleTh,
+    oneLineTh: lineForTask(rule.oneLineTh, task) ?? '',
+    stepsTh: rule.stepsTh.map((step) => lineForTask(step, task)).filter((step): step is string => Boolean(step)),
+    avoidTh: rule.avoidTh ? lineForTask(rule.avoidTh, task) ?? undefined : undefined
   }
   if (task === 1) return base
   const override = TASK2_RULE_TEXT[rule.id]

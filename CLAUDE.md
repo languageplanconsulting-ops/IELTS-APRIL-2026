@@ -172,6 +172,20 @@ add it to the allowlist. Enforced by
   `npm run verify:writing-coach`, which also fails if anything in `src/` points at
   `*-course-docs/` or a Thinkific file).
 
+## Writing Task 1 — chart first, then the pattern
+
+- Opening a Task 1 question shows the chart, then asks `กราฟข้อนี้เป็นแบบไหน?` with the 5 course
+  groups (Timeline / No timeline / Mixed / Map / Process). After the right pick it shows the
+  paragraph plan with the taught openers and this chart's real years (`Starting in 2014, …`,
+  `From 2018 onwards, …`), the closed transition list, and links to the chart's lesson + sheet.
+  Resuming a half-done essay skips straight to writing. Code: `src/writingTask1Coach.ts`,
+  shared screen `src/WritingPatternPicker.tsx`.
+- P'Doy แนะนำ on Task 1 adds one line for the chart on screen (its years, pie titles, map years,
+  first / last process stage, which part this paragraph covers).
+- These lines and the plan never give a blank away: they use only what the chart and the
+  question already show, plus the pattern P'Doy's step tip already teaches — never the model
+  sentence, never a sentence's transition. Enforced by `npm run verify:writing-coach`.
+
 ## Writing Task 2 — question first, then the pattern
 
 - Opening a Task 2 question shows the question, then asks `โจทย์ข้อนี้เป็นแบบไหน?` with the 4

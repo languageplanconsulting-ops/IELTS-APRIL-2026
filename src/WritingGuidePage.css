@@ -5967,3 +5967,26 @@ a.wgbCoachSource.is-link:hover .wgbCoachSourceGo {
     grid-template-columns: 1fr;
   }
 }
+
+/* Task 1: the same "pick the type first" card, plus this chart's line in P'Doy's bubble */
+.t2pNote {
+  margin: -6px 0 16px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: #fff8d6;
+  color: #3a4a66;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.wgbCoachQuestion {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: #0b2a5b;
+}
+
+.wgbPatternBtn {
+  align-self: flex-start;
+}

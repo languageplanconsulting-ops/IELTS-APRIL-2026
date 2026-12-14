@@ -15,6 +15,18 @@ import {
 } from './writingGuidedBuilder'
 import { TASK1_FOCUS_LESSON, task1StepLesson } from './writingCourseSources'
 import { WritingCourseSourceLink } from './WritingCourseSourceLink'
+import { WritingPatternPicker } from './WritingPatternPicker'
+import {
+  TASK1_TYPE_GUIDES,
+  TASK1_TYPE_ORDER,
+  task1PatternPlan,
+  task1PlanNoteTh,
+  task1QuestionLine,
+  task1TypeLessons,
+  task1TypeOf,
+  task1WrongPickTh,
+  type Task1TypeId
+} from './writingTask1Coach'
 import {
   WRITING_TASK1_SECTIONS,
   WRITING_TASK2_TYPES,
@@ -515,12 +527,15 @@ function buildWgbRecallFeedback(expected: string, given: string): string[] {
 function WgbCoachBubble({
   coachKey,
   message,
+  questionTh,
   lessonKey,
   isBlankFocus,
   rules
 }: {
   coachKey: string
   message: string
+  /** No blank focused: what to look at on THIS chart for this paragraph. */
+  questionTh?: string
   /** Where this tip is taught in the Thinkific course — shown as a link to the lesson. */
   lessonKey?: string | null
   isBlankFocus: boolean
@@ -538,6 +553,7 @@ function WgbCoachBubble({
         <p key={coachKey} className="wgbCoachMessage">
           {message}
         </p>
+        {questionTh ? <p className="wgbCoachQuestion">{questionTh}</p> : null}
         <WritingCourseSourceLink lessonKey={lessonKey} />
         <WritingCoachRules task={1} selection={rules} />
       </div>
@@ -585,6 +601,9 @@ function WritingGuidedBuilder({
   const [activeBlankId, setActiveBlankId] = useState<string | null>(null)
   const [savedNotice, setSavedNotice] = useState(false)
   const [savedWords, setSavedWords] = useState<Set<string>>(() => new Set())
+  // Read the chart + question → pick its type → see this chart's pattern + lesson → write.
+  // Someone coming back to a half-done essay ("ทำต่อ") goes straight to writing.
+  const [patternStage, setPatternStage] = useState<'pick' | 'plan' | 'write'>(() => (savedProgress ? 'write' : 'pick'))
 
   const step = steps[stepIndex]
   const isLastStep = stepIndex === steps.length - 1
@@ -766,8 +785,32 @@ function WritingGuidedBuilder({
           <p className="writingIeltsPromptLine writingIeltsPromptLine-limit">{IELTS_TASK1_WORD_LIMIT}</p>
         </div>
         <div className="wgbChart">{renderPromptChart(prompt)}</div>
+        {patternStage === 'write' ? (
+          <button type="button" className="wgb2HowToBtn wgbPatternBtn" onClick={() => setPatternStage('plan')}>
+            🧭 ดูแพทเทิร์น + บทเรียน
+          </button>
+        ) : null}
       </aside>
 
+      {patternStage !== 'write' ? (
+        <div className="wgbPanel">
+          <WritingPatternPicker
+            key={patternStage}
+            choices={TASK1_TYPE_ORDER.map((id) => TASK1_TYPE_GUIDES[id])}
+            correctId={task1TypeOf(prompt)}
+            wrongPickTh={(picked) => task1WrongPickTh(picked as Task1TypeId, prompt)}
+            question={{
+              titleTh: 'กราฟข้อนี้เป็นแบบไหน?',
+              hintTh: 'ดูกราฟกับโจทย์ด้านซ้าย มีหลายปีไหม เป็นแผนที่หรือขั้นตอนไหม แล้วเลือกแพทเทิร์นที่จะใช้เขียน'
+            }}
+            planRows={task1PatternPlan(prompt)}
+            noteTh={task1PlanNoteTh(prompt)}
+            lessonKeys={task1TypeLessons(prompt)}
+            alreadyPicked={patternStage === 'plan'}
+            onStart={() => setPatternStage('write')}
+          />
+        </div>
+      ) : (
       <div className="wgbPanel">
         <ol className="wgbRail">
           {steps.map((item, index) => {
@@ -795,6 +838,7 @@ function WritingGuidedBuilder({
         <WgbCoachBubble
           coachKey={coachKey}
           message={coachMessage}
+          questionTh={activeBlank ? undefined : task1QuestionLine(prompt, step.role)}
           lessonKey={coachLessonKey}
           isBlankFocus={!!activeBlank}
           rules={coachRules}
@@ -1093,6 +1137,7 @@ function WritingGuidedBuilder({
           </div>
         ) : null}
       </div>
+      )}
     </div>
   )
 }
