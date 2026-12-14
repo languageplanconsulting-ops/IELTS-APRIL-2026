@@ -1,0 +1,608 @@
+/* Writing start screen — same look as Home and the public guide (/guide/).
+   Scoped under .wjHub and doubled (.wjHub.wjHub) where needed, because App.css sets
+   fonts and button looks on every button with !important.
+   Size ladder: H1 34 → start card 24/19 → section titles 22 → rows 18 → subs 15 → chips 13. */
+
+.wjHub.wjHub {
+  --wj-ink: #111;
+  --wj-blue: #004aad;
+  --wj-yellow: #ffcc00;
+  --wj-paper: #fafaf7;
+  --wj-muted: #555;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 8px 4px 40px;
+  color: #222;
+  font-size: 17px;
+  line-height: 1.55;
+  display: grid;
+  gap: 22px;
+}
+
+.wjHub.wjHub,
+.wjHub.wjHub * {
+  font-family: 'Sarabun', Tahoma, 'Noto Sans Thai', Arial, sans-serif !important;
+  box-sizing: border-box;
+  letter-spacing: 0;
+}
+
+.wjHub p {
+  margin: 0;
+}
+
+/* every button: one flat reset that beats the global button rules */
+.wjHub.wjHub button {
+  appearance: none;
+  background-image: none !important;
+  border-radius: 0 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  min-height: 0 !important;
+  width: auto;
+  transform: none;
+  cursor: pointer;
+  font-weight: inherit;
+  color: inherit;
+}
+.wjHub.wjHub button:focus-visible,
+.wjHub.wjHub a:focus-visible {
+  outline: 3px solid var(--wj-yellow) !important;
+  outline-offset: 2px;
+}
+
+/* ── header ── */
+.wjHub .wjKicker {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--wj-blue);
+}
+.wjHub .wjH1 {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.2;
+  font-weight: 800;
+  color: #1d2b4f;
+}
+.wjHub .wjLead {
+  font-size: 17px;
+  color: var(--wj-muted);
+}
+
+/* ── shared buttons ── */
+.wjHub.wjHub .wjGo {
+  display: inline-block;
+  background: var(--wj-blue) !important;
+  color: #fff !important;
+  font-weight: 800 !important;
+  font-size: 17px !important;
+  line-height: 1.3 !important;
+  padding: 9px 18px !important;
+  border: 3px solid var(--wj-ink) !important;
+  box-shadow: 4px 4px 0 var(--wj-ink) !important;
+  white-space: nowrap;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.wjHub.wjHub .wjGo:hover {
+  filter: brightness(1.08);
+}
+.wjHub.wjHub .wjGo:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 2px 2px 0 var(--wj-ink) !important;
+}
+.wjHub.wjHub .wjGo.is-big {
+  font-size: 20px !important;
+  padding: 12px 24px !important;
+  box-shadow: 5px 5px 0 var(--wj-ink) !important;
+}
+.wjHub.wjHub .wjGo.is-white {
+  background: #fff !important;
+  color: var(--wj-ink) !important;
+}
+.wjHub.wjHub .wjLink {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: var(--wj-blue) !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── 1. start here ── */
+.wjHub .wjStart {
+  background: var(--wj-yellow);
+  border: 3px solid var(--wj-ink);
+  box-shadow: 7px 7px 0 var(--wj-ink);
+  padding: 18px 20px 16px;
+  display: grid;
+  gap: 6px;
+}
+.wjHub .wjStartK {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--wj-ink);
+}
+.wjHub .wjStartStage {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--wj-ink);
+}
+.wjHub .wjStartTitle {
+  font-size: 19px;
+  line-height: 1.45;
+  color: #222;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wjHub .wjStartFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.wjHub .wjMeter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.wjHub .wjMeter > span {
+  width: 26px;
+  height: 12px;
+  border: 2px solid var(--wj-ink);
+  background: #fff;
+}
+.wjHub .wjMeter > span.is-on {
+  background: var(--wj-blue);
+}
+.wjHub .wjMeter em {
+  font-style: normal;
+  font-size: 15px;
+  font-weight: 700;
+  margin-left: 6px;
+}
+.wjHub.wjHub .wjAlso {
+  margin-top: 6px;
+  text-align: left !important;
+  background: #fff !important;
+  border: 2px solid var(--wj-ink) !important;
+  box-shadow: none !important;
+  padding: 7px 12px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: var(--wj-ink) !important;
+  line-height: 1.4 !important;
+}
+.wjHub .wjStart.is-finished {
+  background: #e9f6ef;
+}
+
+/* where the class sheet for this ด่าน is (in the course, not in the app) */
+.wjHub .wjSheet {
+  font-size: 15px;
+  line-height: 1.45;
+  background: #fff;
+  border: 2px solid var(--wj-ink);
+  padding: 6px 10px;
+  margin-top: 4px;
+}
+.wjHub .wjStepSheet {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+/* placement test */
+.wjHub.wjHub .wjPlacement {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: #fff;
+  border: 2px solid var(--wj-ink);
+  color: var(--wj-ink) !important;
+  text-decoration: none !important;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.wjHub.wjHub .wjPlacement.is-new {
+  padding: 12px 16px;
+  font-size: 17px;
+  border-width: 3px;
+  box-shadow: 4px 4px 0 var(--wj-ink);
+  background: #edf3fc;
+}
+.wjHub .wjPlacementGo {
+  font-weight: 800;
+  color: var(--wj-blue);
+  white-space: nowrap;
+}
+
+/* ── sections ── */
+.wjHub .wjSection {
+  display: grid;
+  gap: 10px;
+  padding-top: 6px;
+}
+.wjHub .wjH2 {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 800;
+  color: var(--wj-ink);
+}
+.wjHub .wjH2Badge {
+  font-size: 13px;
+  font-weight: 800;
+  background: var(--wj-blue);
+  color: #fff;
+  padding: 1px 9px;
+  border: 2px solid var(--wj-ink);
+}
+.wjHub .wjH2Badge.is-red {
+  background: #c81e1e;
+}
+.wjHub .wjH2Lead {
+  font-size: 15px;
+  color: var(--wj-muted);
+  margin-top: -4px;
+}
+
+/* chips */
+.wjHub .wjChip {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.5;
+  padding: 0 8px;
+  border: 2px solid var(--wj-ink);
+  background: #fff;
+  color: var(--wj-ink);
+  white-space: nowrap;
+}
+.wjHub .wjChip.is-done {
+  background: #d9f2e3;
+}
+.wjHub .wjChip.is-started {
+  background: #fff1c2;
+}
+.wjHub .wjChip.is-here {
+  background: var(--wj-yellow);
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+/* journey path */
+.wjHub .wjPath {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  position: relative;
+}
+.wjHub .wjPath::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 20px;
+  bottom: 20px;
+  border-left: 3px dashed #b9b9b4;
+}
+.wjHub .wjStep {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 10px;
+  align-items: center;
+  position: relative;
+}
+.wjHub .wjNode {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 3px solid var(--wj-ink);
+  border-radius: 50%;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--wj-ink);
+  z-index: 1;
+}
+.wjHub .wjStep.is-passed .wjNode {
+  background: #14805a;
+  color: #fff;
+}
+.wjHub .wjStep.is-current .wjNode {
+  background: var(--wj-yellow);
+}
+.wjHub.wjHub .wjStepCard {
+  display: grid !important;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100% !important;
+  padding: 10px 14px !important;
+  background: #fff !important;
+  border: 2px solid var(--wj-ink) !important;
+  box-shadow: none !important;
+  text-align: left !important;
+  color: var(--wj-ink) !important;
+  font-weight: 400 !important;
+}
+.wjHub.wjHub .wjStepCard:hover {
+  background: #f4f7fd !important;
+}
+.wjHub.wjHub .wjStep.is-current .wjStepCard {
+  border: 3px solid var(--wj-blue) !important;
+  box-shadow: 4px 4px 0 var(--wj-ink) !important;
+}
+.wjHub .wjStep.is-passed .wjStepCard {
+  opacity: 0.85;
+}
+.wjHub .wjStepEmoji {
+  font-size: 24px;
+  text-align: center;
+}
+.wjHub .wjStepText {
+  display: grid;
+  min-width: 0;
+}
+.wjHub .wjStepName {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.wjHub .wjStepSub {
+  font-size: 15px;
+  color: var(--wj-muted);
+  line-height: 1.4;
+}
+.wjHub .wjStepCount {
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--wj-blue);
+}
+.wjHub .wjStep.is-passed .wjStepCount {
+  color: #14805a;
+}
+
+/* today picker */
+.wjHub .wjPicks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.wjHub.wjHub .wjPick {
+  display: grid !important;
+  justify-items: center;
+  gap: 2px;
+  width: 100% !important;
+  padding: 12px 6px !important;
+  background: #fff !important;
+  border: 2px solid var(--wj-ink) !important;
+  box-shadow: 3px 3px 0 var(--wj-ink) !important;
+  color: var(--wj-ink) !important;
+  text-align: center !important;
+  font-weight: 400 !important;
+  transition: transform 0.08s ease;
+}
+.wjHub.wjHub .wjPick:hover {
+  transform: translateY(-2px);
+}
+.wjHub.wjHub .wjPick.is-on {
+  background: var(--wj-blue) !important;
+  color: #fff !important;
+  border-width: 3px !important;
+}
+.wjHub .wjPickEmoji {
+  font-size: 28px;
+  line-height: 1.2;
+}
+.wjHub .wjPickName {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.wjHub .wjPickSub {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.wjHub .wjHint {
+  font-size: 15px;
+  color: var(--wj-muted);
+}
+
+.wjHub .wjTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wjHub.wjHub .wjTab {
+  padding: 5px 12px !important;
+  background: #fff !important;
+  border: 2px solid var(--wj-ink) !important;
+  box-shadow: none !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--wj-ink) !important;
+}
+.wjHub.wjHub .wjTab.is-on {
+  background: var(--wj-ink) !important;
+  color: #fff !important;
+}
+
+.wjHub .wjPickPanel {
+  border: 3px solid var(--wj-blue);
+  background: #edf3fc;
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.wjHub .wjLatestPick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.wjHub .wjRows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.wjHub.wjHub .wjRow {
+  display: grid !important;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100% !important;
+  padding: 10px 12px !important;
+  background: #fff !important;
+  border: 2px solid var(--wj-ink) !important;
+  box-shadow: none !important;
+  text-align: left !important;
+  color: var(--wj-ink) !important;
+  font-weight: 400 !important;
+}
+.wjHub.wjHub .wjRow:hover {
+  background: #fffbe6 !important;
+}
+.wjHub .wjRowText {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  min-width: 0;
+}
+.wjHub .wjRowKicker {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--wj-blue);
+}
+.wjHub .wjRowTitle {
+  font-size: 16px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wjHub .wjRowGo {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--wj-blue);
+  white-space: nowrap;
+}
+
+/* latest exam questions */
+.wjHub .wjLatestList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.wjHub .wjLatestItem {
+  background: #fff;
+  border: 2px solid var(--wj-ink);
+  border-left: 8px solid #c81e1e;
+  padding: 10px 14px;
+}
+.wjHub .wjTag {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 0 8px;
+  margin-right: 6px;
+  border: 2px solid var(--wj-ink);
+  line-height: 1.5;
+}
+.wjHub .wjTag.is-t1 {
+  background: #fff1e8;
+}
+.wjHub .wjTag.is-t2 {
+  background: #f2ecfa;
+}
+.wjHub .wjTag.is-new {
+  background: #c81e1e;
+  color: #fff;
+}
+.wjHub .wjLatestTitle {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wjHub .wjLatestMeta {
+  font-size: 13px;
+  color: var(--wj-muted);
+  margin-top: 2px;
+}
+.wjHub .wjLatest > .wjGo {
+  justify-self: start;
+}
+
+.wjHub .wjMore {
+  font-size: 15px;
+  color: var(--wj-muted);
+  border-top: 2px solid #e2e2dc;
+  padding-top: 12px;
+}
+
+/* phones */
+@media (max-width: 640px) {
+  .wjHub .wjH1 {
+    font-size: 28px;
+  }
+  .wjHub .wjStartStage {
+    font-size: 21px;
+  }
+  .wjHub .wjStartTitle {
+    font-size: 17px;
+  }
+  .wjHub .wjH2 {
+    font-size: 20px;
+  }
+  .wjHub .wjPicks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wjHub.wjHub .wjPick:last-child {
+    grid-column: 1 / -1;
+  }
+  .wjHub.wjHub .wjGo.is-big {
+    width: 100% !important;
+  }
+  .wjHub.wjHub .wjStepCard {
+    grid-template-columns: 1fr auto;
+  }
+  .wjHub .wjStepEmoji {
+    display: none;
+  }
+  .wjHub.wjHub .wjPlacement {
+    grid-template-columns: auto 1fr;
+  }
+  .wjHub .wjPlacementGo {
+    display: none;
+  }
+}

@@ -23430,10 +23430,13 @@ function App() {
               }
             : {
                 eyebrow: 'เริ่มที่นี่',
-                title: 'แบบฝึกหัด Task 1',
+                title: 'เส้นทางฝึก Writing · ด่าน 1 Task 1 กราฟมีปี',
                 sub: 'เติมคำตาม pattern ทีละย่อหน้า · ตรวจแล้วรู้ทันทีว่าผิดตรงไหนครับ',
                 cta: 'เริ่ม →',
-                onClick: () => openWritingAt({ step: 'task1-categories' })
+                onClick: () => {
+                  setWritingEntryFlow(null)
+                  setActivePage('writing')
+                }
               },
       steps: [
         {
