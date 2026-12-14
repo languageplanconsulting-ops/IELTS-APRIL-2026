@@ -1,6 +1,7 @@
 // Brand look (Dec 2026): the Visit Japan Web–style redesign in English Plan colours, shown to
-// admins only (featureFlags.ts → brandLook) on the pages below. CSS: BrandLook.generated.css
-// (automatic hairlines / no hard shadows) + BrandLook.css (hand-tuned layer).
+// admins only (featureFlags.ts → brandLook) on the pages below, plus the Reading and Listening
+// journey / browsing screens (never their tests — see brandLookBrowsing in App.tsx).
+// CSS: BrandLook.generated.css (automatic hairlines / no hard shadows) + BrandLook.css (hand-tuned layer).
 
 export const BRAND_LOOK_PAGES = ['home', 'workspace', 'writing'] as const
 

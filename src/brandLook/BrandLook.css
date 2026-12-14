@@ -6,8 +6,9 @@
    rounded boxes, Noto Sans Thai, no hard shadows.
 
    Applies only while <body> has .brandLook — set in App.tsx for admins (featureFlags.ts →
-   brandLook) on Home, Speaking and Writing, unless the admin flipped the top-bar switch back to
-   the old look. Students never get the class, so nothing here can reach them.
+   brandLook) on Home, Speaking and Writing, and on the Reading / Listening journey + browsing
+   screens (never their tests), unless the admin flipped the top-bar switch back to the old
+   look. Students never get the class, so nothing here can reach them.
 
    BrandLook.generated.css (scripts/build-brand-look.mjs) already turned every thick black
    border into a hairline and removed the hard shadows; this file sets the colours, type,
@@ -940,4 +941,317 @@ body.brandLook .studyHome.studyHome .shMini.shMini {
 }
 body.brandLook .studyHome.studyHome .shMini.shMini:hover {
   border-color: var(--bl-blue) !important;
+}
+
+/* ================================================================ READING + LISTENING: journey + browsing
+   Only while App.tsx's brandLookBrowsing is true (Reading: bank screens; Listening: landing /
+   practice lists). The tests (briefing, exam, report, review, P'Doy lessons, full tests) never get
+   body.brandLook, so the real-exam screens stay exactly as they were. Same pieces as the Writing /
+   Speaking hub: yellow pill kicker, ink titles, white rounded cards with hairlines, blue buttons. */
+
+/* ---- page header */
+body.brandLook :is(.readingPage, .listeningPage) .readingPageHeader {
+  border-bottom: 1px solid var(--bl-line) !important;
+}
+body.brandLook :is(.readingPage, .listeningPage) .readingPageHeader .sectionLabel.sectionLabel {
+  display: inline-flex !important;
+  width: fit-content !important;
+  background: var(--bl-yellow) !important;
+  color: var(--bl-ink) !important;
+  border: 1px solid var(--bl-ink) !important;
+  border-radius: 999px !important;
+  padding: 2px 14px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+}
+body.brandLook :is(.readingPage, .listeningPage) .readingPageHeader.readingPageHeader h2 {
+  color: var(--bl-ink) !important;
+  font-size: clamp(26px, 3vw, 34px) !important;
+  line-height: 1.4 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-shadow: none !important;
+}
+body.brandLook :is(.readingPage, .listeningPage) .readingPageHeader.readingPageHeader p {
+  color: var(--bl-txt) !important;
+  font-size: 16px !important;
+  line-height: 1.7 !important;
+  font-weight: 400 !important;
+}
+
+/* ---- Reading start page: the path of tickets (same as Writing's wgTicket path) */
+body.brandLook .readingPage .readingPathBoard.readingPathBoard {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+body.brandLook .readingPage .readingPath.readingPath::before {
+  background: var(--bl-line) !important;
+  width: 2px !important;
+  left: 13px !important;
+}
+body.brandLook .readingPage .readingPathStep .readingPathNode.readingPathNode {
+  width: 28px !important;
+  height: 28px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--bl-blue) !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 4px #fff !important;
+  font: 700 13px/1 'Noto Sans', sans-serif !important;
+}
+body.brandLook .readingPage .readingPathStep.is-done .readingPathNode.readingPathNode {
+  background: #137a4b !important;
+}
+body.brandLook .readingPage .readingPathStep.is-locked .readingPathNode.readingPathNode {
+  background: var(--bl-line-strong) !important;
+}
+body.brandLook .readingPage .readingPathStep .readingHubRow.readingTicket.readingTicket {
+  background: #fff !important;
+  color: var(--bl-ink) !important;
+  border: 1px solid var(--bl-line) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+body.brandLook .readingPage .readingPathStep .readingHubRow.readingTicket.readingTicket:hover {
+  border-color: var(--bl-blue) !important;
+  box-shadow: none !important;
+}
+body.brandLook .readingPage .readingPathBoard .readingHubIcon.readingHubIcon {
+  width: 56px !important;
+  height: 56px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--bl-lav) !important;
+  color: var(--bl-blue) !important;
+  font-size: 1.45rem !important;
+}
+body.brandLook .readingPage .readingHubTitleRow.readingHubTitleRow strong {
+  color: var(--bl-ink) !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+body.brandLook .readingPage .readingHubTone.readingHubTone {
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--bl-blue) !important;
+  color: #fff !important;
+  padding: 1px 10px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+body.brandLook .readingPage .readingHubSub.readingHubSub {
+  color: var(--bl-mute) !important;
+  font-size: 15px !important;
+}
+body.brandLook .readingPage .readingHubGo.readingHubGo {
+  background: var(--bl-blue) !important;
+  color: #fff !important;
+  border: 2px solid var(--bl-blue) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+body.brandLook .readingPage .readingTicket.readingTicket:hover .readingHubGo {
+  background: var(--bl-blue-d) !important;
+  text-decoration: underline !important;
+}
+
+/* ---- Reading Quest Log (ด่าน journey) */
+body.brandLook .readingPage .readingJourneyBreadcrumbLink.readingJourneyBreadcrumbLink {
+  color: var(--bl-blue) !important;
+  text-decoration: underline !important;
+}
+body.brandLook .readingPage .readingJourneyJournal.readingJourneyJournal,
+body.brandLook .readingPage .readingJourneyMissionCard.readingJourneyMissionCard {
+  background: #fff !important;
+  border: 1px solid var(--bl-line) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+body.brandLook .readingPage .readingJourneyMissionCard.readingJourneyMissionCard:hover {
+  border-color: var(--bl-blue) !important;
+  box-shadow: none !important;
+}
+body.brandLook .readingPage .readingJourneyMissionCard.readingJourneyMissionCard.is-active {
+  border: 2px solid var(--bl-blue) !important;
+  box-shadow: none !important;
+}
+body.brandLook .readingPage .readingJourneyMissionCard.readingJourneyMissionCard.is-cleared {
+  background: #f3faf6 !important;
+  border-color: #b9dfc9 !important;
+}
+body.brandLook .readingPage .readingJourneyMissionCard.readingJourneyMissionCard.is-locked {
+  background: #f7f7f9 !important;
+  border-color: var(--bl-line) !important;
+}
+body.brandLook .readingPage .readingJourneyJournalTag.readingJourneyJournalTag {
+  background: var(--bl-yellow) !important;
+  color: var(--bl-ink) !important;
+  border: 1px solid var(--bl-ink) !important;
+  font-weight: 700 !important;
+}
+body.brandLook .readingPage .readingJourneyJournalTitle.readingJourneyJournalTitle,
+body.brandLook .readingPage .readingJourneyMissionName.readingJourneyMissionName {
+  color: var(--bl-ink) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+body.brandLook .readingPage .readingJourneyStatBox.readingJourneyStatBox {
+  background: var(--bl-lav-l) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+body.brandLook .readingPage .readingJourneyStatBox.readingJourneyStatBox strong {
+  color: var(--bl-blue) !important;
+}
+body.brandLook .readingPage .readingJourneyTrailLine.readingJourneyTrailLine {
+  background: var(--bl-line) !important;
+}
+body.brandLook .readingPage .readingJourneyTrailDot.readingJourneyTrailDot {
+  background: #fff !important;
+  border: 1px solid var(--bl-line-strong) !important;
+  color: var(--bl-ink) !important;
+  box-shadow: 0 0 0 4px #fff !important;
+}
+body.brandLook .readingPage .readingJourneyTrailDot.readingJourneyTrailDot.is-active {
+  background: var(--bl-blue) !important;
+  border-color: var(--bl-blue) !important;
+  color: #fff !important;
+}
+body.brandLook .readingPage .readingJourneyTrailDot.readingJourneyTrailDot.is-cleared {
+  background: #137a4b !important;
+  border-color: #137a4b !important;
+  color: #fff !important;
+}
+body.brandLook .readingPage .readingJourneyTrailDot.readingJourneyTrailDot.is-locked {
+  background: #f2f2f5 !important;
+  border-color: var(--bl-line) !important;
+  color: var(--bl-mute) !important;
+}
+body.brandLook .readingPage .readingJourneyMissionStatus.readingJourneyMissionStatus {
+  background: var(--bl-lav-l) !important;
+  border: 0 !important;
+  color: var(--bl-blue) !important;
+}
+body.brandLook .readingPage .readingJourneyMissionStatus.readingJourneyMissionStatus.is-cleared {
+  background: #e3f4ea !important;
+  color: #137a4b !important;
+}
+body.brandLook .readingPage .readingJourneyMissionStatus.readingJourneyMissionStatus.is-locked {
+  background: #f2f2f5 !important;
+  color: var(--bl-mute) !important;
+}
+body.brandLook .readingPage .readingJourneyBtn.readingJourneyBtn {
+  background: #fff !important;
+  color: var(--bl-blue) !important;
+  border: 2px solid var(--bl-blue) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+}
+body.brandLook .readingPage .readingJourneyBtn.readingJourneyBtn-play {
+  background: var(--bl-blue) !important;
+  color: #fff !important;
+}
+body.brandLook .readingPage .readingJourneyBtn.readingJourneyBtn:hover:not(:disabled) {
+  text-decoration: underline !important;
+  box-shadow: none !important;
+}
+body.brandLook .readingPage .readingJourneyBtn.readingJourneyBtn-play:hover:not(:disabled) {
+  background: var(--bl-blue-d) !important;
+}
+body.brandLook .readingPage .readingJourneyBtn.readingJourneyBtn:disabled {
+  background: #f2f2f5 !important;
+  border-color: var(--bl-line) !important;
+  color: var(--bl-mute) !important;
+}
+
+/* ---- Reading lists (Monthly / Full test / General Training / question banks) */
+body.brandLook .readingPage :is(
+    .readingStageExamCard,
+    .readingBankCard,
+    .readingSummaryCard,
+    .readingIssueCard,
+    .readingBankWindow,
+    .readingStagePanel,
+    .gtReadingExamCard
+  ):not(#_bl) {
+  background: #fff !important;
+  border: 1px solid var(--bl-line) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+body.brandLook .readingPage .readingActionBtn.readingActionBtn-primary {
+  background: var(--bl-blue) !important;
+  color: #fff !important;
+  border: 2px solid var(--bl-blue) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+/* ---- Listening start page */
+body.brandLook .listeningPage .listeningJourneyLead.listeningJourneyLead {
+  color: var(--bl-txt) !important;
+}
+body.brandLook .listeningPage .listeningJourneyBandGoal.listeningJourneyBandGoal {
+  background: var(--bl-lav-l) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+body.brandLook .listeningPage .listeningJourneyBandTarget.listeningJourneyBandTarget {
+  color: var(--bl-blue) !important;
+  font-weight: 700 !important;
+}
+body.brandLook .listeningPage .listeningJourneySkillsHeader.listeningJourneySkillsHeader h3 {
+  color: var(--bl-ink) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+body.brandLook .listeningPage .listeningSkillCard.listeningSkillCard {
+  background: #fff !important;
+  border: 1px solid var(--bl-line) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+body.brandLook .listeningPage .listeningSkillCard.listeningSkillCard:hover {
+  border-color: var(--bl-blue) !important;
+  box-shadow: none !important;
+}
+body.brandLook .listeningPage .listeningSkillCard.listeningSkillCard-advanced {
+  background: #fffbea !important;
+}
+body.brandLook .listeningPage :is(.listeningSkillCard-fullTest, .listeningSkillCard-generalTraining).listeningSkillCard,
+body.brandLook .listeningPage .listeningFullTestLanding .listeningSkillCard.listeningSkillCard {
+  background: var(--bl-lav-l) !important;
+}
+body.brandLook .listeningPage .listeningSkillCardLabel.listeningSkillCardLabel {
+  color: var(--bl-blue) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+}
+body.brandLook .listeningPage .listeningSkillCardCount.listeningSkillCardCount {
+  color: var(--bl-blue) !important;
+  font-weight: 700 !important;
+}
+body.brandLook .listeningPage .listeningMistakeItem.listeningMistakeItem {
+  border: 1px solid var(--bl-line) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+body.brandLook .listeningPage .listeningBankBreadcrumbLink.listeningBankBreadcrumbLink {
+  color: var(--bl-blue) !important;
+  text-decoration: underline !important;
 }

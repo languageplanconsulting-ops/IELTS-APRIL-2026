@@ -37,7 +37,10 @@ const SOURCES = [
   'src/GeneralTask1LetterPractice.css',
   'src/PracticeActionToast.css',
   'src/LockedModuleNotice.css',
-  'src/TrialUpsellModal.css'
+  'src/TrialUpsellModal.css',
+  // Reading / Listening journey + browsing screens (App.css holds most of them). The tests never
+  // get body.brandLook, so their files (ReadingCdExam.css, Listening*View.css) are not listed.
+  'src/GeneralTrainingReadingPage.css'
 ]
 
 // Classes App.tsx puts on <body>: a selector that starts with one of them must get the

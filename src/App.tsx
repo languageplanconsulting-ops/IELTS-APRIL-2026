@@ -18847,14 +18847,25 @@ function App() {
     }
   }, [isSpeakingV2, activePage, attemptStage])
 
+  // Reading / Listening get the brand look on their journey + browsing screens only. The test
+  // itself (briefing, exam, report, review, P'Doy lessons, full tests) keeps its real-exam look.
+  const brandLookBrowsing =
+    (activePage === 'reading' && readingWorkspaceMode === 'bank' && readingAttemptStage === 'bank') ||
+    (activePage === 'listening' &&
+      listeningAttemptStage === 'bank' &&
+      !(listeningLabMode === 'full-test' && listeningFullTestStage !== 'bank'))
+
   useEffect(() => {
-    const on = canSeeBrandLook && !brandLookOff && (BRAND_LOOK_PAGES as readonly string[]).includes(activePage)
+    const on =
+      canSeeBrandLook &&
+      !brandLookOff &&
+      ((BRAND_LOOK_PAGES as readonly string[]).includes(activePage) || brandLookBrowsing)
     if (on) ensureBrandLookFont()
     document.body.classList.toggle('brandLook', on)
     return () => {
       document.body.classList.remove('brandLook')
     }
-  }, [canSeeBrandLook, brandLookOff, activePage])
+  }, [canSeeBrandLook, brandLookOff, activePage, brandLookBrowsing])
 
   const handleTopicBankGridKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowRight' && event.key !== 'ArrowUp' && event.key !== 'ArrowLeft')
