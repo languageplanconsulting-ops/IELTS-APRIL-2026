@@ -13,7 +13,8 @@ import {
   type WgbBlank,
   type WgbSegment
 } from './writingGuidedBuilder'
-import { TASK1_FOCUS_LESSON, task1StepLesson, writingSourceLine } from './writingCourseSources'
+import { TASK1_FOCUS_LESSON, task1StepLesson } from './writingCourseSources'
+import { WritingCourseSourceLink } from './WritingCourseSourceLink'
 import {
   WRITING_TASK1_SECTIONS,
   WRITING_TASK2_TYPES,
@@ -513,14 +514,14 @@ function buildWgbRecallFeedback(expected: string, given: string): string[] {
 function WgbCoachBubble({
   coachKey,
   message,
-  source,
+  lessonKey,
   isBlankFocus,
   rules
 }: {
   coachKey: string
   message: string
-  /** "📺 เรียนในบท … · วิดีโอ …" — where this tip is taught in the Thinkific course. */
-  source?: string
+  /** Where this tip is taught in the Thinkific course — shown as a link to the lesson. */
+  lessonKey?: string | null
   isBlankFocus: boolean
   rules: CoachRuleSelection
 }) {
@@ -536,7 +537,7 @@ function WgbCoachBubble({
         <p key={coachKey} className="wgbCoachMessage">
           {message}
         </p>
-        {source ? <p className="wgbCoachSource">{source}</p> : null}
+        <WritingCourseSourceLink lessonKey={lessonKey} />
         <WritingCoachRules task={1} selection={rules} />
       </div>
     </div>
@@ -751,9 +752,7 @@ function WritingGuidedBuilder({
 
   const activeBlank = activeBlankId ? stepBlanks.find((blank) => blank.id === activeBlankId) ?? null : null
   const coachMessage = activeBlank ? BLANK_COACH_TH[activeBlank.focus] : getTask1StepCoachTh(prompt.kind, step.role)
-  const coachSource = writingSourceLine(
-    activeBlank ? TASK1_FOCUS_LESSON[activeBlank.focus] : task1StepLesson(prompt, step.role)
-  )
+  const coachLessonKey = activeBlank ? TASK1_FOCUS_LESSON[activeBlank.focus] : task1StepLesson(prompt, step.role)
   const coachKey = activeBlank ? activeBlank.id : `step-${step.id}`
   const coachRules = getTask1CoachRules(step.role, activeBlank?.focus ?? null)
 
@@ -795,7 +794,7 @@ function WritingGuidedBuilder({
         <WgbCoachBubble
           coachKey={coachKey}
           message={coachMessage}
-          source={coachSource}
+          lessonKey={coachLessonKey}
           isBlankFocus={!!activeBlank}
           rules={coachRules}
         />

@@ -18,7 +18,10 @@ import {
 import type { WritingTask2Prompt, WritingTask2VocabItem } from './writingTask2Data'
 import { WritingCoachRules } from './WritingCoachRulesPanel'
 import { getTask2CoachRules, type CoachRuleSelection } from './writingCoachRules'
-import { TASK2_FOCUS_LESSON, task2StepLesson, writingSourceLine } from './writingCourseSources'
+import { TASK2_FOCUS_LESSON, task2StepLesson, task2TypeLesson } from './writingCourseSources'
+import { WritingCourseSourceLink } from './WritingCourseSourceLink'
+import { getTask2StepCoach, type Task2StepCoach } from './writingTask2Coach'
+import { Task2PatternPicker } from './Task2PatternPicker'
 import type { WritingTask2ReportParagraph } from './writingReportTypes'
 import { VocabHighlightText } from './VocabHighlightText'
 import { COUNTABILITY_LABEL_TH, getCountability } from './nounCountability'
@@ -43,15 +46,18 @@ const wgb2Normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLow
 function Wgb2CoachBubble({
   coachKey,
   message,
-  source,
+  stepCoach,
+  lessonKey,
   isBlankFocus,
   showArticleGuide,
   rules
 }: {
   coachKey: string
   message: string
-  /** "📺 เรียนในบท … · วิดีโอ …" — where this tip is taught in the Thinkific course. */
-  source?: string
+  /** No blank focused: this question's paragraph job, the part of the question it answers, the pattern. */
+  stepCoach?: Task2StepCoach | null
+  /** Where this tip is taught in the Thinkific course — shown as a link to the lesson. */
+  lessonKey?: string | null
   isBlankFocus: boolean
   showArticleGuide?: boolean
   rules: CoachRuleSelection
@@ -82,12 +88,22 @@ function Wgb2CoachBubble({
             </div>
             <p className="wgbArticleGuideTip">{WGB2_ARTICLE_GUIDE.tipTh}</p>
           </div>
+        ) : stepCoach ? (
+          <div key={coachKey} className="wgbCoachMessage wgb2StepCoach">
+            {stepCoach.jobTh ? <p className="wgb2StepCoachJob">{stepCoach.jobTh}</p> : null}
+            <p className="wgb2StepCoachQuestion">{stepCoach.questionTh}</p>
+            {stepCoach.openers.length ? (
+              <p className="wgb2StepCoachPattern">
+                <span>แพทเทิร์นย่อหน้านี้:</span> {stepCoach.openers.join('  →  ')}
+              </p>
+            ) : null}
+          </div>
         ) : (
           <p key={coachKey} className="wgbCoachMessage">
             {message}
           </p>
         )}
-        {source ? <p className="wgbCoachSource">{source}</p> : null}
+        <WritingCourseSourceLink lessonKey={lessonKey} />
         <WritingCoachRules task={2} selection={rules} />
       </div>
     </div>
@@ -183,6 +199,9 @@ export function WritingTask2Practice({
 }) {
   const steps = exercise.steps
   const [showTutorial, setShowTutorial] = useState(() => !savedProgress && wgb2ShouldShowTutorial())
+  // Read the question → pick its type → see this question's pattern + lesson → write.
+  // Someone coming back to a half-done essay ("ทำต่อ") goes straight to writing.
+  const [patternStage, setPatternStage] = useState<'pick' | 'plan' | 'write'>(() => (savedProgress ? 'write' : 'pick'))
   const [stepIndex, setStepIndex] = useState(() => restoredStepIndex(savedProgress, steps.length))
   const [values, setValues] = useState<Record<string, string>>(() => ({ ...(savedProgress?.values || {}) }))
   const [checkedSteps, setCheckedSteps] = useState<Set<string>>(() =>
@@ -399,10 +418,19 @@ export function WritingTask2Practice({
   }
 
   const activeBlank = activeBlankId ? stepBlanks.find((blank) => blank.id === activeBlankId) ?? null : null
-  const coachMessage = activeBlank ? WGB2_BLANK_COACH_TH[activeBlank.focus] : WGB2_STEP_COACH_TH[step.role]
-  const coachSource = writingSourceLine(
-    activeBlank ? TASK2_FOCUS_LESSON[activeBlank.focus] : task2StepLesson(prompt.typeId, step.role)
-  )
+  // Made for this question: the paragraph's job for this question type, the part of the
+  // question it answers, and the openers its model paragraph uses (from the course sheet).
+  const stepCoach = useMemo(() => getTask2StepCoach(prompt, step.role), [prompt, step.role])
+  const coachMessage = !activeBlank
+    ? WGB2_STEP_COACH_TH[step.role]
+    : activeBlank.focus === 'transition' && stepCoach.openers.length
+      ? `คำเชื่อมของ ${WGB2_STEP_SHORT[step.role]} ข้อนี้ เรียงตามแพทเทิร์น: ${stepCoach.openers.join(' → ')} — ห้าม moreover / furthermore`
+      : WGB2_BLANK_COACH_TH[activeBlank.focus]
+  const coachLessonKey = !activeBlank
+    ? task2StepLesson(prompt.typeId, step.role)
+    : activeBlank.focus === 'transition'
+      ? task2TypeLesson(prompt.typeId)
+      : TASK2_FOCUS_LESSON[activeBlank.focus]
   const coachKey = activeBlank ? activeBlank.id : `step-${step.id}`
   const coachRules = getTask2CoachRules(step.role, activeBlank?.focus ?? null)
 
@@ -422,14 +450,31 @@ export function WritingTask2Practice({
 
   return (
     <div className="wgb2Shell">
-      {showTutorial ? <Wgb2Tutorial onClose={() => setShowTutorial(false)} /> : null}
+      {showTutorial && patternStage === 'write' ? <Wgb2Tutorial onClose={() => setShowTutorial(false)} /> : null}
       <div className="wgb2QuestionCard">
         <p className="wgb2QuestionEyebrow">โจทย์ข้อ {prompt.number}</p>
         <p className="wgb2QuestionText">{prompt.questionText}</p>
-        <button type="button" className="wgb2HowToBtn" onClick={() => setShowTutorial(true)}>
-          ❔ วิธีทำแบบฝึก
-        </button>
+        {patternStage === 'write' ? (
+          <div className="wgb2QuestionActions">
+            <button type="button" className="wgb2HowToBtn" onClick={() => setPatternStage('plan')}>
+              🧭 ดูแพทเทิร์น + บทเรียน
+            </button>
+            <button type="button" className="wgb2HowToBtn" onClick={() => setShowTutorial(true)}>
+              ❔ วิธีทำแบบฝึก
+            </button>
+          </div>
+        ) : null}
       </div>
+
+      {patternStage !== 'write' ? (
+        <Task2PatternPicker
+          key={patternStage}
+          prompt={prompt}
+          alreadyPicked={patternStage === 'plan'}
+          onStart={() => setPatternStage('write')}
+        />
+      ) : (
+      <>
 
       <div className={`wgb2Layout ${dragBlanks.length || recallOpen ? 'has-sidebar' : ''}`}>
       <div className="wgbPanel wgb2Panel">
@@ -459,7 +504,8 @@ export function WritingTask2Practice({
         <Wgb2CoachBubble
           coachKey={coachKey}
           message={coachMessage}
-          source={coachSource}
+          stepCoach={activeBlank ? null : stepCoach}
+          lessonKey={coachLessonKey}
           isBlankFocus={!!activeBlank}
           showArticleGuide={activeBlank?.focus === 'article'}
           rules={coachRules}
@@ -978,6 +1024,8 @@ export function WritingTask2Practice({
         </aside>
       ) : null}
       </div>
+      </>
+      )}
     </div>
   )
 }

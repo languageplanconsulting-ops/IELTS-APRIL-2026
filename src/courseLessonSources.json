@@ -757,320 +757,550 @@
   "lessons": {
    "c0-l0": {
     "chapter": "Writing Basics",
-    "video": "สรุปเทคนิคทางลัดการได้ Writing Band 7"
+    "video": "สรุปเทคนิคทางลัดการได้ Writing Band 7",
+    "lessonId": 24653714,
+    "sheets": [
+     "Grammar Foundation for Writing Band 7"
+    ]
    },
    "c0-l1": {
     "chapter": "Writing Basics",
-    "video": "เทคนิคการทำ Complex Structures for Band 7"
+    "video": "เทคนิคการทำ Complex Structures for Band 7",
+    "lessonId": 24653718
    },
    "c0-l2": {
     "chapter": "Writing Basics",
-    "video": "เทคนิคการทำ complex structure (ต่อ)"
+    "video": "เทคนิคการทำ complex structure (ต่อ)",
+    "lessonId": 24653730
    },
    "c0-l3": {
     "chapter": "Writing Basics",
-    "video": "สรุป Transitional words (Connective Devices) สำหรับ Band 7"
+    "video": "สรุป Transitional words (Connective Devices) สำหรับ Band 7",
+    "lessonId": 24653763
    },
    "c0-l4": {
     "chapter": "Writing Basics",
-    "video": "สูตรลัดเรื่อง Tense for Band 7"
+    "video": "สูตรลัดเรื่อง Tense for Band 7",
+    "lessonId": 24653770
    },
    "c0-l5": {
     "chapter": "Writing Basics",
-    "video": "เทคนิคการทำ Referencing for Band 7"
+    "video": "เทคนิคการทำ Referencing for Band 7",
+    "lessonId": 24653822
    },
    "c0-l6": {
     "chapter": "Writing Basics",
-    "video": "การขยายคำนาม and mistakes to avoid"
+    "video": "การขยายคำนาม and mistakes to avoid",
+    "lessonId": 24653829
    },
    "c1-l0": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "รู้จัก Task 1"
+    "video": "รู้จัก Task 1",
+    "lessonId": 12666820,
+    "sheets": [
+     "Task 1 Introduction"
+    ]
    },
    "c1-l1": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "คำศัพท์ใช้อธิบายข้อมูล"
+    "video": "คำศัพท์ใช้อธิบายข้อมูล",
+    "lessonId": 12730892,
+    "sheets": [
+     "Vocabulary for describing data"
+    ]
    },
    "c1-l2": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "การใช้ Article (a/ an/ the) - ทำยังไงไม่ให้โดนหักคะแนน Grammar"
+    "video": "การใช้ Article (a/ an/ the) - ทำยังไงไม่ให้โดนหักคะแนน Grammar",
+    "lessonId": 13371551,
+    "sheets": [
+     "การใช้ Article"
+    ]
    },
    "c1-l3": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "Line Graph - Step by Step"
+    "video": "Line Graph - Step by Step",
+    "lessonId": 13959046,
+    "sheets": [
+     "Step 1 เขียน Introduction What graph อะไร Compare อะไร Where When ช่วงเวลา จาก..ไป.."
+    ]
    },
    "c1-l4": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "โจทย์ LINE GRAPH"
+    "video": "โจทย์ LINE GRAPH",
+    "lessonId": 12677289,
+    "sheets": [
+     "Study sheet - Line Graph"
+    ]
    },
    "c1-l5": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "โจทย์ Line Graph (2)"
+    "video": "โจทย์ Line Graph (2)",
+    "lessonId": 12926129,
+    "sheets": [
+     "Study Sheet - Line Graph 2"
+    ]
    },
    "c1-l6": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "line graph เขียนพร้อมกัน"
+    "video": "line graph เขียนพร้อมกัน",
+    "lessonId": 13672707,
+    "sheets": [
+     "Note-2-Mar-BE-2565-5"
+    ]
    },
    "c1-l7": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "การรับมือกับโจทย์ตัวเลขเยอะๆ"
+    "video": "การรับมือกับโจทย์ตัวเลขเยอะๆ",
+    "lessonId": 16826163,
+    "sheets": [
+     "How to deal with too much information"
+    ]
    },
    "c1-l8": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "Line Graph 2 อัน"
+    "video": "Line Graph 2 อัน",
+    "lessonId": 13602469,
+    "sheets": [
+     "2 line graph"
+    ]
    },
    "c1-l9": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "โจทย์ Pie Chart"
+    "video": "โจทย์ Pie Chart",
+    "lessonId": 12701066,
+    "sheets": [
+     "Presentation 5"
+    ]
    },
    "c1-l10": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "เขียน Pie chart พร้อมกัน"
+    "video": "เขียน Pie chart พร้อมกัน",
+    "lessonId": 13670249,
+    "sheets": [
+     "Pie-chart-2"
+    ]
    },
    "c1-l11": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "วิธีการเขียน Bar chart : PART 1"
+    "video": "วิธีการเขียน Bar chart : PART 1",
+    "lessonId": 15129726,
+    "sheets": [
+     "Bar chart Summary"
+    ]
    },
    "c1-l12": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "วิธีทำ Bar chart PART 2"
+    "video": "วิธีทำ Bar chart PART 2",
+    "lessonId": 15129708
    },
    "c1-l13": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "การเขียน Bar chart (1)"
+    "video": "การเขียน Bar chart (1)",
+    "lessonId": 13900858,
+    "sheets": [
+     "Bar Chart (Sample 1)"
+    ]
    },
    "c1-l14": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "โจทย์ Bar Chart"
+    "video": "โจทย์ Bar Chart",
+    "lessonId": 12689056,
+    "sheets": [
+     "Presentation 6"
+    ]
    },
    "c1-l15": {
     "chapter": "Writing Task 1 โจทย์มีตัวเลข",
-    "video": "โจทย์ Table"
+    "video": "โจทย์ Table",
+    "lessonId": 12701662,
+    "sheets": [
+     "Presentation 2"
+    ]
    },
    "c2-l0": {
     "chapter": "Writing Task 1 โจทย์ไม่มีตัวเลข",
-    "video": "โจทย์ Process Diagram"
+    "video": "โจทย์ Process Diagram",
+    "lessonId": 12687475,
+    "sheets": [
+     "Presentation 7"
+    ]
    },
    "c2-l1": {
     "chapter": "Writing Task 1 โจทย์ไม่มีตัวเลข",
-    "video": "โจทย์ Process Diagram (1)"
+    "video": "โจทย์ Process Diagram (1)",
+    "lessonId": 12760110
    },
    "c2-l2": {
     "chapter": "Writing Task 1 โจทย์ไม่มีตัวเลข",
-    "video": "วิธีคิดโจทย์ Process Diagram (BAND 7.5+)"
+    "video": "วิธีคิดโจทย์ Process Diagram (BAND 7.5+)",
+    "lessonId": 18806114,
+    "sheets": [
+     "8a243c56-d706-4801-b00e-75f35bdc9ccc%2FProcess Diagram"
+    ]
    },
    "c2-l3": {
     "chapter": "Writing Task 1 โจทย์ไม่มีตัวเลข",
-    "video": "คำศัพท์ เทคนิค & วิธีคิดโจทย์ MAP"
+    "video": "คำศัพท์ เทคนิค & วิธีคิดโจทย์ MAP",
+    "lessonId": 18789312,
+    "sheets": [
+     "ca354d48-1dc7-449c-97a5-d00c663661ea%2FMAP"
+    ]
    },
    "c2-l4": {
     "chapter": "Writing Task 1 โจทย์ไม่มีตัวเลข",
-    "video": "โจทย์ Map"
+    "video": "โจทย์ Map",
+    "lessonId": 12713255,
+    "sheets": [
+     "Presentation 8"
+    ]
    },
    "c3-l0": {
     "chapter": "ฝึกทำโจทย์ Task 1",
-    "video": "โจทย์ผสม : Bar chart + line graph"
+    "video": "โจทย์ผสม : Bar chart + line graph",
+    "lessonId": 12676731,
+    "sheets": [
+     "Bar chart, pie chart"
+    ]
    },
    "c3-l1": {
     "chapter": "ฝึกทำโจทย์ Task 1",
-    "video": "โจทย์ผสม Bar chart + pie chart"
+    "video": "โจทย์ผสม Bar chart + pie chart",
+    "lessonId": 12701620,
+    "sheets": [
+     "Pie chart : bar char"
+    ]
    },
    "c3-l2": {
     "chapter": "ฝึกทำโจทย์ Task 1",
-    "video": "Pie chart + table"
+    "video": "Pie chart + table",
+    "lessonId": 13901016,
+    "sheets": [
+     "Pie chart  table (sample answer)"
+    ]
    },
    "c3-l3": {
     "chapter": "ฝึกทำโจทย์ Task 1",
-    "video": "Pie chart + bar chart"
+    "video": "Pie chart + bar chart",
+    "lessonId": 14104074,
+    "sheets": [
+     "Bar chart  pie chart (export)"
+    ]
    },
    "c3-l4": {
     "chapter": "ฝึกทำโจทย์ Task 1",
-    "video": "Summary - Checklist for Band 7 (write along)"
+    "video": "Summary - Checklist for Band 7 (write along)",
+    "lessonId": 14563394,
+    "sheets": [
+     "Task 1 (table  pie chart)"
+    ]
    },
    "c4-l0": {
     "chapter": "อธิบาย Task 2",
-    "video": "พื้นฐาน Task 2"
+    "video": "พื้นฐาน Task 2",
+    "lessonId": 12704704,
+    "sheets": [
+     "Task 2"
+    ]
    },
    "c4-l1": {
     "chapter": "อธิบาย Task 2",
-    "video": "พื้นฐาน Task 2 (2)"
+    "video": "พื้นฐาน Task 2 (2)",
+    "lessonId": 12698844,
+    "sheets": [
+     "Writing an introduction (task 2)"
+    ]
    },
    "c4-l2": {
     "chapter": "อธิบาย Task 2",
-    "video": "เทคนิคการหาไอเดียและคำศัพท์หรับ Band 7 (Lexical Resource)"
+    "video": "เทคนิคการหาไอเดียและคำศัพท์หรับ Band 7 (Lexical Resource)",
+    "lessonId": 14935391,
+    "sheets": [
+     "Top Strategy for Lexical Resourc"
+    ]
    },
    "c4-l3": {
     "chapter": "อธิบาย Task 2",
-    "video": "โจทย์ Double Question"
+    "video": "โจทย์ Double Question",
+    "lessonId": 12698706,
+    "sheets": [
+     "Double Question Textbook"
+    ]
    },
    "c4-l4": {
     "chapter": "อธิบาย Task 2",
-    "video": "Double Question (Advanced) for band 7.5+"
+    "video": "Double Question (Advanced) for band 7.5+",
+    "lessonId": 14720147,
+    "sheets": [
+     "Double Question for BAND 7"
+    ]
    },
    "c4-l5": {
     "chapter": "อธิบาย Task 2",
-    "video": "โจทย์ Disadvantages & advantages"
+    "video": "โจทย์ Disadvantages & advantages",
+    "lessonId": 12698709,
+    "sheets": [
+     "Disadvantages and advantages"
+    ]
    },
    "c4-l6": {
     "chapter": "อธิบาย Task 2",
-    "video": "โจทย์เกี่ยวกับ Nationalism (Patriotism) - March 20"
+    "video": "โจทย์เกี่ยวกับ Nationalism (Patriotism) - March 20",
+    "lessonId": 14104536,
+    "sheets": [
+     "Task 2 (Advantages) - Patriotism"
+    ]
    },
    "c4-l7": {
     "chapter": "อธิบาย Task 2",
-    "video": "การเขียน To what extent"
+    "video": "การเขียน To what extent",
+    "lessonId": 13602167,
+    "sheets": [
+     "Task 2 guide To what extent"
+    ]
    },
    "c4-l8": {
     "chapter": "อธิบาย Task 2",
-    "video": "โจทย์ Discuss both views and give your own opinion (โจทย์ 23 feb 2022)"
+    "video": "โจทย์ Discuss both views and give your own opinion (โจทย์ 23 feb 2022)",
+    "lessonId": 13633376,
+    "sheets": [
+     "Discuss both views pattern"
+    ]
    },
    "c4-l9": {
     "chapter": "อธิบาย Task 2",
-    "video": "โจทย์ To what extent ล่าสุด (2025)"
+    "video": "โจทย์ To what extent ล่าสุด (2025)",
+    "lessonId": 13290969,
+    "sheets": [
+     "7 band Students should pay the full cost for their own study, because university education benefits individuals rather than society. To what extent do you agree or disagree"
+    ]
    },
    "c5-l0": {
     "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
-    "video": "โจทย์ 25 Feb - Nuclear weapons benefit the world at large?"
+    "video": "โจทย์ 25 Feb - Nuclear weapons benefit the world at large?",
+    "lessonId": 13810461,
+    "sheets": [
+     "Task 2  Nuclear weapons - 25 February"
+    ]
    },
    "c5-l1": {
     "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
-    "video": "โจทย์เกี่ยวกับ Gender Equality"
+    "video": "โจทย์เกี่ยวกับ Gender Equality",
+    "lessonId": 12988982,
+    "sheets": [
+     "You can live in harmonious, close contact with nature."
+    ]
    },
    "c5-l2": {
     "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
-    "video": "โจทย์ To what extent (Relationship)"
+    "video": "โจทย์ To what extent (Relationship)",
+    "lessonId": 13021021,
+    "sheets": [
+     "โจทย์เกี่ยวกับ Relationship"
+    ]
    },
    "c5-l3": {
     "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
-    "video": "โจทย์ To What Extent"
+    "video": "โจทย์ To What Extent",
+    "lessonId": 12698712,
+    "sheets": [
+     "To what extent ?"
+    ]
    },
    "c5-l4": {
     "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
-    "video": "โจทย์เกี่ยวกับสิทธิสัตว์ Animal Rights"
+    "video": "โจทย์เกี่ยวกับสิทธิสัตว์ Animal Rights",
+    "lessonId": 13105612,
+    "sheets": [
+     "Animal Rights"
+    ]
    },
    "c5-l5": {
     "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
-    "video": "โจทย์เกี่ยวกับ : Famous People"
+    "video": "โจทย์เกี่ยวกับ : Famous People",
+    "lessonId": 12939876,
+    "sheets": [
+     "Study Sheet - Young People"
+    ]
    },
    "c5-l6": {
     "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
-    "video": "โจทย์เกี่ยวกับสุขภาพ : Health"
+    "video": "โจทย์เกี่ยวกับสุขภาพ : Health",
+    "lessonId": 12925080,
+    "sheets": [
+     "Study sheet - Health"
+    ]
    },
    "c5-l7": {
     "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
-    "video": "โจทย์ฺเกี่ยวกับ Art/ culture"
+    "video": "โจทย์ฺเกี่ยวกับ Art/ culture",
+    "lessonId": 12909436,
+    "sheets": [
+     "ทำพร้อมกันculture"
+    ]
    },
    "c5-l8": {
     "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
-    "video": "โจทย์ Art Education (JUNE)"
+    "video": "โจทย์ Art Education (JUNE)",
+    "lessonId": 18978066,
+    "sheets": [
+     "865a6274-3ef3-4b7a-baa6-279889243722%2FART EDUCATION"
+    ]
    },
    "c5-l9": {
     "chapter": "Task 2 โจทย์ Art / Culture / Society - ฝึกเขียน",
-    "video": "โจทย์เกี่ยวกับ ข้อดีข้อเสีย Globalization"
+    "video": "โจทย์เกี่ยวกับ ข้อดีข้อเสีย Globalization",
+    "lessonId": 12903268,
+    "sheets": [
+     "ทำพร้อมกัน"
+    ]
    },
    "c6-l0": {
     "chapter": "Task 2 - เขียนไปพร้อมกัน",
-    "video": "เฉลยโจทย์ล่าสุด - Should women's sports shows be given more showtime on TV?"
+    "video": "เฉลยโจทย์ล่าสุด - Should women's sports shows be given more showtime on TV?",
+    "lessonId": 13399688,
+    "sheets": [
+     "C4C975A8-D325-431A-86A4-1F06E194F97C 2"
+    ]
    },
    "c6-l1": {
     "chapter": "Task 2 - เขียนไปพร้อมกัน",
-    "video": "โจทย์เกี่ยวกับ Education"
+    "video": "โจทย์เกี่ยวกับ Education",
+    "lessonId": 12819323
    },
    "c6-l2": {
     "chapter": "Task 2 - เขียนไปพร้อมกัน",
-    "video": "โจทย์ Society - Shopping"
+    "video": "โจทย์ Society - Shopping",
+    "lessonId": 12698716
    },
    "c6-l3": {
     "chapter": "Task 2 - เขียนไปพร้อมกัน",
-    "video": "โจทย์เกี่ยวกับกฏหมาย"
+    "video": "โจทย์เกี่ยวกับกฏหมาย",
+    "lessonId": 12794383
    },
    "c6-l4": {
     "chapter": "Task 2 - เขียนไปพร้อมกัน",
-    "video": "โจทย์เกี่ยวกับ Military Budget"
+    "video": "โจทย์เกี่ยวกับ Military Budget",
+    "lessonId": 12829074
    },
    "c6-l5": {
     "chapter": "Task 2 - เขียนไปพร้อมกัน",
-    "video": "โจทย์เกี่ยวกับภาวะโลกร้อน : Global Warming"
+    "video": "โจทย์เกี่ยวกับภาวะโลกร้อน : Global Warming",
+    "lessonId": 12807979
    },
    "c6-l6": {
     "chapter": "Task 2 - เขียนไปพร้อมกัน",
-    "video": "โจทย์ล่าสุด 16 Feb 2022 - advertisements for kids"
+    "video": "โจทย์ล่าสุด 16 Feb 2022 - advertisements for kids",
+    "lessonId": 13548416,
+    "sheets": [
+     "IELTS Academic Writing -2"
+    ]
    },
    "c8-l0": {
     "chapter": "ฝึกหัดทำโจทย์ไปพร้อมกัน",
-    "video": "ทำ Line Graph ไปพร้อมกัน"
+    "video": "ทำ Line Graph ไปพร้อมกัน",
+    "lessonId": 12744389
    },
    "c8-l1": {
     "chapter": "ฝึกหัดทำโจทย์ไปพร้อมกัน",
-    "video": "แบบฝึกหัด Line Graph"
+    "video": "แบบฝึกหัด Line Graph",
+    "lessonId": 12757620
    },
    "c8-l2": {
     "chapter": "ฝึกหัดทำโจทย์ไปพร้อมกัน",
-    "video": "ทำ Bar Graph ไปพร้อมกัน"
+    "video": "ทำ Bar Graph ไปพร้อมกัน",
+    "lessonId": 12745874
    },
    "c8-l3": {
     "chapter": "ฝึกหัดทำโจทย์ไปพร้อมกัน",
-    "video": "โจทย์ Bar Chart"
+    "video": "โจทย์ Bar Chart",
+    "lessonId": 12773303
    },
    "c8-l4": {
     "chapter": "ฝึกหัดทำโจทย์ไปพร้อมกัน",
-    "video": "โจทย์ Line Graph (3)"
+    "video": "โจทย์ Line Graph (3)",
+    "lessonId": 12787912
    },
    "c8-l5": {
     "chapter": "ฝึกหัดทำโจทย์ไปพร้อมกัน",
-    "video": "โจทย์ Table 2 อัน"
+    "video": "โจทย์ Table 2 อัน",
+    "lessonId": 12806696
    },
    "c10-l0": {
     "chapter": "เฉลยการบ้าน",
-    "video": "เฉลยการบ้าน Line Graph -"
+    "video": "เฉลยการบ้าน Line Graph -",
+    "lessonId": 13664279,
+    "sheets": [
+     "Task 1 - Tourist Office"
+    ]
    },
    "c11-l0": {
     "chapter": "เฉลย Cambridge 18",
-    "video": "Task 1 Test 1 - Line Graph"
+    "video": "Task 1 Test 1 - Line Graph",
+    "lessonId": 19485800,
+    "sheets": [
+     "Vocabulary about law Jur Leg 2"
+    ]
    },
    "c11-l1": {
     "chapter": "เฉลย Cambridge 18",
-    "video": "Task 1 / Test 2: Bar Chart"
+    "video": "Task 1 / Test 2: Bar Chart",
+    "lessonId": 19485798
    },
    "c11-l2": {
     "chapter": "เฉลย Cambridge 18",
-    "video": "Task 1/ Test 3: Map of Central Library"
+    "video": "Task 1/ Test 3: Map of Central Library",
+    "lessonId": 19485835
    },
    "c11-l3": {
     "chapter": "เฉลย Cambridge 18",
-    "video": "Task 1/ Test 4: Line Graph : Change in prices of metals"
+    "video": "Task 1/ Test 4: Line Graph : Change in prices of metals",
+    "lessonId": 19485833
    },
    "c12-l0": {
     "chapter": "เฉลย Cambridge 19 (Update 2024)",
-    "video": "Line graph"
+    "video": "Line graph",
+    "lessonId": 23432162,
+    "sheets": [
+     "writing mini-course"
+    ]
    },
    "c12-l1": {
     "chapter": "เฉลย Cambridge 19 (Update 2024)",
-    "video": "Map"
+    "video": "Map",
+    "lessonId": 23432165
    },
    "c12-l2": {
     "chapter": "เฉลย Cambridge 19 (Update 2024)",
-    "video": "Diagram"
+    "video": "Diagram",
+    "lessonId": 23432167
    },
    "c12-l3": {
     "chapter": "เฉลย Cambridge 19 (Update 2024)",
-    "video": "Mixed Graph"
+    "video": "Mixed Graph",
+    "lessonId": 23432170
    },
    "c12-l4": {
     "chapter": "เฉลย Cambridge 19 (Update 2024)",
-    "video": "Competition or Cooperation (Discuss both views)"
+    "video": "Competition or Cooperation (Discuss both views)",
+    "lessonId": 23432177
    },
    "c12-l5": {
     "chapter": "เฉลย Cambridge 19 (Update 2024)",
-    "video": "Shorter Working Work (To what extent do you agree?)"
+    "video": "Shorter Working Work (To what extent do you agree?)",
+    "lessonId": 23432185
    },
    "c12-l6": {
     "chapter": "เฉลย Cambridge 19 (Update 2024)",
-    "video": "Globalization (international food) - positive or negative?"
+    "video": "Globalization (international food) - positive or negative?",
+    "lessonId": 23432199
    },
    "c12-l7": {
     "chapter": "เฉลย Cambridge 19 (Update 2024)",
-    "video": "Should people save money? (To what extent do you agree?)"
+    "video": "Should people save money? (To what extent do you agree?)",
+    "lessonId": 23432202
    }
-  }
+  },
+  "thinkificCourseUrl": "https://www.language-plan.com/courses/take/ielts-writing-5/lessons/"
  }
 }

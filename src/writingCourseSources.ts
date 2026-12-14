@@ -1,9 +1,10 @@
 // "Where is this taught?" for the Writing tips (P'Doy แนะนำ bubble + rule cards).
 //
-// The course sheets are reference only: students never open them from the app. Each tip names
-// the Thinkific lesson (บท) and video instead, using the real titles in courseLessonSources.json
-// (course "IELTS ACADEMIC WRITING - INTENSIVE"). Keys are c<chapter>-l<n-th video in chapter>.
-// Checked by scripts/validate-writing-coach-rules.ts: every key must exist in the JSON.
+// The course sheets are never served by the app. Each tip names the Thinkific lesson (บท) and
+// video instead, using the real titles in courseLessonSources.json (course "IELTS ACADEMIC
+// WRITING - INTENSIVE"), and links to that lesson on language-plan.com: students who own the
+// course sign in there, watch the video and download the sheet. Keys are
+// c<chapter>-l<n-th video in chapter>. Checked by scripts/validate-writing-coach-rules.ts.
 
 import COURSE_LESSONS from './courseLessonSources.json'
 import type { WgbFocus, WgbStep } from './writingGuidedBuilder'
@@ -11,12 +12,16 @@ import type { Wgb2Focus } from './writingTask2Builder'
 import type { WritingTask2Role, WritingTask2TypeId } from './writingTask2Data'
 import type { WritingTask1PracticePrompt } from './writingGuideData'
 
-export type CourseSource = { chapter: string; video: string }
+export type CourseSource = { chapter: string; video: string; lessonId?: number; sheets?: string[] }
 
-const WRITING_LESSONS = (COURSE_LESSONS as { writing: { lessons: Record<string, CourseSource> } }).writing.lessons
+const WRITING_COURSE = (
+  COURSE_LESSONS as unknown as { writing: { thinkificCourseUrl: string; lessons: Record<string, CourseSource> } }
+).writing
+const WRITING_LESSONS = WRITING_COURSE.lessons
 
 /** Lesson keys used by the Writing tips, named so the mapping below reads plainly. */
 export const WRITING_LESSON = {
+  grammarFoundation: 'c0-l0',
   complexStructures: 'c0-l1',
   transitions: 'c0-l3',
   tense: 'c0-l4',
@@ -54,6 +59,16 @@ export const formatCourseSource = (source: CourseSource | null): string =>
 
 export const writingSourceLine = (key: string | null | undefined): string =>
   key ? formatCourseSource(writingLessonSource(key)) : ''
+
+/** The lesson on language-plan.com (sign-in needed): video + the sheet to download. */
+export const writingLessonUrl = (key: string | null | undefined): string => {
+  const lessonId = key ? writingLessonSource(key)?.lessonId : undefined
+  return lessonId ? `${WRITING_COURSE.thinkificCourseUrl}${lessonId}` : ''
+}
+
+/** Sheet names attached to the lesson (shown as text only — the file stays in the course). */
+export const writingLessonSheets = (key: string | null | undefined): string[] =>
+  (key ? writingLessonSource(key)?.sheets : undefined) ?? []
 
 // ── Task 1 ───────────────────────────────────────────────────────────────────────────
 const task1KindLesson = (prompt: Pick<WritingTask1PracticePrompt, 'kind'> & Partial<WritingTask1PracticePrompt>): string => {
@@ -113,9 +128,12 @@ const TASK2_TYPE_LESSON: Record<WritingTask2TypeId, string> = {
 /** Intro → the introduction lesson · Body → Task 2 basics (Main idea → Explanation → Example → Mini conclusion) · Conclusion → the question type's own lesson. */
 export const task2StepLesson = (typeId: WritingTask2TypeId | undefined, role: WritingTask2Role): string => {
   if (role === 'intro') return WRITING_LESSON.task2Intro
-  if (role === 'conclusion') return (typeId && TASK2_TYPE_LESSON[typeId]) || WRITING_LESSON.task2Basics
-  return WRITING_LESSON.task2Basics
+  // Body + conclusion follow the question type's pattern, taught in that type's lesson.
+  return (typeId && TASK2_TYPE_LESSON[typeId]) || WRITING_LESSON.task2Basics
 }
+
+/** The lesson that teaches this question type's pattern (video + sheet). */
+export const task2TypeLesson = (typeId: WritingTask2TypeId): string => TASK2_TYPE_LESSON[typeId]
 
 export const TASK2_FOCUS_LESSON: Record<Wgb2Focus, string | null> = {
   'verb-tense': WRITING_LESSON.tense,
@@ -132,7 +150,7 @@ export const TASK2_FOCUS_LESSON: Record<Wgb2Focus, string | null> = {
   'letter-hint': null
 }
 
-/** Rule card id → where the rule is taught, per task. A card shows its own task's lesson, else the other task's. */
+/** Rule card id → where the rule is taught, per task. A card shows its own task's lesson only. */
 export const COACH_RULE_LESSONS: Record<string, { 1?: string; 2?: string }> = {
   intro: { 1: WRITING_LESSON.task1Intro, 2: WRITING_LESSON.task2Intro },
   overview: { 1: WRITING_LESSON.lineGraph },
@@ -150,7 +168,7 @@ export const COACH_RULE_LESSONS: Record<string, { 1?: string; 2?: string }> = {
   paraphrase: { 1: WRITING_LESSON.task1Intro, 2: WRITING_LESSON.task2Intro },
   'word-choice': { 1: WRITING_LESSON.dataVocab, 2: WRITING_LESSON.task2Vocab },
   'letter-hint': {},
-  plural: { 2: WRITING_LESSON.task2Basics },
+  plural: { 1: WRITING_LESSON.grammarFoundation, 2: WRITING_LESSON.task2Basics },
   'word-type': { 1: WRITING_LESSON.nounPhrases, 2: WRITING_LESSON.nounPhrases },
   comma: { 1: WRITING_LESSON.complexStructures, 2: WRITING_LESSON.complexStructures },
   punct: { 1: WRITING_LESSON.complexStructures, 2: WRITING_LESSON.complexStructures },
@@ -161,8 +179,9 @@ export const COACH_RULE_LESSONS: Record<string, { 1?: string; 2?: string }> = {
   't2-conclusion': { 2: WRITING_LESSON.toWhatExtent }
 }
 
-export const coachRuleSourceLine = (ruleId: string, task: 1 | 2): string => {
-  const lessons = COACH_RULE_LESSONS[ruleId]
-  if (!lessons) return ''
-  return writingSourceLine(lessons[task] ?? lessons[task === 1 ? 2 : 1])
-}
+/** The lesson for this rule in THIS task only — a Task 2 card never points to a Task 1 lesson. */
+export const coachRuleLessonKey = (ruleId: string, task: 1 | 2): string | null =>
+  COACH_RULE_LESSONS[ruleId]?.[task] ?? null
+
+export const coachRuleSourceLine = (ruleId: string, task: 1 | 2): string =>
+  writingSourceLine(coachRuleLessonKey(ruleId, task))

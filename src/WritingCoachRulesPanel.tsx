@@ -1,11 +1,14 @@
 import { useId, useState, type MouseEvent, type ReactNode } from 'react'
 import {
   WRITING_COACH_RULE_BY_ID,
+  coachRuleExamples,
+  coachRuleText,
   type CoachExample,
   type CoachRule,
   type CoachRuleSelection
 } from './writingCoachRules'
-import { coachRuleSourceLine } from './writingCourseSources'
+import { coachRuleLessonKey } from './writingCourseSources'
+import { WritingCourseSourceLink } from './WritingCourseSourceLink'
 
 const highlight = (text: string, mark?: string): ReactNode => {
   if (!mark) return text
@@ -48,6 +51,9 @@ function ExampleList({ task, rule, examples }: { task: 1 | 2; rule: CoachRule; e
  * Click-to-open rule cards under P'Doy's coach bubble. Everything starts closed so the coach
  * stays short; the learner opens a rule only when they want to see how to use it.
  *
+ * Each page shows its own task only: a Task 2 card has Task 2 wording, Task 2 examples and a
+ * Task 2 lesson — never a chart sentence or a Task 1 rule.
+ *
  * It deliberately keeps no state keyed to the focused blank, so it survives the coach message
  * changing as the learner moves between blanks.
  */
@@ -69,7 +75,7 @@ export function WritingCoachRules({
 
   const rules = selection.ids
     .map((id) => WRITING_COACH_RULE_BY_ID[id])
-    .filter((rule): rule is CoachRule => Boolean(rule))
+    .filter((rule): rule is CoachRule => Boolean(rule) && coachRuleExamples(rule, task).length > 0)
   if (!rules.length) return null
 
   // Pressing a button would normally pull focus out of the blank the learner is typing in, which
@@ -77,8 +83,7 @@ export function WritingCoachRules({
   // buttons, so the example sentences stay selectable.)
   const keepBlankFocus = (event: MouseEvent) => event.preventDefault()
 
-  const hasFocusRules = selection.focusIds.length > 0
-  const otherTask: 1 | 2 = task === 1 ? 2 : 1
+  const hasFocusRules = selection.focusIds.some((id) => rules.some((rule) => rule.id === id))
 
   return (
     <div className="wgbRules">
@@ -106,8 +111,8 @@ export function WritingCoachRules({
             const isOpen = openRuleId === rule.id
             const isFocus = selection.focusIds.includes(rule.id)
             const panelId = `${baseId}-${rule.id}`
-            const own = task === 1 ? rule.task1 : rule.task2
-            const other = otherTask === 1 ? rule.task1 : rule.task2
+            const text = coachRuleText(rule, task)
+            const examples = coachRuleExamples(rule, task)
             return (
               <div key={rule.id} className={`wgbRule ${isOpen ? 'is-open' : ''} ${isFocus ? 'is-focus' : ''}`.trim()}>
                 <button
@@ -122,8 +127,8 @@ export function WritingCoachRules({
                     {rule.icon}
                   </span>
                   <span className="wgbRuleText">
-                    <strong>{rule.titleTh}</strong>
-                    <small>{rule.oneLineTh}</small>
+                    <strong>{text.titleTh}</strong>
+                    <small>{text.oneLineTh}</small>
                   </span>
                   {isFocus ? <span className="wgbRuleTag">ช่องนี้</span> : null}
                   <span className="wgbRuleChevron" aria-hidden="true">
@@ -132,23 +137,16 @@ export function WritingCoachRules({
                 </button>
 
                 {isOpen ? (
-                  <div id={panelId} className="wgbRuleBody" role="region" aria-label={rule.titleTh}>
+                  <div id={panelId} className="wgbRuleBody" role="region" aria-label={text.titleTh}>
                     <p className="wgbRuleSub">วิธีใช้ ทีละขั้น</p>
                     <ol className="wgbRuleSteps">
-                      {rule.stepsTh.map((step) => (
+                      {text.stepsTh.map((step) => (
                         <li key={step}>{step}</li>
                       ))}
                     </ol>
-                    {own?.length ? (
-                      <ExampleList task={task} rule={rule} examples={own} />
-                    ) : (
-                      <p className="wgbRuleOnly">กฎนี้ใช้กับ Task {otherTask} เท่านั้น — ดูตัวอย่างด้านล่าง</p>
-                    )}
-                    {other?.length ? <ExampleList task={otherTask} rule={rule} examples={other} /> : null}
-                    {rule.avoidTh ? <p className="wgbRuleAvoid">⚠️ {rule.avoidTh}</p> : null}
-                    {coachRuleSourceLine(rule.id, task) ? (
-                      <p className="wgbCoachSource">{coachRuleSourceLine(rule.id, task)}</p>
-                    ) : null}
+                    <ExampleList task={task} rule={rule} examples={examples} />
+                    {text.avoidTh ? <p className="wgbRuleAvoid">⚠️ {text.avoidTh}</p> : null}
+                    <WritingCourseSourceLink lessonKey={coachRuleLessonKey(rule.id, task)} />
                   </div>
                 ) : null}
               </div>

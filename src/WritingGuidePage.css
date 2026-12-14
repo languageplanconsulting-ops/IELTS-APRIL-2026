@@ -5723,3 +5723,247 @@
     transition: none;
   }
 }
+
+/* ===================== Task 2: read the question → pick its type → pattern + lesson ===================== */
+.wgb2QuestionActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.t2pCard {
+  margin-top: 14px;
+  padding: 18px 20px;
+  border: 3px solid #0f172a;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 #0f172a;
+  background: #fff;
+  font-family: Inter, Anuphan, sans-serif;
+}
+
+.t2pKicker {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #5a6478;
+}
+
+.t2pTitle {
+  margin: 0 0 6px;
+  font-family: 'Kanit', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #0b2a5b;
+}
+
+.t2pTitle span {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #3a4a66;
+}
+
+.t2pCard.is-plan .t2pTitle {
+  color: #1f7a5c;
+}
+
+.t2pHint {
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #3a4a66;
+}
+
+.t2pChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.t2pChoice {
+  display: grid;
+  gap: 3px;
+  padding: 13px 15px;
+  border: 2px solid #0f172a;
+  border-radius: 6px;
+  box-shadow: 2px 2px 0 #0f172a;
+  background: #fff;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.t2pChoice strong {
+  font-size: 0.98rem;
+  color: #0b2a5b;
+}
+
+.t2pChoice small {
+  font-size: 0.85rem;
+  color: #5a6478;
+}
+
+.t2pChoice:hover {
+  background: #fff8d6;
+  transform: translate(-1px, -1px);
+}
+
+.t2pChoice.is-wrong {
+  background: #fff0f0;
+  border-color: #b42318;
+}
+
+.t2pWrong {
+  margin: 12px 0 0;
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #8a1c13;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.t2pPlan {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.t2pPlan li {
+  display: grid;
+  gap: 3px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  border: 1.5px solid #dce6f5;
+  background: #f7faff;
+}
+
+.t2pPlan b {
+  font-size: 0.9rem;
+  color: #004aad;
+}
+
+.t2pJob {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #3a4a66;
+}
+
+.t2pOpeners {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: #0b2a5b;
+}
+
+.t2pLessonHead {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #0b2a5b;
+}
+
+.t2pLesson {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 12px 15px;
+  border: 2px solid #0f172a;
+  border-radius: 6px;
+  background: #fff;
+  color: #0b2a5b;
+  text-decoration: none;
+  box-shadow: 2px 2px 0 #0f172a;
+}
+
+.t2pLesson.is-primary {
+  background: #ffcc00;
+}
+
+.t2pLesson:hover {
+  transform: translate(-1px, -1px);
+}
+
+.t2pLessonLine {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.t2pLessonSheet {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #3a4a66;
+}
+
+.t2pLessonGo {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #004aad;
+}
+
+.t2pStart {
+  width: 100%;
+  margin-top: 6px;
+  padding: 13px 18px;
+  border: 3px solid #0f172a;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 #0f172a;
+  background: #004aad;
+  color: #fff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.t2pStart:hover {
+  background: #003a8a;
+}
+
+/* P'Doy bubble for this question's paragraph */
+.wgb2StepCoach p {
+  margin: 0 0 4px;
+}
+
+.wgb2StepCoachJob {
+  font-weight: 700;
+  color: #0b2a5b;
+}
+
+.wgb2StepCoachQuestion {
+  font-size: 0.92rem;
+  color: #3a4a66;
+}
+
+.wgb2StepCoachPattern span {
+  font-weight: 700;
+  color: #004aad;
+}
+
+a.wgbCoachSource.is-link {
+  display: block;
+  color: #2f47a8;
+  text-decoration: none;
+}
+
+a.wgbCoachSource.is-link:hover .wgbCoachSourceGo {
+  text-decoration: underline;
+}
+
+.wgbCoachSourceGo {
+  white-space: nowrap;
+  font-weight: 800;
+}
+
+@media (max-width: 640px) {
+  .t2pCard {
+    padding: 14px;
+  }
+
+  .t2pChoices {
+    grid-template-columns: 1fr;
+  }
+}

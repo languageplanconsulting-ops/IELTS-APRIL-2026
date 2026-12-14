@@ -19,8 +19,13 @@ import {
   coachRuleSourceLine,
   task1StepLesson,
   task2StepLesson,
-  writingLessonSource
+  writingLessonSheets,
+  writingLessonSource,
+  writingLessonUrl
 } from '../src/writingCourseSources'
+import { Task2PatternPicker } from '../src/Task2PatternPicker'
+import { WRITING_TASK2_PROMPTS } from '../src/writingTask2Data'
+import { TASK2_TYPE_GUIDES, TASK2_TYPE_ORDER, getTask2StepCoach, parseTask2Question } from '../src/writingTask2Coach'
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
@@ -178,22 +183,12 @@ assert.equal((listOpen.match(/class="wgbRuleHead"/g) || []).length, selection.id
 assert.ok(listOpen.includes('ช่องนี้'), 'The rule for the focused blank is tagged.')
 assert.ok(!listOpen.includes('wgbRuleBody'), 'No rule is expanded until it is clicked.')
 
-const bothTasks = renderToStaticMarkup(
+const task1Card = renderToStaticMarkup(
   createElement(WritingCoachRules, { task: 1, selection, defaultListOpen: true, defaultOpenRuleId: 'link-contrast' })
 )
-assert.equal((bothTasks.match(/wgbRuleEn/g) || []).length, 6, 'link-contrast shows 3 Task 1 + 3 Task 2 examples.')
-assert.ok(bothTasks.includes('<mark>However,</mark>'), 'The key phrase is highlighted.')
-assert.ok(bothTasks.indexOf('is-task1') < bothTasks.indexOf('is-task2'), 'Task 1 comes first on a Task 1 page.')
-
-const task2Page = renderToStaticMarkup(
-  createElement(WritingCoachRules, {
-    task: 2,
-    selection: getTask2CoachRules('body1', null),
-    defaultListOpen: true,
-    defaultOpenRuleId: 'link-contrast'
-  })
-)
-assert.ok(task2Page.indexOf('is-task2') < task2Page.indexOf('is-task1'), 'Task 2 comes first on a Task 2 page.')
+assert.equal((task1Card.match(/wgbRuleEn/g) || []).length, 3, 'A Task 1 card shows its 3 Task 1 examples only.')
+assert.ok(task1Card.includes('<mark>However,</mark>'), 'The key phrase is highlighted.')
+assert.ok(!task1Card.includes('is-task2'), 'No Task 2 examples on a Task 1 page.')
 
 const oneSided = renderToStaticMarkup(
   createElement(WritingCoachRules, {
@@ -203,8 +198,68 @@ const oneSided = renderToStaticMarkup(
     defaultOpenRuleId: 'overview'
   })
 )
-assert.ok(oneSided.includes('กฎนี้ใช้กับ Task 1 เท่านั้น'), 'A Task 1-only rule says so on a Task 2 page.')
-assert.equal((oneSided.match(/wgbRuleEn/g) || []).length, 3, 'A one-sided rule shows only its own 3 examples.')
+assert.equal(oneSided, '', 'A Task 1-only rule (Overview) is not listed on a Task 2 page at all.')
+
+// ── Task 2 pages never show Task 1 material (user, 14 Dec 2026: "why task 1 recommendation
+// appear in task 2") — every rule card of every Task 2 step / blank, opened one by one ─────────
+const TASK1_ONLY = /Task 1|กราฟ|graph|chart|Starting with|Overview|respectively|figure for|upward trend|peaking|measured in|10-year period|compares/i
+const LESSON_URL = /^https:\/\/www\.language-plan\.com\/courses\/take\/ielts-writing-5\/lessons\/\d+$/
+const hrefsOf = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1].replace(/&amp;/g, '&'))
+const TASK2_FOCI = [null, 'verb-tense', 'plural', 'noun', 'adjective', 'adverb', 'transition', 'article', 'comma', 'participle', 'punct', 'word-choice', 'letter-hint'] as const
+let task2Cards = 0
+for (const role of ['intro', 'body1', 'body2', 'body3', 'conclusion'] as const) {
+  for (const focus of TASK2_FOCI) {
+    const task2Selection = getTask2CoachRules(role, focus)
+    for (const ruleId of task2Selection.ids) {
+      const html = renderToStaticMarkup(
+        createElement(WritingCoachRules, { task: 2, selection: task2Selection, defaultListOpen: true, defaultOpenRuleId: ruleId })
+      )
+      assert.ok(!html.includes('is-task1'), `Task 2 ${role}/${focus}: rule "${ruleId}" shows Task 1 examples`)
+      const text = html.replace(/<[^>]+>/g, ' ')
+      const leak = text.match(TASK1_ONLY)
+      assert.ok(!leak, `Task 2 ${role}/${focus}: rule "${ruleId}" card says "${leak?.[0]}" (Task 1 material)`)
+      for (const href of hrefsOf(html)) assert.match(href, LESSON_URL, `Task 2 rule "${ruleId}": lesson link ${href}`)
+      task2Cards += 1
+    }
+  }
+}
+
+// ── P'Doy แนะนำ on Task 2 is made for each question ──────────────────────────────────────
+const NO_NEW_IDEA = /\b(moreover|furthermore|additionally|in addition)\b/i
+for (const prompt of WRITING_TASK2_PROMPTS) {
+  const parts = parseTask2Question(prompt.questionText)
+  if (prompt.typeId === 'double-question') assert.ok(parts.q1 && parts.q2, `${prompt.id}: two questions not found`)
+  if (prompt.typeId === 'discuss-both-views') assert.ok(parts.viewA, `${prompt.id}: the first view not found`)
+  for (const paragraph of prompt.paragraphs) {
+    const coach = getTask2StepCoach(prompt, paragraph.role)
+    assert.ok(coach.jobTh, `${prompt.id}/${paragraph.role}: no paragraph job`)
+    // "A, while others B." is shown as two views ("A." / "Others B."), so compare loosely.
+    const quoted = coach.questionTh.match(/“([^”]+)”/)?.[1]?.replace(/[….,]+$/, '').toLowerCase()
+    assert.ok(
+      quoted && prompt.questionText.replace(/\s+/g, ' ').toLowerCase().includes(quoted),
+      `${prompt.id}/${paragraph.role}: bubble does not quote this question`
+    )
+    assert.ok(coach.openers.length >= 1, `${prompt.id}/${paragraph.role}: no pattern openers`)
+    assert.ok(!TASK1_ONLY.test(`${coach.jobTh} ${coach.openers.join(' ')}`), `${prompt.id}/${paragraph.role}: Task 1 material in the bubble`)
+    assert.ok(!NO_NEW_IDEA.test(coach.openers.join(' ')), `${prompt.id}/${paragraph.role}: pattern uses moreover / furthermore`)
+  }
+  // Question → pick the type → this question's plan + the type's lesson (video + sheet).
+  const pick = renderToStaticMarkup(createElement(Task2PatternPicker, { prompt, onStart: () => {} }))
+  assert.ok(pick.includes('โจทย์ข้อนี้เป็นแบบไหน?'), `${prompt.id}: the picker does not ask for the type first`)
+  assert.equal((pick.match(/class="t2pChoice[ "]/g) || []).length, 4, `${prompt.id}: the picker needs the 4 Task 2 types`)
+  assert.ok(!pick.includes('t2pLesson'), `${prompt.id}: the lesson shows before the type is picked`)
+  const plan = renderToStaticMarkup(createElement(Task2PatternPicker, { prompt, alreadyPicked: true, onStart: () => {} }))
+  const guide = TASK2_TYPE_GUIDES[prompt.typeId]
+  assert.ok(plan.includes(writingLessonUrl(guide.lessonKey)), `${prompt.id}: plan has no link to the ${prompt.typeId} lesson`)
+  for (const sheet of writingLessonSheets(guide.lessonKey)) assert.ok(plan.includes(sheet), `${prompt.id}: plan does not name the sheet "${sheet}"`)
+  assert.equal((plan.match(/<li>/g) || []).length, prompt.paragraphs.length, `${prompt.id}: plan needs one row per paragraph`)
+  for (const href of hrefsOf(plan)) assert.match(href, LESSON_URL, `${prompt.id}: plan link ${href}`)
+}
+for (const typeId of TASK2_TYPE_ORDER) {
+  const key = TASK2_TYPE_GUIDES[typeId].lessonKey
+  assert.match(writingLessonUrl(key), LESSON_URL, `${typeId}: lesson has no Thinkific lesson id`)
+  assert.ok(writingLessonSheets(key).length, `${typeId}: the lesson has no sheet name`)
+}
 
 // ── "where it's taught": every tip names a real Thinkific lesson + video, never a sheet ──────
 // The course sheets are reference only (course-reference/, gitignored). Tips point to the lesson.
@@ -241,6 +296,9 @@ for (const file of readdirSync(srcDir)) {
   if (!/\.(tsx?|json|css)$/.test(file)) continue
   const text = readFileSync(path.join(srcDir, file), 'utf8')
   assert.ok(!/-course-docs\//.test(text), `src/${file} links to a course sheet (*-course-docs/) — name the lesson instead`)
+  assert.ok(!/thinkific\.com\/[^'"`\s]*\.pdf|cdn\.thinkific\.com/i.test(text), `src/${file} links to a course sheet file — link the Thinkific lesson instead`)
 }
 
-console.log(`Writing coach rules validation passed (${WRITING_COACH_RULES.length} rules).`)
+console.log(
+  `Writing coach rules validation passed (${WRITING_COACH_RULES.length} rules, ${task2Cards} Task 2 cards with no Task 1 material, ${WRITING_TASK2_PROMPTS.length} Task 2 questions with their own coach + pattern picker).`
+)

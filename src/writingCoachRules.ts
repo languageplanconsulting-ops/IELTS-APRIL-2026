@@ -1007,6 +1007,128 @@ export const WRITING_COACH_RULE_BY_ID: Record<string, CoachRule> = Object.fromEn
   WRITING_COACH_RULES.map((rule) => [rule.id, rule])
 )
 
+// ── What a rule card says on each task's page ────────────────────────────────────────────
+// A Task 2 page never shows Task 1 material (charts, "Introduction = 1 sentence", respectively,
+// Task 1 example sentences) and a Task 1 page never shows Task 2 material. Rules whose steps
+// mix both tasks get their own Task 2 wording here; for the rest, lines tagged "Task 1" /
+// "Task 2" are kept only on that task's page. Checked by verify:writing-coach.
+
+export type CoachRuleText = Pick<CoachRule, 'titleTh' | 'oneLineTh' | 'stepsTh'> & { avoidTh?: string }
+
+const TASK2_RULE_TEXT: Record<string, Partial<CoachRuleText> & { avoidTh?: string | undefined }> = {
+  intro: {
+    titleTh: 'Introduction (Task 2): ปูโจทย์ + บอกจุดยืน',
+    oneLineTh: 'อธิบายโจทย์ด้วยคำของเรา แล้วบอกจุดยืน หรือบอกว่า essay จะเขียนอะไร',
+    stepsTh: [
+      '① อธิบายโจทย์ด้วยคำของเรา: while / whereas / although + synonym + สลับโครงสร้าง',
+      '② บอกจุดยืนของเรา หรือบอกว่า essay จะเขียนอะไร',
+      'ประโยคเปิดเปลี่ยนตามแบบโจทย์: To what extent / Double question / ข้อดี-ข้อเสีย = It has been widely argued that … · Discuss both views = While it is argued by some that …',
+      'ตอบให้ตรงคำสำคัญในโจทย์ทุกคำ'
+    ],
+    avoidTh: undefined
+  },
+  paraphrase: {
+    stepsTh: [
+      'เปลี่ยนคำสำคัญในโจทย์เป็น synonym ที่ความหมายเท่าเดิม',
+      'ใช้ while / whereas / although + สลับโครงสร้างประโยค',
+      'เช็คว่าความหมายไม่เพี้ยนไปจากโจทย์'
+    ]
+  },
+  'link-contrast': {
+    titleTh: 'คำ "แต่": However, … / while / whereas',
+    stepsTh: [
+      'ดูประโยคหรือย่อหน้าก่อนหน้า แล้วถามว่า "ตรงนี้เป็นอีกฝั่งไหม?"',
+      'ถ้าใช่ ขึ้นต้นด้วย However, … เช่น Body 2: However, some might argue that … / However, I would personally argue in favor of the idea that …',
+      'ใส่ comma หลัง However',
+      'กลางประโยคใช้ ", while / whereas" เทียบสองฝั่งได้'
+    ],
+    avoidTh: undefined
+  },
+  'verb-tense': {
+    oneLineTh: 'Present Simple เป็นหลัก · ตัวอย่างที่มีปีในอดีต = Past Simple'
+  },
+  article: {
+    stepsTh: [
+      'คำนามเอกพจน์มี a / an / the เสมอ (ยกเว้นชื่อเฉพาะ เช่น ชื่อประเทศ)',
+      'a / an = พูดครั้งแรก ไม่เจาะจง · an ใช้หน้าเสียงสระ (an important role)',
+      'the = พูดถึงซ้ำ / เจาะจง · ใช้ the กับ noun of noun (the happiness of others)',
+      'พหูพจน์ทั่วไป หรือนับไม่ได้ทั่วไป → ไม่ใส่ (people, plastic bags, money)'
+    ]
+  },
+  comma: {
+    stepsTh: [
+      'หลังคำเปิดประโยค: To begin with, … / However, … / For example, …',
+      '5 โครงสร้าง: S + V, V-ing · S + V, which + V · S + V, and + S + V · S + V; however, S + V · Although S + V, S + V',
+      'ห้ามใส่ comma คั่นระหว่างประธานกับกริยาตรง ๆ'
+    ]
+  },
+  plural: {
+    stepsTh: [
+      'many / these / several / their → พหูพจน์ (เติม -s)',
+      'a / an / each / every / one → เอกพจน์',
+      'พูดถึงคน / สิ่งของแบบทั่วไป → พหูพจน์ (people, plastic bags)',
+      'นามนับไม่ได้ (information, research, money) ไม่เติม -s'
+    ]
+  },
+  'word-type': {
+    stepsTh: [
+      'หลัง a / the / adjective → ต้องเป็น noun (significant benefits)',
+      'หน้า noun → adjective (cultural identity)',
+      'ขยายกริยา → adverb ที่มักลงท้าย -ly (widely argued)',
+      'หลัง is / remains → adjective (remains essential)'
+    ]
+  },
+  participle: {
+    titleTh: 'V-ing / V3: ต่อท้ายประโยค หรือขยายคำนาม',
+    oneLineTh: 'ใช้ V-ing บอกผลที่ตามมา หรือใช้ V-ing / V3 ขยายคำนาม',
+    stepsTh: [
+      'S + V, V-ing = บอกผลที่ตามมา (…, reducing traffic)',
+      'ขยายคำนามด้วย V-ing = กำลังเกิด (growing population)',
+      'ขยายคำนามด้วย V3 = ถูกทำ (preserved buildings)'
+    ]
+  },
+  'word-choice': {
+    stepsTh: [
+      'อ่านทั้งประโยค ไม่ใช่แค่คำรอบช่อง',
+      'ตัดตัวเลือกที่ความหมายไม่เข้ากับเรื่องในโจทย์ออกก่อน',
+      'เช็คชนิดคำ: ช่องนี้ต้องเป็น noun, verb หรือ adjective?',
+      'เช็คคำที่ชอบมาคู่กัน เช่น play a crucial role · take measures · raise awareness'
+    ]
+  }
+}
+
+const TASK_TAG = /^Task ([12])(?::\s*|\s+)/
+
+/** The title / steps / warning a rule card shows on a Task 1 or a Task 2 page. */
+export const coachRuleText = (rule: CoachRule, task: 1 | 2): CoachRuleText => {
+  const base: CoachRuleText = {
+    titleTh: rule.titleTh,
+    oneLineTh: rule.oneLineTh,
+    stepsTh: rule.stepsTh
+      .filter((step) => {
+        const tag = step.match(TASK_TAG)
+        return !tag || Number(tag[1]) === task
+      })
+      .map((step) => step.replace(TASK_TAG, '')),
+    avoidTh: rule.avoidTh && !(rule.avoidTh.match(TASK_TAG) && Number(rule.avoidTh.match(TASK_TAG)?.[1]) !== task)
+      ? rule.avoidTh.replace(TASK_TAG, '')
+      : undefined
+  }
+  if (task === 1) return base
+  const override = TASK2_RULE_TEXT[rule.id]
+  if (!override) return base
+  return {
+    titleTh: override.titleTh ?? base.titleTh,
+    oneLineTh: override.oneLineTh ?? base.oneLineTh,
+    stepsTh: override.stepsTh ?? base.stepsTh,
+    avoidTh: 'avoidTh' in override ? override.avoidTh : base.avoidTh
+  }
+}
+
+/** Example sentences for this task's page only. */
+export const coachRuleExamples = (rule: CoachRule, task: 1 | 2): CoachExample[] =>
+  (task === 1 ? rule.task1 : rule.task2) ?? []
+
 export type CoachRuleSelection = {
   /** Rules that match the blank the learner is on — shown first, with a "this blank" tag. */
   focusIds: string[]

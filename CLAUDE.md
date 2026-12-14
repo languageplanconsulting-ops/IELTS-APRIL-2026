@@ -163,7 +163,26 @@ add it to the allowlist. Enforced by
 - The teacher's course sheets are **never served, linked or committed**. They live on the
   owner's Mac in `course-reference/` (gitignored) for writing tips and checks. `vercel.json`
   keeps the old `/*-course-docs/` URLs out of the SPA fallback, so they return 404.
-- A tip never links to a sheet. It names where it is taught in the Thinkific course, with the
-  real titles from `src/courseLessonSources.json`: `📺 เรียนในบท [chapter] · วิดีโอ [video]`.
-  Writing: `src/writingCourseSources.ts` (checked by `npm run verify:writing-coach`, which also
-  fails if anything in `src/` points at `*-course-docs/`).
+- A tip never links to a sheet file. It names where it is taught in the Thinkific course, with
+  the real titles from `src/courseLessonSources.json`: `📺 เรียนในบท [chapter] · วิดีโอ [video]`,
+  and links to that **lesson page** on language-plan.com
+  (`/courses/take/ielts-writing-5/lessons/<id>`). Students who own the course sign in there,
+  watch the video and download the sheet. The app may show a sheet's *name*, never its file
+  or a `cdn.thinkific.com` URL. Writing: `src/writingCourseSources.ts` (checked by
+  `npm run verify:writing-coach`, which also fails if anything in `src/` points at
+  `*-course-docs/` or a Thinkific file).
+
+## Writing Task 2 — question first, then the pattern
+
+- Opening a Task 2 question shows the question, then asks `โจทย์ข้อนี้เป็นแบบไหน?` with the 4
+  types (To what extent / Discuss both views / Advantages and disadvantages / Double question).
+  After the right pick it shows this question's paragraph plan (the openers from its model
+  essay, which follow the dictated Task 2 templates) and a big link to the type's lesson + sheet,
+  then `เริ่มเขียนตามแพทเทิร์นนี้ →`. Resuming a half-done essay skips straight to writing.
+  Code: `src/Task2PatternPicker.tsx`, `src/writingTask2Coach.ts`.
+- P'Doy แนะนำ on Task 2 is made for the question on screen: the paragraph's job for this type,
+  the part of *this* question it answers (quoted), and the paragraph's pattern.
+- Task 2 rule cards show Task 2 wording, Task 2 examples and Task 2 lessons only — never a
+  chart, `Starting with`, the Overview, `respectively`, or any Task 1 example (and Task 1 cards
+  show no Task 2 examples). Rules that mix both tasks get Task 2 wording in `TASK2_RULE_TEXT`
+  (`src/writingCoachRules.ts`). Enforced by `npm run verify:writing-coach`.
